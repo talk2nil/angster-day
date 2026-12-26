@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>앵스터의 하루</title>
+<title>앵무새의 이야기</title>
 <style>
 /*
   Three things this page could be:
@@ -183,12 +183,12 @@ html, body {
 /* Main Tabs — BIG, bold, unmistakable */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-bottom: 20px;
 }
 @media (min-width: 680px) {
-  .tabs { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tabs { grid-template-columns: repeat(3, 1fr); gap: 10px; }
 }
 .tab {
   min-height: 54px;
@@ -1009,16 +1009,15 @@ html, body {
   <header class="hero">
     <img class="hero-bg" src="images/hero.jpg" alt="산타 모자와 전구 장식 앞의 앵스터">
     <div class="hero-body">
-      <h1 class="hero-title">앵스터의 하루</h1>
-      <p class="hero-sub">햇살 닮은 썬코뉴어 앵스터의 사진첩과 친구들 갤러리</p>
+      <h1 class="hero-title">앵무새의 이야기</h1>
+      <p class="hero-sub">햇살 닮은 썬코뉴어 앵스터와 친구들의 사진첩·여권</p>
     </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="메뉴">
     <button class="tab" role="tab" id="tab-gallery" aria-selected="true" data-panel="gallery">사진첩</button>
-    <button class="tab" role="tab" id="tab-story" aria-selected="false" data-panel="story">앵스터 이력</button>
+    <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends" style="line-height:1.22; word-break:keep-all; padding:6px 8px;">앵무새 패스포트</button>
     <button class="tab" role="tab" id="tab-species" aria-selected="false" data-panel="species">썬코뉴어란?</button>
-    <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends" style="line-height:1.22; word-break:keep-all; padding:6px 8px;">내 앵무새 패스포트 만들기</button>
   </nav>
 
   <div class="channel-strip" aria-label="연결된 채널">
@@ -1046,49 +1045,6 @@ html, body {
     <div class="queue-note">
       <span><strong>2026-12-27 ~ 2027-01-27</strong> 사진·영상 32개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.</span>
     </div>
-  </section>
-
-  <section class="panel" id="panel-story" role="tabpanel" aria-labelledby="tab-story">
-    <article class="info-card story">
-      <h2 class="info-title">앵스터 데려온 이력</h2>
-      <p class="info-lead">2024년 6월, 생후 2개월 아기였던 앵스터가 우리 집에 왔어요. 지금은 벌써 두 살 반이 넘어 깃털 색이 활짝 핀 어엿한 친구예요.</p>
-      <div class="story-rows">
-        <div class="story-row">
-          <span class="story-key">이름 · 종</span>
-          <span class="story-val">앵스터 (썬코뉴어)</span>
-        </div>
-        <div class="story-row">
-          <span class="story-key">데려온 날</span>
-          <span class="story-val">2024년 6월경</span>
-        </div>
-        <div class="story-row">
-          <span class="story-key">데려올 때 나이</span>
-          <span class="story-val">생후 약 2개월</span>
-        </div>
-        <div class="story-row">
-          <span class="story-key">현재 나이 (2026.12)</span>
-          <span class="story-val">약 2살 8개월</span>
-        </div>
-        <div class="story-row">
-          <span class="story-key">주식 사료</span>
-          <span class="story-val">쥬프림 후르트블렌드</span>
-        </div>
-        <div class="story-row">
-          <span class="story-key">아기 사진 · 이야기</span>
-          <span class="story-val empty">나중에 사진 찾으면 추가 예정</span>
-        </div>
-      </div>
-      <p class="info-lead" style="margin:0; font-size:13px;">아기 때 사진을 찾으면 이곳에 차곡차곡 추가할 예정이에요.</p>
-    </article>
-
-    <article class="info-card">
-      <h2 class="info-title">성장 메모</h2>
-      <ul class="info-list">
-        <li><strong>2024년 6월</strong> — 생후 약 2개월 아기 앵스터 입양</li>
-        <li><strong>2025년~2026년 상반기</strong> — 썬코뉴어는 보통 생후 6~8개월 첫 털갈이부터 18개월~2년 사이에 어른의 주황·노랑 깃털이 완성돼요.</li>
-        <li><strong>2026년 12월</strong> — 매일 아침 10시 유튜브 쇼츠·티스토리 기록 시작 (예약 사진·영상 16개 대기 중)</li>
-      </ul>
-    </article>
   </section>
 
   <section class="panel" id="panel-species" role="tabpanel" aria-labelledby="tab-species">
@@ -1187,9 +1143,14 @@ html, body {
         </div>
       </article>
     </div>
+
+    <article class="info-card" style="margin-top:14px;">
+      <h2 class="info-title" style="font-size:17px;">1호 회원 앵스터는요</h2>
+      <p class="info-lead" style="margin:0; font-size:13.5px;">2024년 6월경 생후 약 2개월 아기 때 우리 집에 온 썬코뉴어예요. 지금은 약 2살 8개월로 주황·노랑 깃털이 활짝 폈고, 2026년 12월부터 매일 오전 10시에 쇼츠와 블로그로 일상을 기록하고 있어요.</p>
+    </article>
   </section>
 
-  <footer class="site-footer">앵스터의 하루 · 무료 테스트 버전 (GitHub Pages)</footer>
+  <footer class="site-footer">앵무새의 이야기 · 무료 테스트 버전 (GitHub Pages)</footer>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="사진 상세 보기">
@@ -1286,7 +1247,7 @@ html, body {
       </div>
       <label class="check-row" for="petConsent">
         <input type="checkbox" id="petConsent" name="petConsent" required>
-        <span>이 사진과 소개를 <strong>앵스터의 하루</strong> 친구들 갤러리에 공개하는 것에 동의합니다. <span class="req">*</span></span>
+        <span>이 사진과 소개를 <strong>앵무새의 이야기</strong> 친구들 여권에 공개하는 것에 동의합니다. <span class="req">*</span></span>
       </label>
       <div class="upload-result" id="uploadResult" role="status" aria-live="polite"></div>
       <div class="upload-actions">
@@ -1536,7 +1497,7 @@ tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
 let initialTab = "gallery";
 try {
   const saved = sessionStorage.getItem("active_tab");
-  if (saved === "gallery" || saved === "story" || saved === "species" || saved === "friends") initialTab = saved;
+  if (saved === "gallery" || saved === "species" || saved === "friends") initialTab = saved;
 } catch {}
 setTab(initialTab);
 renderGallery();
