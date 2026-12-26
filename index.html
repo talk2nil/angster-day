@@ -1131,12 +1131,14 @@ html, body {
     <article class="info-card story">
       <h2 class="info-title">우리 집 앵무새 여권 발급하기</h2>
       <p class="info-lead">사진 한 장과 짧은 소개만 올려 주시면, 앵스터와 똑같은 모양의 <strong>친구 앵무새 패스포트</strong>를 발급해 순서대로 나열해 드려요!</p>
-      <button class="btn-full" type="button" id="openUploadBtn">NO. 002 여권 신청하기 (팝업 열기)</button>
-      <p class="info-lead" style="margin:10px 0 0; font-size:12px; text-align:center;">또는 <a class="text-link" href="https://docs.google.com/forms/d/e/1FAIpQLSexrdE75BDY8auaNG9Jb8TXYUjnv854IkJPyKvSU1u4ExIy1A/viewform" target="_blank" rel="noopener noreferrer" style="display:inline; min-height:0;">구글 폼으로 보내기</a> (Google 계정 로그인 필요 · 파일당 최대 10MB)</p>
-      <p class="info-lead" style="margin:6px 0 0; font-size:12px;">※ 공개 동의된 사진만 올라가요.</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-full" type="button" id="openUploadBtn">NO. 002 여권 발급하기 (미리보기 체험)</button>
+        <button class="btn-outline" type="button" id="openPhotoUploadBtn" style="display:none;">내 앵무새 사진 올리기</button>
+      </div>
+      <p class="info-lead" style="margin:10px 0 0; font-size:12px; text-align:center;" id="previewCounterNote">※ 지금 단계는 디자인 체험 모드예요. 발급한 여권과 사진(최대 10장)은 이 브라우저에만 저장돼요.</p>
     </article>
 
-    <div class="passport-grid" aria-label="앵무새 여권 목록">
+    <div class="passport-grid" id="passportGrid" aria-label="앵무새 여권 목록">
       <article class="passport-card" id="passport-NO001">
         <div class="passport-inner">
           <header class="passport-head">
@@ -1160,11 +1162,11 @@ html, body {
         </div>
       </article>
 
-      <article class="passport-card empty">
+      <article class="passport-card empty" id="emptyPassportCard">
         <div class="passport-inner">
-          <span class="passport-no" style="background:rgba(217,78,0,0.14); color:#B84200;">NO. 002</span>
+          <span class="passport-no" id="emptyPassportNo" style="background:rgba(217,78,0,0.14); color:#B84200;">NO. 002</span>
           <h3 class="passport-empty-title">다음 여권의 주인공은?</h3>
-          <p class="passport-empty-desc">우리 집 앵무새 사진과 이름, 매력 한 줄만 보내 주시면 바로 002번 여권을 발급해 드려요!</p>
+          <p class="passport-empty-desc">우리 집 앵무새 사진과 이름, 매력 한 줄만 입력하면 바로 여권을 발급해 드려요!</p>
           <button class="btn-outline" type="button" onclick="openUploadModal()" style="max-width:220px;">사진 올리고 발급받기</button>
         </div>
       </article>
@@ -1278,8 +1280,48 @@ html, body {
       </label>
       <div class="upload-result" id="uploadResult" role="status" aria-live="polite"></div>
       <div class="upload-actions">
-        <button class="btn-full" type="submit" id="uploadSubmitBtn">사진 보내기</button>
+        <button class="btn-full" type="submit" id="uploadSubmitBtn">여권 발급하고 첫 사진 올리기</button>
         <button class="btn-ghost" type="button" id="uploadCancelBtn">닫기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="photoUploadModal" role="dialog" aria-modal="true" aria-labelledby="photoUploadTitle">
+  <div class="modal-card upload-card">
+    <div class="upload-head">
+      <div>
+        <h2 class="upload-title" id="photoUploadTitle">내 앵무새 사진 올리기</h2>
+        <p class="upload-sub">발급받은 패스포트와 연결돼 사진첩에 바로 올라가요. (체험 최대 10장)</p>
+      </div>
+      <button class="upload-close" id="photoUploadClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <form class="upload-form" id="photoUploadForm" novalidate>
+      <div class="field">
+        <label for="photoPassportSelect">연결할 패스포트 <span class="req">*</span></label>
+        <select id="photoPassportSelect" style="width:100%; min-height:44px; border:1px solid var(--line); border-radius:12px; padding:0 12px; font:inherit; background:var(--card); color:var(--ink);"></select>
+      </div>
+      <div class="field">
+        <label for="photoTitle">사진 제목 <span class="req">*</span></label>
+        <input type="text" id="photoTitle" maxlength="32" placeholder="예: 간식 달라고 애교 부리는 아침" required>
+      </div>
+      <div class="field">
+        <label for="photoDesc">짧은 설명 <span class="opt">(선택)</span></label>
+        <textarea id="photoDesc" maxlength="120" placeholder="예: 오늘 아침 해바라기씨 기다리는 모습이에요!"></textarea>
+      </div>
+      <div class="field">
+        <label for="extraPhotoInput">사진 파일 <span class="req">*</span></label>
+        <input type="file" id="extraPhotoInput" accept="image/*" required>
+        <p class="upload-hint" id="extraPhotoHint">※ 브라우저 저장을 위해 최대 720px로 자동 압축돼요.</p>
+        <div class="upload-preview" id="extraUploadPreview">
+          <img id="extraUploadPreviewImg" src="" alt="추가 사진 미리보기">
+          <p class="upload-preview-note" id="extraUploadPreviewNote"></p>
+        </div>
+      </div>
+      <div class="upload-result" id="extraUploadResult" role="status" aria-live="polite"></div>
+      <div class="upload-actions">
+        <button class="btn-full" type="submit" id="extraUploadSubmitBtn">사진첩에 올리기</button>
+        <button class="btn-ghost" type="button" id="extraUploadCancelBtn">닫기</button>
       </div>
     </form>
   </div>
@@ -1420,8 +1462,45 @@ const modalDesc = document.getElementById("modalDesc");
 const modalLinks = document.getElementById("modalLinks");
 const modalLike = document.getElementById("modalLike");
 const modalPassportBtn = document.getElementById("modalPassportBtn");
+const LOCAL_PASSPORTS_KEY = "preview_passports_v1";
+const LOCAL_PHOTOS_KEY = "preview_photos_v1";
+const MAX_LOCAL_PHOTOS = 10;
+const PREVIEW_MAX_SIDE = 720;
+const PREVIEW_QUALITY = 0.78;
 let activePostId = null;
 let activePassportId = "NO001";
+
+function loadPreviewPassports() {
+  try {
+    const raw = localStorage.getItem(LOCAL_PASSPORTS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+function savePreviewPassports(list) {
+  localStorage.setItem(LOCAL_PASSPORTS_KEY, JSON.stringify(list));
+}
+function loadPreviewPhotos() {
+  try {
+    const raw = localStorage.getItem(LOCAL_PHOTOS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+function savePreviewPhotos(list) {
+  localStorage.setItem(LOCAL_PHOTOS_KEY, JSON.stringify(list));
+}
+function allPosts() {
+  const custom = loadPreviewPhotos();
+  return [...custom, ...POSTS];
+}
+function nextPassportNumber() {
+  return loadPreviewPassports().length + 2;
+}
+function formatPassportNo(n) {
+  return "NO. " + String(n).padStart(3, "0");
+}
+function formatPassportId(n) {
+  return "NO" + String(n).padStart(3, "0");
+}
 
 function isLiked(id) {
   try { return localStorage.getItem("like_" + id) === "1"; } catch { return false; }
@@ -1442,7 +1521,7 @@ function updateModalLike(id) {
 
 function renderGallery() {
   grid.innerHTML = "";
-  const ordered = [...POSTS].sort((a, b) => Number(Boolean(a.pending)) - Number(Boolean(b.pending)));
+  const ordered = [...allPosts()].sort((a, b) => Number(Boolean(a.pending)) - Number(Boolean(b.pending)));
   for (const post of ordered) {
     const liked = isLiked(post.id);
     const card = document.createElement("article");
@@ -1703,14 +1782,69 @@ uploadForm.addEventListener("submit", async (e) => {
   if (!consent) return showUploadResult("error", "사진 공개 동의에 체크해 주세요.");
 
   if (!supabaseConfigured()) {
-    showUploadResult(
-      "pending",
-      "<strong>실제 사진 저장 서버(Supabase)를 연결 중이에요! 연결되면 여기서 바로 등록됩니다.</strong>" +
-      "지금 보내고 싶으시면 아래 구글 폼을 이용해 주세요." +
-      "<div class=\"upload-actions\" style=\"margin-top:10px;\">" +
-      "<a class=\"btn-full\" href=\"" + GOOGLE_FORM_URL + "\" target=\"_blank\" rel=\"noopener noreferrer\">구글 폼으로 보내기</a>" +
-      "</div>"
-    );
+    const photos = loadPreviewPhotos();
+    if (photos.length >= MAX_LOCAL_PHOTOS) {
+      return showUploadResult("error", "체험 모드에서는 최대 " + MAX_LOCAL_PHOTOS + "장까지 저장돼요. 기존 테스트 여권을 지우고 다시 올려 주세요!");
+    }
+    const submitBtn = document.getElementById("uploadSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "여권 발급 중…";
+    try {
+      const dataUrl = await compressFileToDataUrl(file, PREVIEW_MAX_SIDE, PREVIEW_QUALITY);
+      const passports = loadPreviewPassports();
+      const num = passports.length + 2;
+      const noLabel = formatPassportNo(num);
+      const pId = formatPassportId(num);
+      const today = new Date().toISOString().slice(0, 10);
+      const region = ownerNick ? ownerNick : "대한민국";
+      const newPassport = {
+        num,
+        id: pId,
+        noLabel,
+        name: petName,
+        breedAge: petBreed,
+        region,
+        intro: petIntro,
+        img: dataUrl,
+        date: today
+      };
+      passports.push(newPassport);
+      savePreviewPassports(passports);
+
+      photos.unshift({
+        id: "preview-" + Date.now(),
+        date: today,
+        title: petName + "의 첫 인사 (" + noLabel + ")",
+        desc: petIntro,
+        img: dataUrl,
+        shorts: "",
+        blog: "",
+        status: "내 체험 사진",
+        pending: false,
+        passportId: pId,
+        passportLabel: petName + " 패스포트 보기 · " + noLabel,
+        isPreview: true
+      });
+      savePreviewPhotos(photos);
+
+      renderPassports();
+      renderGallery();
+      closeUploadModal();
+      setTab("friends");
+      setTimeout(() => {
+        const card = document.getElementById("passport-" + pId);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.classList.add("passport-highlight");
+          setTimeout(() => card.classList.remove("passport-highlight"), 2200);
+        }
+      }, 80);
+    } catch (err) {
+      showUploadResult("error", "브라우저 저장 공간이 부족해요. 기존 테스트 여권을 지우고 다시 해 주세요.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "여권 발급하고 첫 사진 올리기";
+    }
     return;
   }
 
@@ -1729,9 +1863,206 @@ uploadForm.addEventListener("submit", async (e) => {
     showUploadResult("error", "사진을 보내지 못했어요. 잠시 후 다시 시도하시거나 구글 폼을 이용해 주세요.");
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "사진 보내기";
+    submitBtn.textContent = "여권 발급하고 첫 사진 올리기";
   }
 });
+
+/* ===== 디자인 체험용: 패스포트 렌더 + 추가 사진 업로드 ===== */
+function compressFileToDataUrl(file, maxSide, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("read_failed"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("img_failed"));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderPassports() {
+  const passportGrid = document.getElementById("passportGrid");
+  const emptyCard = document.getElementById("emptyPassportCard");
+  if (!passportGrid || !emptyCard) return;
+
+  passportGrid.querySelectorAll(".passport-card.preview-custom").forEach((el) => el.remove());
+
+  const passports = loadPreviewPassports();
+  const photos = loadPreviewPhotos();
+  for (const p of passports) {
+    const card = document.createElement("article");
+    card.className = "passport-card preview-custom";
+    card.id = "passport-" + p.id;
+    const myPhotoCount = photos.filter((x) => x.passportId === p.id).length;
+    card.innerHTML =
+      '<div class="passport-inner">' +
+      '  <header class="passport-head">' +
+      '    <div class="passport-title-wrap">' +
+      '      <span class="passport-label">PARROT PASSPORT</span>' +
+      '      <span class="passport-ko">앵무새 여권 (체험)</span>' +
+      '    </div>' +
+      '    <span class="passport-no">' + escapeHtml(p.noLabel) + '</span>' +
+      '  </header>' +
+      '  <div class="passport-body">' +
+      '    <img class="passport-photo" src="' + p.img + '" alt="' + escapeHtml(p.noLabel + " " + p.name) + '">' +
+      '    <dl class="passport-facts">' +
+      '      <div class="passport-fact"><dt>이름</dt><dd>' + escapeHtml(p.name) + '</dd></div>' +
+      '      <div class="passport-fact"><dt>품종 / 나이</dt><dd>' + escapeHtml(p.breedAge) + '</dd></div>' +
+      '      <div class="passport-fact"><dt>집사 / 지역</dt><dd>' + escapeHtml(p.region) + '</dd></div>' +
+      '      <div class="passport-fact"><dt>올린 사진</dt><dd>' + myPhotoCount + '장</dd></div>' +
+      '    </dl>' +
+      '  </div>' +
+      '  <p class="passport-bio">' + escapeHtml(p.intro) + '</p>' +
+      '  <div style="display:flex; gap:8px; margin-top:12px;">' +
+      '    <button class="btn-outline" type="button" data-add-photo="' + escapeHtml(p.id) + '" style="flex:1; min-height:38px; font-size:12.5px;">사진 올리기</button>' +
+      '    <button class="btn-ghost" type="button" data-del-passport="' + escapeHtml(p.id) + '" style="width:auto; min-height:38px; padding:0 12px; font-size:12px;">삭제</button>' +
+      '  </div>' +
+      '  <div class="passport-stamp" aria-hidden="true"><strong>MEMBER</strong><span>' + escapeHtml(p.date.slice(0, 7).replace("-", ".")) + '</span></div>' +
+      '</div>';
+    card.querySelector("[data-add-photo]").addEventListener("click", () => openPhotoUploadModal(p.id));
+    card.querySelector("[data-del-passport]").addEventListener("click", () => {
+      savePreviewPassports(loadPreviewPassports().filter((x) => x.id !== p.id));
+      savePreviewPhotos(loadPreviewPhotos().filter((x) => x.passportId !== p.id));
+      renderPassports();
+      renderGallery();
+    });
+    passportGrid.insertBefore(card, emptyCard);
+  }
+
+  const nextNo = formatPassportNo(passports.length + 2);
+  document.getElementById("emptyPassportNo").textContent = nextNo;
+  document.getElementById("openUploadBtn").textContent = nextNo + " 여권 발급하기 (미리보기 체험)";
+
+  const extraBtn = document.getElementById("openPhotoUploadBtn");
+  extraBtn.style.display = passports.length > 0 ? "flex" : "none";
+  extraBtn.textContent = "내 앵무새 사진 올리기 (" + photos.length + " / " + MAX_LOCAL_PHOTOS + "장)";
+  document.getElementById("previewCounterNote").textContent =
+    "※ 지금 단계는 디자인 체험 모드예요. 이 브라우저에만 저장돼요 (" + photos.length + " / " + MAX_LOCAL_PHOTOS + "장 사용 중).";
+}
+
+const photoUploadModal = document.getElementById("photoUploadModal");
+const photoUploadForm = document.getElementById("photoUploadForm");
+const photoPassportSelect = document.getElementById("photoPassportSelect");
+const extraPhotoInput = document.getElementById("extraPhotoInput");
+const extraUploadPreview = document.getElementById("extraUploadPreview");
+const extraUploadPreviewImg = document.getElementById("extraUploadPreviewImg");
+const extraUploadPreviewNote = document.getElementById("extraUploadPreviewNote");
+const extraUploadResult = document.getElementById("extraUploadResult");
+let extraPreviewUrl = null;
+
+function openPhotoUploadModal(defaultPassportId) {
+  const passports = loadPreviewPassports();
+  if (passports.length === 0) return openUploadModal();
+  photoUploadForm.reset();
+  if (extraPreviewUrl) { URL.revokeObjectURL(extraPreviewUrl); extraPreviewUrl = null; }
+  extraUploadPreview.classList.remove("show");
+  extraUploadResult.className = "upload-result";
+  extraUploadResult.innerHTML = "";
+  photoPassportSelect.innerHTML = "";
+  for (const p of passports) {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.noLabel + " · " + p.name;
+    if (defaultPassportId && p.id === defaultPassportId) opt.selected = true;
+    photoPassportSelect.appendChild(opt);
+  }
+  photoUploadModal.classList.add("open");
+}
+function closePhotoUploadModal() {
+  photoUploadModal.classList.remove("open");
+}
+document.getElementById("openPhotoUploadBtn").addEventListener("click", () => openPhotoUploadModal());
+document.getElementById("photoUploadClose").addEventListener("click", closePhotoUploadModal);
+document.getElementById("extraUploadCancelBtn").addEventListener("click", closePhotoUploadModal);
+photoUploadModal.addEventListener("click", (e) => { if (e.target === photoUploadModal) closePhotoUploadModal(); });
+
+extraPhotoInput.addEventListener("change", () => {
+  const f = extraPhotoInput.files && extraPhotoInput.files[0];
+  if (!f || !f.type.startsWith("image/")) return;
+  if (extraPreviewUrl) URL.revokeObjectURL(extraPreviewUrl);
+  extraPreviewUrl = URL.createObjectURL(f);
+  extraUploadPreviewImg.src = extraPreviewUrl;
+  extraUploadPreview.classList.add("show");
+  extraUploadPreviewNote.textContent = "선택됨 · " + formatBytes(f.size);
+});
+
+photoUploadForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const photos = loadPreviewPhotos();
+  if (photos.length >= MAX_LOCAL_PHOTOS) {
+    extraUploadResult.className = "upload-result show error";
+    extraUploadResult.textContent = "체험 모드 최대 " + MAX_LOCAL_PHOTOS + "장까지 찼어요!";
+    return;
+  }
+  const pId = photoPassportSelect.value;
+  const passport = loadPreviewPassports().find((x) => x.id === pId);
+  const title = document.getElementById("photoTitle").value.trim();
+  const desc = document.getElementById("photoDesc").value.trim();
+  const file = extraPhotoInput.files && extraPhotoInput.files[0];
+  if (!passport) return;
+  if (!title) {
+    extraUploadResult.className = "upload-result show error";
+    extraUploadResult.textContent = "사진 제목을 입력해 주세요.";
+    return;
+  }
+  if (!file) {
+    extraUploadResult.className = "upload-result show error";
+    extraUploadResult.textContent = "사진 파일을 선택해 주세요.";
+    return;
+  }
+  const btn = document.getElementById("extraUploadSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "올리는 중…";
+  try {
+    const dataUrl = await compressFileToDataUrl(file, PREVIEW_MAX_SIDE, PREVIEW_QUALITY);
+    photos.unshift({
+      id: "preview-" + Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+      title,
+      desc: desc || (passport.name + "의 새 사진이에요."),
+      img: dataUrl,
+      shorts: "",
+      blog: "",
+      status: "내 체험 사진",
+      pending: false,
+      passportId: passport.id,
+      passportLabel: passport.name + " 패스포트 보기 · " + passport.noLabel,
+      isPreview: true
+    });
+    savePreviewPhotos(photos);
+    renderPassports();
+    renderGallery();
+    closePhotoUploadModal();
+    setTab("gallery");
+  } catch (err) {
+    extraUploadResult.className = "upload-result show error";
+    extraUploadResult.textContent = "브라우저 저장 공간이 부족해 저장하지 못했어요.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "사진첩에 올리기";
+  }
+});
+
+renderPassports();
+renderGallery();
 </script>
 </body>
 </html>
