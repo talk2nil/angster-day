@@ -397,6 +397,32 @@ html, body {
   word-break: keep-all;
 }
 
+.passport-card.passport-highlight {
+  box-shadow: 0 0 0 4px rgba(217, 78, 0, 0.35), var(--shadow);
+  transition: box-shadow 0.3s ease;
+}
+.btn-passport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #233A5E;
+  background: rgba(35, 58, 94, 0.06);
+  color: #233A5E;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+.btn-passport:active { transform: scale(0.98); }
+@media (prefers-color-scheme: dark) {
+  .btn-passport { border-color: #9BB8E6; background: rgba(107, 142, 194, 0.14); color: #CBE0FF; }
+}
 /* Info / Story cards */
 .info-card {
   background: var(--surface);
@@ -1111,7 +1137,7 @@ html, body {
     </article>
 
     <div class="passport-grid" aria-label="앵무새 여권 목록">
-      <article class="passport-card">
+      <article class="passport-card" id="passport-NO001">
         <div class="passport-inner">
           <header class="passport-head">
             <div class="passport-title-wrap">
@@ -1206,6 +1232,7 @@ html, body {
           <a class="btn-outline" href="https://essay70066.tistory.com/2" target="_blank" rel="noopener noreferrer">티스토리 글 읽기</a>
         </div>
       </div>
+      <button class="btn-passport" id="modalPassportBtn" type="button"></button>
     </div>
   </div>
 </div>
@@ -1392,7 +1419,9 @@ const modalTitle = document.getElementById("modalTitle");
 const modalDesc = document.getElementById("modalDesc");
 const modalLinks = document.getElementById("modalLinks");
 const modalLike = document.getElementById("modalLike");
+const modalPassportBtn = document.getElementById("modalPassportBtn");
 let activePostId = null;
+let activePassportId = "NO001";
 
 function isLiked(id) {
   try { return localStorage.getItem("like_" + id) === "1"; } catch { return false; }
@@ -1467,6 +1496,8 @@ function openModal(post) {
   groups.forEach((group) => {
     group.hidden = group.dataset.postLinks !== post.id;
   });
+  activePassportId = post.passportId || "NO001";
+  modalPassportBtn.textContent = post.passportLabel || "앵스터 패스포트 보기 · NO. 001";
   modal.classList.add("open");
 }
 
@@ -1482,6 +1513,22 @@ modal.addEventListener("click", (e) => {
 });
 modalLike.addEventListener("click", () => {
   if (activePostId) toggleLike(activePostId);
+});
+modalPassportBtn.addEventListener("click", () => {
+  const targetId = "passport-" + (activePassportId || "NO001");
+  modal.classList.remove("open");
+  activePostId = null;
+  setTab("friends");
+  setTimeout(() => {
+    const card = document.getElementById(targetId);
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.remove("passport-highlight");
+      void card.offsetWidth;
+      card.classList.add("passport-highlight");
+      setTimeout(() => card.classList.remove("passport-highlight"), 2200);
+    }
+  }, 60);
 });
 
 /* Tabs */
