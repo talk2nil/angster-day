@@ -1514,6 +1514,10 @@ html, body {
         <textarea id="petIntro" name="petIntro" maxlength="120" placeholder="예: 노는 걸 제일 좋아하는 수다쟁이예요!" required></textarea>
       </div>
       <div class="field">
+        <label for="petGreeting">친구에게 건넬 한마디 <span class="opt">(AI 합동 영상용 · 선택)</span></label>
+        <input type="text" id="petGreeting" name="petGreeting" maxlength="40" placeholder="예: 안녕! 해씨 먹었지? 너는?">
+      </div>
+      <div class="field">
         <label>사진 파일 <span class="req">*</span></label>
         <input class="file-input-hidden" type="file" id="petPhoto" name="petPhoto" accept="image/*" required>
         <label class="file-pick-btn" id="petPhotoBtnLabel" for="petPhoto">📷 아이폰 사진첩에서 고르기</label>
@@ -1527,6 +1531,10 @@ html, body {
       <label class="check-row" for="petConsent">
         <input type="checkbox" id="petConsent" name="petConsent" required>
         <span>이 사진과 소개를 <strong>앵무새의 이야기</strong> 친구들 여권에 공개하는 것에 동의합니다. <span class="req">*</span></span>
+      </label>
+      <label class="check-row" for="petAiConsent">
+        <input type="checkbox" id="petAiConsent" name="petAiConsent">
+        <span>다른 친구 앵무새와 <strong>AI 합동 사진·영상</strong>(웰컴 인사)에 함께 출연하는 것에 동의합니다. <span class="opt">(선택)</span></span>
       </label>
       <div class="upload-result" id="uploadResult" role="status" aria-live="polite"></div>
       <div class="upload-actions">
@@ -2071,6 +2079,8 @@ uploadForm.addEventListener("submit", async (e) => {
   const petBreed = document.getElementById("petBreed").value.trim();
   const ownerNick = document.getElementById("ownerNick").value.trim();
   const petIntro = document.getElementById("petIntro").value.trim();
+  const petGreeting = document.getElementById("petGreeting").value.trim();
+  const aiConsent = document.getElementById("petAiConsent").checked;
   const consent = document.getElementById("petConsent").checked;
   const file = petPhotoInput.files && petPhotoInput.files[0];
 
@@ -2104,6 +2114,8 @@ uploadForm.addEventListener("submit", async (e) => {
         breedAge: petBreed,
         region,
         intro: petIntro,
+        greeting: petGreeting,
+        aiConsent,
         img: dataUrl,
         date: today,
         statusState: getAuthRole() === "admin" ? "approved" : "pending"
@@ -2466,11 +2478,14 @@ function renderAdminPanel() {
   for (const p of pendingPassports) {
     const row = document.createElement("div");
     row.className = "admin-item";
+    const aiLine = p.aiConsent
+      ? '<br><strong style="color:#2E7D32;">AI 합동 영상 동의</strong>' + (p.greeting ? ' · "' + escapeHtml(p.greeting) + '"' : '')
+      : '<br><span style="opacity:0.7;">AI 합동 영상 미동의</span>';
     row.innerHTML =
       '<img class="admin-thumb" src="' + p.img + '" alt="">' +
       '<div class="admin-meta">' +
       '  <h3>[여권] ' + escapeHtml(p.noLabel + " · " + p.name) + '</h3>' +
-      '  <p>' + escapeHtml(p.breedAge + " / " + p.region) + '<br>' + escapeHtml(p.intro) + '</p>' +
+      '  <p>' + escapeHtml(p.breedAge + " / " + p.region) + '<br>' + escapeHtml(p.intro) + aiLine + '</p>' +
       '  <div class="admin-item-actions">' +
       '    <button class="btn-approve" type="button">승인</button>' +
       '    <button class="btn-reject" type="button">거절(삭제)</button>' +
