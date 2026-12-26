@@ -1077,6 +1077,182 @@ html, body {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* Auth bar & Admin moderation preview */
+.auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.auth-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--surface-soft);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.role-pill.admin {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.role-pill.user {
+  background: rgba(35, 58, 94, 0.1);
+  color: #233A5E;
+}
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.google-btn:active { transform: scale(0.98); }
+.google-g {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #4285F4;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+}
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.auth-mini-btn {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: #D94E00;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  vertical-align: middle;
+}
+.admin-list { display: grid; gap: 10px; margin-top: 12px; }
+.admin-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.admin-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--surface-soft);
+}
+.admin-meta { flex: 1; min-width: 0; }
+.admin-meta h3 { margin: 0 0 3px; font-size: 14.5px; }
+.admin-meta p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.admin-item-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.btn-approve, .btn-reject {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+.btn-approve {
+  border: 0;
+  background: #2E7D32;
+  color: #FFFFFF;
+}
+.btn-reject {
+  border: 1px solid #C62828;
+  background: transparent;
+  color: #C62828;
+}
+.pending-note-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #FFF3E0;
+  color: #B45309;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.passport-card.pending-card {
+  border: 2px dashed #D97706;
+  opacity: 0.9;
+}
+.admin-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+.tabs.has-admin {
+  grid-template-columns: repeat(4, 1fr);
+}
 </style>
 </head>
 <body>
@@ -1089,10 +1265,21 @@ html, body {
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="메뉴">
+  <div class="auth-bar" id="authBar" aria-label="로그인 상태">
+    <div class="auth-status" id="authStatusText">
+      <span class="role-pill" id="authRolePill">비회원</span>
+      <span id="authEmailText">둘러보는 중 (체험)</span>
+    </div>
+    <div class="auth-actions" id="authActions">
+      <button class="google-btn" type="button" id="openLoginBtn"><span class="google-g">G</span>구글 로그인</button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="mainTabs" role="tablist" aria-label="메뉴">
     <button class="tab" role="tab" id="tab-gallery" aria-selected="true" data-panel="gallery">사진첩</button>
     <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends" style="line-height:1.22; word-break:keep-all; padding:6px 8px;">앵무새 패스포트</button>
     <button class="tab" role="tab" id="tab-species" aria-selected="false" data-panel="species">썬코뉴어란?</button>
+    <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-panel="admin" hidden>관리자<span class="admin-badge" id="adminTabBadge" hidden>0</span></button>
   </nav>
 
   <div class="channel-strip" aria-label="연결된 채널">
@@ -1224,6 +1411,18 @@ html, body {
     <article class="info-card" style="margin-top:14px;">
       <h2 class="info-title" style="font-size:17px;">1호 회원 앵스터는요</h2>
       <p class="info-lead" style="margin:0; font-size:13.5px;">2024년 6월경 생후 약 2개월 아기 때 우리 집에 온 썬코뉴어예요. 지금은 약 2살 8개월로 주황·노랑 깃털이 활짝 폈고, 2026년 12월부터 매일 오전 10시에 쇼츠와 블로그로 일상을 기록하고 있어요.</p>
+    </article>
+  </section>
+
+  <section class="panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin">
+    <article class="info-card">
+      <h2 class="info-title">관리자 승인 대기함</h2>
+      <p class="info-lead" style="margin-bottom:0;">실제 서비스에서는 <strong>leenamil@gmail.com</strong> 구글 계정으로 로그인했을 때만 이 탭이 보여요. 여기서 <strong>승인</strong>하면 사진첩과 패스포트에 바로 공개돼요!</p>
+      <div class="admin-list" id="adminPendingList"></div>
+    </article>
+    <article class="info-card" style="margin-top:12px;">
+      <h2 class="info-title" style="font-size:17px;">승인 완료된 항목</h2>
+      <p class="info-lead" id="adminApprovedSummary" style="margin:0; font-size:13.5px;"></p>
     </article>
   </section>
 
@@ -1380,6 +1579,25 @@ html, body {
   </div>
 </div>
 
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal-card upload-card">
+    <div class="upload-head">
+      <div>
+        <h2 class="upload-title" id="loginTitle">구글 로그인 (체험 모드)</h2>
+        <p class="upload-sub">실제 Supabase · 구글 로그인 연결 전에 <strong>일반 회원 / 관리자 화면</strong>을 미리 체험해 보세요.</p>
+      </div>
+      <button class="upload-close" id="loginClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="upload-form">
+      <button class="btn-full" type="button" id="loginAsUserBtn" style="background:#233A5E;">일반 회원으로 로그인 (체험)</button>
+      <p class="upload-hint" style="margin-top:-6px;">→ 여권·사진을 올리면 <strong>승인 대기</strong> 상태로 들어가고, 관리자 탭은 보이지 않아요.</p>
+      <button class="btn-full" type="button" id="loginAsAdminBtn">관리자로 로그인 · leenamil@gmail.com</button>
+      <p class="upload-hint" style="margin-top:-6px;">→ 상단에 <strong>관리자</strong> 탭이 열리고, 대기 중인 여권·사진을 <strong>승인 / 거절</strong>할 수 있어요.</p>
+      <button class="btn-ghost" type="button" id="loginCancelBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ===== 사진 저장 서버 설정 =====
    Supabase 프로젝트를 연결하면 아래 두 값만 채우면 돼요.
@@ -1517,11 +1735,32 @@ const modalLike = document.getElementById("modalLike");
 const modalPassportBtn = document.getElementById("modalPassportBtn");
 const LOCAL_PASSPORTS_KEY = "preview_passports_v1";
 const LOCAL_PHOTOS_KEY = "preview_photos_v1";
+const AUTH_ROLE_KEY = "preview_auth_role_v1";
 const MAX_LOCAL_PHOTOS = 10;
 const PREVIEW_MAX_SIDE = 720;
 const PREVIEW_QUALITY = 0.78;
 let activePostId = null;
 let activePassportId = "NO001";
+
+function getAuthRole() {
+  try {
+    const r = localStorage.getItem(AUTH_ROLE_KEY);
+    return (r === "user" || r === "admin") ? r : "guest";
+  } catch { return "guest"; }
+}
+function setAuthRole(role) {
+  try { localStorage.setItem(AUTH_ROLE_KEY, role); } catch {}
+  renderAuthUI();
+  renderPassports();
+  renderGallery();
+  renderAdminPanel();
+  if (role !== "admin" && document.getElementById("panel-admin").classList.contains("active")) {
+    setTab("gallery");
+  }
+}
+function isApprovedItem(item) {
+  return item.statusState !== "pending";
+}
 
 function loadPreviewPassports() {
   try {
@@ -1542,7 +1781,7 @@ function savePreviewPhotos(list) {
   localStorage.setItem(LOCAL_PHOTOS_KEY, JSON.stringify(list));
 }
 function allPosts() {
-  const custom = loadPreviewPhotos();
+  const custom = loadPreviewPhotos().filter(isApprovedItem);
   return [...custom, ...POSTS];
 }
 function nextPassportNumber() {
@@ -1866,7 +2105,8 @@ uploadForm.addEventListener("submit", async (e) => {
         region,
         intro: petIntro,
         img: dataUrl,
-        date: today
+        date: today,
+        statusState: getAuthRole() === "admin" ? "approved" : "pending"
       };
       passports.push(newPassport);
       savePreviewPassports(passports);
@@ -1879,18 +2119,25 @@ uploadForm.addEventListener("submit", async (e) => {
         img: dataUrl,
         shorts: "",
         blog: "",
-        status: "내 체험 사진",
+        status: getAuthRole() === "admin" ? "친구 공개" : "승인 대기",
         pending: false,
         passportId: pId,
         passportLabel: petName + " 패스포트 보기 · " + noLabel,
-        isPreview: true
+        isPreview: true,
+        statusState: getAuthRole() === "admin" ? "approved" : "pending"
       });
       savePreviewPhotos(photos);
 
       renderPassports();
       renderGallery();
+      renderAdminPanel();
       closeUploadModal();
       setTab("friends");
+      if (getAuthRole() !== "admin") {
+        setTimeout(() => {
+          alert(noLabel + " 신청이 '승인 대기'로 접수됐어요!\n상단 구글 로그인 → 관리자 모드로 바꾸면 승인할 수 있어요.");
+        }, 120);
+      }
       setTimeout(() => {
         const card = document.getElementById("passport-" + pId);
         if (card) {
@@ -1967,17 +2214,20 @@ function renderPassports() {
 
   const passports = loadPreviewPassports();
   const photos = loadPreviewPhotos();
+  const isAdmin = getAuthRole() === "admin";
   for (const p of passports) {
+    const isPending = !isApprovedItem(p);
     const card = document.createElement("article");
-    card.className = "passport-card preview-custom";
+    card.className = "passport-card preview-custom" + (isPending ? " pending-card" : "");
     card.id = "passport-" + p.id;
-    const myPhotoCount = photos.filter((x) => x.passportId === p.id).length;
+    const myPhotoCount = photos.filter((x) => x.passportId === p.id && (isAdmin || isApprovedItem(x))).length;
+    const pendingBadge = isPending ? '<span class="pending-note-pill">승인 대기 중 (관리자 승인 후 공개)</span>' : '';
     card.innerHTML =
       '<div class="passport-inner">' +
       '  <header class="passport-head">' +
       '    <div class="passport-title-wrap">' +
       '      <span class="passport-label">PARROT PASSPORT</span>' +
-      '      <span class="passport-ko">앵무새 여권 (체험)</span>' +
+      '      <span class="passport-ko">' + (isPending ? "앵무새 여권 (대기)" : "앵무새 여권 (체험)") + '</span>' +
       '    </div>' +
       '    <span class="passport-no">' + escapeHtml(p.noLabel) + '</span>' +
       '  </header>' +
@@ -1990,12 +2240,13 @@ function renderPassports() {
       '      <div class="passport-fact"><dt>올린 사진</dt><dd>' + myPhotoCount + '장</dd></div>' +
       '    </dl>' +
       '  </div>' +
+      pendingBadge +
       '  <p class="passport-bio">' + escapeHtml(p.intro) + '</p>' +
       '  <div style="display:flex; gap:8px; margin-top:12px;">' +
       '    <button class="btn-outline" type="button" data-add-photo="' + escapeHtml(p.id) + '" style="flex:1; min-height:38px; font-size:12.5px;">사진 올리기</button>' +
       '    <button class="btn-ghost" type="button" data-del-passport="' + escapeHtml(p.id) + '" style="width:auto; min-height:38px; padding:0 12px; font-size:12px;">삭제</button>' +
       '  </div>' +
-      '  <div class="passport-stamp" aria-hidden="true"><strong>MEMBER</strong><span>' + escapeHtml(p.date.slice(0, 7).replace("-", ".")) + '</span></div>' +
+      '  <div class="passport-stamp" aria-hidden="true"><strong>' + (isPending ? "PENDING" : "MEMBER") + '</strong><span>' + escapeHtml(p.date.slice(0, 7).replace("-", ".")) + '</span></div>' +
       '</div>';
     card.querySelector("[data-add-photo]").addEventListener("click", () => openPhotoUploadModal(p.id));
     card.querySelector("[data-del-passport]").addEventListener("click", () => {
@@ -2003,6 +2254,7 @@ function renderPassports() {
       savePreviewPhotos(loadPreviewPhotos().filter((x) => x.passportId !== p.id));
       renderPassports();
       renderGallery();
+      renderAdminPanel();
     });
     passportGrid.insertBefore(card, emptyCard);
   }
@@ -2101,6 +2353,7 @@ photoUploadForm.addEventListener("submit", async (e) => {
   btn.textContent = "올리는 중…";
   try {
     const dataUrl = await compressFileToDataUrl(file, PREVIEW_MAX_SIDE, PREVIEW_QUALITY);
+    const isAdmin = getAuthRole() === "admin";
     photos.unshift({
       id: "preview-" + Date.now(),
       date: new Date().toISOString().slice(0, 10),
@@ -2109,17 +2362,26 @@ photoUploadForm.addEventListener("submit", async (e) => {
       img: dataUrl,
       shorts: "",
       blog: "",
-      status: "내 체험 사진",
+      status: isAdmin ? "친구 공개" : "승인 대기",
       pending: false,
       passportId: passport.id,
       passportLabel: passport.name + " 패스포트 보기 · " + passport.noLabel,
-      isPreview: true
+      isPreview: true,
+      statusState: isAdmin ? "approved" : "pending"
     });
     savePreviewPhotos(photos);
     renderPassports();
     renderGallery();
+    renderAdminPanel();
     closePhotoUploadModal();
-    setTab("gallery");
+    if (isAdmin) {
+      setTab("gallery");
+    } else {
+      setTab("friends");
+      setTimeout(() => {
+        alert("사진이 '승인 대기'로 접수됐어요!\n상단 구글 로그인 → 관리자 모드로 바꾸면 승인할 수 있어요.");
+      }, 120);
+    }
   } catch (err) {
     extraUploadResult.className = "upload-result show error";
     extraUploadResult.textContent = "브라우저 저장 공간이 부족해 저장하지 못했어요.";
@@ -2129,8 +2391,140 @@ photoUploadForm.addEventListener("submit", async (e) => {
   }
 });
 
+/* ===== 체험용 구글 로그인 & 관리자 승인 패널 ===== */
+const loginModal = document.getElementById("loginModal");
+function openLoginModal() { loginModal.classList.add("open"); }
+function closeLoginModal() { loginModal.classList.remove("open"); }
+document.getElementById("loginClose").addEventListener("click", closeLoginModal);
+document.getElementById("loginCancelBtn").addEventListener("click", closeLoginModal);
+loginModal.addEventListener("click", (e) => { if (e.target === loginModal) closeLoginModal(); });
+document.getElementById("loginAsUserBtn").addEventListener("click", () => { setAuthRole("user"); closeLoginModal(); });
+document.getElementById("loginAsAdminBtn").addEventListener("click", () => { setAuthRole("admin"); closeLoginModal(); setTab("admin"); });
+
+function renderAuthUI() {
+  const role = getAuthRole();
+  const pill = document.getElementById("authRolePill");
+  const emailText = document.getElementById("authEmailText");
+  const actions = document.getElementById("authActions");
+  const adminTab = document.getElementById("tab-admin");
+  const mainTabs = document.getElementById("mainTabs");
+
+  if (role === "admin") {
+    pill.className = "role-pill admin";
+    pill.textContent = "관리자";
+    emailText.textContent = "leenamil@gmail.com";
+    adminTab.hidden = false;
+    mainTabs.classList.add("has-admin");
+    actions.innerHTML =
+      '<button class="auth-mini-btn" type="button" id="switchRoleBtn">전환</button>' +
+      '<button class="auth-mini-btn" type="button" id="logoutBtn">로그아웃</button>';
+    document.getElementById("switchRoleBtn").addEventListener("click", openLoginModal);
+    document.getElementById("logoutBtn").addEventListener("click", () => setAuthRole("guest"));
+  } else if (role === "user") {
+    pill.className = "role-pill user";
+    pill.textContent = "일반 회원";
+    emailText.textContent = "user@gmail.com (체험)";
+    adminTab.hidden = true;
+    mainTabs.classList.remove("has-admin");
+    actions.innerHTML =
+      '<button class="auth-mini-btn" type="button" id="switchRoleBtn">전환</button>' +
+      '<button class="auth-mini-btn" type="button" id="logoutBtn">로그아웃</button>';
+    document.getElementById("switchRoleBtn").addEventListener("click", openLoginModal);
+    document.getElementById("logoutBtn").addEventListener("click", () => setAuthRole("guest"));
+  } else {
+    pill.className = "role-pill";
+    pill.textContent = "비회원";
+    emailText.textContent = "둘러보는 중";
+    adminTab.hidden = true;
+    mainTabs.classList.remove("has-admin");
+    actions.innerHTML =
+      '<button class="google-btn" type="button" id="openLoginBtn"><span class="google-g">G</span>구글 로그인</button>';
+    document.getElementById("openLoginBtn").addEventListener("click", openLoginModal);
+  }
+}
+
+function renderAdminPanel() {
+  const listEl = document.getElementById("adminPendingList");
+  const summaryEl = document.getElementById("adminApprovedSummary");
+  const badge = document.getElementById("adminTabBadge");
+  if (!listEl || !summaryEl || !badge) return;
+
+  const passports = loadPreviewPassports();
+  const photos = loadPreviewPhotos();
+  const pendingPassports = passports.filter((p) => !isApprovedItem(p));
+  const pendingPhotos = photos.filter((x) => !isApprovedItem(x));
+  const totalPending = pendingPassports.length + pendingPhotos.length;
+
+  badge.textContent = String(totalPending);
+  badge.hidden = totalPending === 0;
+
+  listEl.innerHTML = "";
+  if (totalPending === 0) {
+    listEl.innerHTML = '<div class="admin-empty">현재 승인 대기 중인 여권이나 사진이 없어요!</div>';
+  }
+
+  for (const p of pendingPassports) {
+    const row = document.createElement("div");
+    row.className = "admin-item";
+    row.innerHTML =
+      '<img class="admin-thumb" src="' + p.img + '" alt="">' +
+      '<div class="admin-meta">' +
+      '  <h3>[여권] ' + escapeHtml(p.noLabel + " · " + p.name) + '</h3>' +
+      '  <p>' + escapeHtml(p.breedAge + " / " + p.region) + '<br>' + escapeHtml(p.intro) + '</p>' +
+      '  <div class="admin-item-actions">' +
+      '    <button class="btn-approve" type="button">승인</button>' +
+      '    <button class="btn-reject" type="button">거절(삭제)</button>' +
+      '  </div>' +
+      '</div>';
+    row.querySelector(".btn-approve").addEventListener("click", () => {
+      const nextP = loadPreviewPassports().map((x) => x.id === p.id ? Object.assign({}, x, { statusState: "approved" }) : x);
+      const nextPh = loadPreviewPhotos().map((x) => x.passportId === p.id ? Object.assign({}, x, { statusState: "approved", status: "친구 공개" }) : x);
+      savePreviewPassports(nextP);
+      savePreviewPhotos(nextPh);
+      renderPassports(); renderGallery(); renderAdminPanel();
+    });
+    row.querySelector(".btn-reject").addEventListener("click", () => {
+      savePreviewPassports(loadPreviewPassports().filter((x) => x.id !== p.id));
+      savePreviewPhotos(loadPreviewPhotos().filter((x) => x.passportId !== p.id));
+      renderPassports(); renderGallery(); renderAdminPanel();
+    });
+    listEl.appendChild(row);
+  }
+
+  for (const ph of pendingPhotos) {
+    if (pendingPassports.some((p) => p.id === ph.passportId)) continue;
+    const row = document.createElement("div");
+    row.className = "admin-item";
+    row.innerHTML =
+      '<img class="admin-thumb" src="' + ph.img + '" alt="">' +
+      '<div class="admin-meta">' +
+      '  <h3>[사진] ' + escapeHtml(ph.title) + '</h3>' +
+      '  <p>' + escapeHtml(ph.desc) + '<br>' + escapeHtml(ph.date) + '</p>' +
+      '  <div class="admin-item-actions">' +
+      '    <button class="btn-approve" type="button">승인</button>' +
+      '    <button class="btn-reject" type="button">거절(삭제)</button>' +
+      '  </div>' +
+      '</div>';
+    row.querySelector(".btn-approve").addEventListener("click", () => {
+      savePreviewPhotos(loadPreviewPhotos().map((x) => x.id === ph.id ? Object.assign({}, x, { statusState: "approved", status: "친구 공개" }) : x));
+      renderPassports(); renderGallery(); renderAdminPanel();
+    });
+    row.querySelector(".btn-reject").addEventListener("click", () => {
+      savePreviewPhotos(loadPreviewPhotos().filter((x) => x.id !== ph.id));
+      renderPassports(); renderGallery(); renderAdminPanel();
+    });
+    listEl.appendChild(row);
+  }
+
+  const approvedPassports = passports.filter(isApprovedItem).length;
+  const approvedPhotos = photos.filter(isApprovedItem).length;
+  summaryEl.textContent = "공개 중인 체험 여권 " + approvedPassports + "개 · 공개 중인 체험 사진 " + approvedPhotos + "장 (기존 앵스터 콘텐츠 별도)";
+}
+
+renderAuthUI();
 renderPassports();
 renderGallery();
+renderAdminPanel();
 </script>
 </body>
 </html>
