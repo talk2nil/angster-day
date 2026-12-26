@@ -887,7 +887,16 @@ html, body {
   overflow: visible;
   display: flex;
   flex-direction: column;
-  max-height: 92vh;
+  max-height: none;
+  margin-top: 12px;
+  margin-bottom: 96px;
+}
+#uploadModal, #photoUploadModal {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  align-items: flex-start;
+  padding-top: 16px;
+  padding-bottom: 40px;
 }
 .upload-head {
   display: flex;
@@ -924,7 +933,6 @@ html, body {
   padding: 14px 18px 20px;
   display: grid;
   gap: 12px;
-  overflow-y: auto;
 }
 .field { display: grid; gap: 4px; }
 .field label {
@@ -950,6 +958,47 @@ html, body {
   width: 100%;
   font-size: 13px;
   color: var(--muted);
+}
+.file-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.file-pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(217, 78, 0, 0.18);
+}
+.file-pick-btn.has-file {
+  border-style: solid;
+  border-color: #2E7D32;
+  background: rgba(46, 125, 50, 0.1);
+  color: #1B5E20;
+}
+.file-pick-status {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  word-break: break-all;
 }
 .upload-preview { display: none; margin-top: 6px; }
 .upload-preview.show { display: block; }
@@ -1266,9 +1315,11 @@ html, body {
         <textarea id="petIntro" name="petIntro" maxlength="120" placeholder="예: 노는 걸 제일 좋아하는 수다쟁이예요!" required></textarea>
       </div>
       <div class="field">
-        <label for="petPhoto">사진 파일 <span class="req">*</span></label>
-        <input type="file" id="petPhoto" name="petPhoto" accept="image/*" required>
-        <p class="upload-hint">※ 선택한 사진은 브라우저에서 자동으로 최대 1200px 크기로 줄여서(리사이즈·압축) 올려요.</p>
+        <label>사진 파일 <span class="req">*</span></label>
+        <input class="file-input-hidden" type="file" id="petPhoto" name="petPhoto" accept="image/*" required>
+        <label class="file-pick-btn" id="petPhotoBtnLabel" for="petPhoto">📷 아이폰 사진첩에서 고르기</label>
+        <p class="file-pick-status" id="petPhotoStatus">선택한 사진 없음</p>
+        <p class="upload-hint">※ 체험 모드에서는 브라우저 저장을 위해 최대 720px로 자동 압축돼요.</p>
         <div class="upload-preview" id="uploadPreview">
           <img id="uploadPreviewImg" src="" alt="업로드할 사진 미리보기">
           <p class="upload-preview-note" id="uploadPreviewNote"></p>
@@ -1310,8 +1361,10 @@ html, body {
         <textarea id="photoDesc" maxlength="120" placeholder="예: 오늘 아침 해바라기씨 기다리는 모습이에요!"></textarea>
       </div>
       <div class="field">
-        <label for="extraPhotoInput">사진 파일 <span class="req">*</span></label>
-        <input type="file" id="extraPhotoInput" accept="image/*" required>
+        <label>사진 파일 <span class="req">*</span></label>
+        <input class="file-input-hidden" type="file" id="extraPhotoInput" accept="image/*" required>
+        <label class="file-pick-btn" id="extraPhotoBtnLabel" for="extraPhotoInput">📷 아이폰 사진첩에서 고르기</label>
+        <p class="file-pick-status" id="extraPhotoStatus">선택한 사진 없음</p>
         <p class="upload-hint" id="extraPhotoHint">※ 브라우저 저장을 위해 최대 720px로 자동 압축돼요.</p>
         <div class="upload-preview" id="extraUploadPreview">
           <img id="extraUploadPreviewImg" src="" alt="추가 사진 미리보기">
@@ -1644,7 +1697,6 @@ let uploadPreviewUrl = null;
 function openUploadModal() {
   resetUploadForm();
   uploadModal.classList.add("open");
-  setTimeout(() => document.getElementById("petName").focus(), 50);
 }
 
 function closeUploadModal() {
@@ -1659,6 +1711,10 @@ function resetUploadForm() {
   uploadPreview.classList.remove("show");
   uploadPreviewImg.removeAttribute("src");
   uploadPreviewNote.textContent = "";
+  const lbl = document.getElementById("petPhotoBtnLabel");
+  const st = document.getElementById("petPhotoStatus");
+  if (lbl) { lbl.classList.remove("has-file"); lbl.textContent = "📷 아이폰 사진첩에서 고르기"; }
+  if (st) st.textContent = "선택한 사진 없음";
   uploadResult.className = "upload-result";
   uploadResult.innerHTML = "";
 }
@@ -1682,6 +1738,10 @@ function handlePhotoSelect(file) {
     petPhotoInput.value = "";
     return;
   }
+  const lbl = document.getElementById("petPhotoBtnLabel");
+  const st = document.getElementById("petPhotoStatus");
+  if (lbl) { lbl.classList.add("has-file"); lbl.textContent = "✓ 사진 선택됨 (다른 사진으로 바꾸기)"; }
+  if (st) st.textContent = (file.name || "선택한 사진") + " · " + formatBytes(file.size);
   if (uploadPreviewUrl) URL.revokeObjectURL(uploadPreviewUrl);
   uploadPreviewUrl = URL.createObjectURL(file);
   uploadPreviewImg.src = uploadPreviewUrl;
@@ -1974,6 +2034,10 @@ function openPhotoUploadModal(defaultPassportId) {
   photoUploadForm.reset();
   if (extraPreviewUrl) { URL.revokeObjectURL(extraPreviewUrl); extraPreviewUrl = null; }
   extraUploadPreview.classList.remove("show");
+  const eLbl = document.getElementById("extraPhotoBtnLabel");
+  const eSt = document.getElementById("extraPhotoStatus");
+  if (eLbl) { eLbl.classList.remove("has-file"); eLbl.textContent = "📷 아이폰 사진첩에서 고르기"; }
+  if (eSt) eSt.textContent = "선택한 사진 없음";
   extraUploadResult.className = "upload-result";
   extraUploadResult.innerHTML = "";
   photoPassportSelect.innerHTML = "";
@@ -1997,6 +2061,10 @@ photoUploadModal.addEventListener("click", (e) => { if (e.target === photoUpload
 extraPhotoInput.addEventListener("change", () => {
   const f = extraPhotoInput.files && extraPhotoInput.files[0];
   if (!f || !f.type.startsWith("image/")) return;
+  const eLbl = document.getElementById("extraPhotoBtnLabel");
+  const eSt = document.getElementById("extraPhotoStatus");
+  if (eLbl) { eLbl.classList.add("has-file"); eLbl.textContent = "✓ 사진 선택됨 (다른 사진으로 바꾸기)"; }
+  if (eSt) eSt.textContent = (f.name || "선택한 사진") + " · " + formatBytes(f.size);
   if (extraPreviewUrl) URL.revokeObjectURL(extraPreviewUrl);
   extraPreviewUrl = URL.createObjectURL(f);
   extraUploadPreviewImg.src = extraPreviewUrl;
