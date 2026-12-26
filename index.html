@@ -228,6 +228,175 @@ html, body {
   word-break: keep-all;
 }
 
+/* Parrot Passport Gallery */
+.passport-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+@media (min-width: 680px) {
+  .passport-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.passport-card {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid #233A5E;
+  border-radius: 18px;
+  padding: 6px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.passport-inner {
+  border: 1px dashed rgba(35, 58, 94, 0.35);
+  border-radius: 13px;
+  padding: 14px;
+  background: linear-gradient(180deg, rgba(35, 58, 94, 0.04) 0%, transparent 42%);
+}
+.passport-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid rgba(35, 58, 94, 0.18);
+}
+.passport-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.passport-label {
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #233A5E;
+}
+@media (prefers-color-scheme: dark) {
+  .passport-card { border-color: #6B8EC2; }
+  .passport-inner { border-color: rgba(107, 142, 194, 0.35); background: linear-gradient(180deg, rgba(107, 142, 194, 0.08) 0%, transparent 45%); }
+  .passport-label { color: #9BB8E6; }
+  .passport-head { border-bottom-color: rgba(107, 142, 194, 0.25); }
+}
+.passport-ko {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.passport-no {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #D94E00;
+  color: #FFFFFF;
+  font-family: "JetBrains Mono", Pretendard, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.passport-body {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.passport-photo {
+  width: 96px;
+  height: 120px;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: center 22%;
+  border: 2px solid var(--line);
+  background: var(--surface-soft);
+}
+.passport-facts {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.passport-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.passport-fact dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.passport-fact dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.passport-bio {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.passport-stamp {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(217, 78, 0, 0.45);
+  color: rgba(217, 78, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+}
+.passport-stamp strong { font-size: 12px; letter-spacing: 0.04em; }
+.passport-stamp span { font-size: 10px; }
+.passport-card.empty {
+  border-style: dashed;
+  border-color: rgba(217, 78, 0, 0.45);
+  background: var(--surface-soft);
+  display: flex;
+}
+.passport-card.empty .passport-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: none;
+  background: transparent;
+  padding: 24px 16px;
+}
+.passport-empty-title {
+  margin: 10px 0 6px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 20px;
+  color: var(--ink);
+}
+.passport-empty-desc {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
 /* Info / Story cards */
 .info-card {
   background: var(--surface);
@@ -849,7 +1018,7 @@ html, body {
     <button class="tab" role="tab" id="tab-gallery" aria-selected="true" data-panel="gallery">사진첩</button>
     <button class="tab" role="tab" id="tab-story" aria-selected="false" data-panel="story">앵스터 이력</button>
     <button class="tab" role="tab" id="tab-species" aria-selected="false" data-panel="species">썬코뉴어란?</button>
-    <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends">친구들 (제보하기)</button>
+    <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends">친구들 여권</button>
   </nav>
 
   <div class="channel-strip" aria-label="연결된 채널">
@@ -978,15 +1147,45 @@ html, body {
 
   <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends">
     <article class="info-card story">
-      <h2 class="info-title">우리 집 앵무새도 자랑해 주세요!</h2>
-      <p class="info-lead">다른 집사님들의 귀여운 앵무새 사진과 소개를 모아 <strong>친구들 갤러리</strong>에 함께 올리고 있어요. 아래 버튼으로 보내 주시면 확인 후 매일 오전 10시에 업데이트됩니다.</p>
-      <button class="btn-full" type="button" id="openUploadBtn">우리 집 앵무새 사진 올리기</button>
+      <h2 class="info-title">우리 집 앵무새 여권 발급하기</h2>
+      <p class="info-lead">사진 한 장과 짧은 소개만 올려 주시면, 앵스터와 똑같은 모양의 <strong>친구 앵무새 패스포트</strong>를 발급해 순서대로 나열해 드려요!</p>
+      <button class="btn-full" type="button" id="openUploadBtn">NO. 002 여권 신청하기 (팝업 열기)</button>
       <p class="info-lead" style="margin:10px 0 0; font-size:12px; text-align:center;">또는 <a class="text-link" href="https://docs.google.com/forms/d/e/1FAIpQLSexrdE75BDY8auaNG9Jb8TXYUjnv854IkJPyKvSU1u4ExIy1A/viewform" target="_blank" rel="noopener noreferrer" style="display:inline; min-height:0;">구글 폼으로 보내기</a> (Google 계정 로그인 필요 · 파일당 최대 10MB)</p>
       <p class="info-lead" style="margin:6px 0 0; font-size:12px;">※ 공개 동의된 사진만 올라가요.</p>
     </article>
 
-    <div class="queue-note" style="margin-top:0;">
-      <span>아직 첫 번째 친구 앵무새를 기다리고 있어요. 가장 먼저 주인공이 되어 보세요!</span>
+    <div class="passport-grid" aria-label="앵무새 여권 목록">
+      <article class="passport-card">
+        <div class="passport-inner">
+          <header class="passport-head">
+            <div class="passport-title-wrap">
+              <span class="passport-label">PARROT PASSPORT</span>
+              <span class="passport-ko">앵무새 여권</span>
+            </div>
+            <span class="passport-no">NO. 001</span>
+          </header>
+          <div class="passport-body">
+            <img class="passport-photo" src="images/hero.jpg" alt="NO. 001 앵스터 여권 사진">
+            <dl class="passport-facts">
+              <div class="passport-fact"><dt>이름</dt><dd>앵스터 (1호 회원)</dd></div>
+              <div class="passport-fact"><dt>품종</dt><dd>썬코뉴어</dd></div>
+              <div class="passport-fact"><dt>나이 / 입양</dt><dd>약 2살 8개월 (2024.06)</dd></div>
+              <div class="passport-fact"><dt>사는 곳</dt><dd>대한민국 서울</dd></div>
+            </dl>
+          </div>
+          <p class="passport-bio">한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시에 일상을 전하고 있어요.</p>
+          <div class="passport-stamp" aria-hidden="true"><strong>SEOUL · KR</strong><span>2024.06</span></div>
+        </div>
+      </article>
+
+      <article class="passport-card empty">
+        <div class="passport-inner">
+          <span class="passport-no" style="background:rgba(217,78,0,0.14); color:#B84200;">NO. 002</span>
+          <h3 class="passport-empty-title">다음 여권의 주인공은?</h3>
+          <p class="passport-empty-desc">우리 집 앵무새 사진과 이름, 매력 한 줄만 보내 주시면 바로 002번 여권을 발급해 드려요!</p>
+          <button class="btn-outline" type="button" onclick="openUploadModal()" style="max-width:220px;">사진 올리고 발급받기</button>
+        </div>
+      </article>
     </div>
   </section>
 
