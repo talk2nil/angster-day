@@ -1442,7 +1442,8 @@ function updateModalLike(id) {
 
 function renderGallery() {
   grid.innerHTML = "";
-  for (const post of POSTS) {
+  const ordered = [...POSTS].sort((a, b) => Number(Boolean(a.pending)) - Number(Boolean(b.pending)));
+  for (const post of ordered) {
     const liked = isLiked(post.id);
     const card = document.createElement("article");
     card.className = "photo-card";
