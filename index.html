@@ -1,0 +1,1554 @@
+<!doctype html>
+<html data-wide lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>앵스터의 하루</title>
+<style>
+/*
+  Three things this page could be:
+  1. A sunlit mango-tangerine wooden perch stand & photo wall (warm apricot-cream ground, mango-orange & leaf-green accents)
+  2. A tropical fruit market crate packed with ripe mangos
+  3. A botanical field journal pinned with bright orange feathers
+
+  Chosen: (1) Sunlit mango-tangerine perch stand & photo wall — fits "앵스터", a glowing sun conure whose orange-yellow-green feathers warm up every morning.
+  Ground: warm sunlit cream-apricot (#FFF6E6) in light mode, warm walnut (#1C150F) in dark mode.
+  Display font: Jua. Reading font: Pretendard.
+*/
+:root {
+  --bg: #FFF6E6;
+  --surface: #FFFFFF;
+  --surface-soft: #FFEDD5;
+  --ink: #2A1E12;
+  --muted: #6B533C;
+  --accent: #D94E00;
+  --accent-bright: #FF9F1C;
+  --green: #22543D;
+  --green-soft: #E6F4EC;
+  --danger: #C91C1C;
+  --danger-bg: #FDEAEA;
+  --line: rgba(42, 30, 18, 0.11);
+  --shadow: 0 8px 24px rgba(138, 66, 0, 0.08);
+  --radius: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1C150F;
+    --surface: #281F17;
+    --surface-soft: #36281C;
+    --ink: #FFF3E0;
+    --muted: #CBB39B;
+    --accent: #FF8A3D;
+    --accent-bright: #FFC44D;
+    --green: #7DD3A3;
+    --green-soft: #1C3126;
+    --danger: #FF7B7B;
+    --danger-bg: #3D1F1F;
+    --line: rgba(255, 243, 224, 0.12);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px calc(36px + env(safe-area-inset-bottom));
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  margin: 0 -16px 14px;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px 20px 18px;
+  overflow: hidden;
+  border-radius: 0 0 26px 26px;
+  box-shadow: var(--shadow);
+}
+@media (min-width: 680px) {
+  .hero {
+    margin: 16px 0 18px;
+    border-radius: 26px;
+    min-height: 260px;
+    padding: 28px 28px 24px;
+  }
+}
+.hero img.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 21, 15, 0.08) 0%, rgba(28, 21, 15, 0.4) 55%, rgba(28, 21, 15, 0.84) 100%);
+}
+.hero-body {
+  position: relative;
+  z-index: 1;
+  color: #FFFDF8;
+}
+.hero-title {
+  margin: 0 0 4px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: clamp(30px, 7.5vw, 44px);
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.35);
+}
+.hero-sub {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 250, 240, 0.94);
+}
+
+/* Compact external channel boxes (smaller than main menu) */
+.channel-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.channel-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.12s ease;
+}
+.channel-box:active { transform: scale(0.97); }
+.channel-box strong {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.channel-box span {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Stats strip */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.stat-num {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  color: var(--accent);
+  line-height: 1.15;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+/* Main Tabs — BIG, bold, unmistakable */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+@media (min-width: 680px) {
+  .tabs { grid-template-columns: repeat(5, 1fr); gap: 10px; }
+}
+.tab.tab-wide {
+  grid-column: 1 / -1;
+}
+@media (min-width: 680px) {
+  .tab.tab-wide { grid-column: auto; }
+}
+.tab {
+  min-height: 54px;
+  border: 2px solid rgba(217, 78, 0, 0.25);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  border-radius: 16px;
+  padding: 8px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(138, 66, 0, 0.08);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.tab:active { transform: scale(0.96); }
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(217, 78, 0, 0.28);
+}
+
+/* Upper disclosure notice (visible on first screen, below menu & channels) */
+.disclosure-banner {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* Info / Story cards */
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.info-card.story {
+  background: var(--surface-soft);
+  border-color: rgba(217, 78, 0, 0.2);
+}
+.info-title {
+  margin: 0 0 8px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 20px;
+  color: var(--ink);
+}
+.info-card.story .info-title {
+  color: var(--accent);
+}
+.info-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.fact-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.fact-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.fact-value {
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 2px;
+  color: var(--ink);
+}
+.info-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.info-list li {
+  margin-bottom: 8px;
+}
+.info-list li:last-child {
+  margin-bottom: 0;
+}
+.story-rows {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.story-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.story-key {
+  color: var(--muted);
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.story-val {
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+}
+.story-val.empty {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Coming up Christmas highlight */
+.teaser {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 14px;
+  align-items: center;
+  background: var(--green-soft);
+  border: 1px solid rgba(34, 84, 61, 0.18);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 20px;
+}
+.teaser img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+.teaser-title {
+  margin: 0 0 4px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  color: var(--green);
+}
+.teaser-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* Gallery Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (min-width: 680px) {
+  .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+}
+.photo-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+.photo-open {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  color: inherit;
+}
+.photo-open:active { opacity: 0.9; }
+.photo-wrap {
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+.photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-meta {
+  padding: 10px 12px 6px;
+}
+.photo-date {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.photo-title {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.photo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px 10px 12px;
+  margin-top: auto;
+}
+.status-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+}
+.status-chip.pending {
+  color: var(--accent);
+}
+.like-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+}
+.like-btn:active { transform: scale(0.92); }
+.like-btn.liked {
+  background: #FFE5E5;
+  border-color: #F2A2A2;
+  color: #C91C1C;
+}
+@media (prefers-color-scheme: dark) {
+  .like-btn.liked {
+    background: #472020;
+    border-color: #7D3434;
+    color: #FF8E8E;
+  }
+}
+
+.queue-note {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.text-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Shop panel */
+.disclosure {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid rgba(201, 28, 28, 0.22);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+.product {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.product-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.product-badge {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 16px;
+  background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 20px;
+  color: var(--accent);
+}
+.product-name {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.product-price {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.product-note {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.btn-full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+.btn-full:active { transform: scale(0.98); }
+.btn-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px dashed var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn-outline:active { transform: scale(0.98); }
+
+/* Roadmap */
+.step {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--accent);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.step.done .step-num {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.step h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.step p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 10, 6, 0.72);
+  padding: 16px;
+}
+.modal.open { display: flex; }
+@media (min-width: 680px) {
+  .modal { align-items: center; }
+}
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+  margin-bottom: env(safe-area-inset-bottom);
+}
+.modal-img-wrap {
+  position: relative;
+  background: #000;
+}
+.modal-img-wrap img {
+  width: 100%;
+  max-height: 58vh;
+  object-fit: cover;
+  display: block;
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(28, 21, 15, 0.72);
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.modal-body {
+  padding: 16px 18px 20px;
+}
+.modal-title {
+  margin: 4px 0 8px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.modal-desc {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.modal-links {
+  display: grid;
+  gap: 8px;
+}
+.post-link-group {
+  display: grid;
+  gap: 8px;
+}
+.post-link-group[hidden] {
+  display: none !important;
+}
+.modal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+/* Upload modal (friends gallery) */
+.modal-card.upload-card {
+  max-width: 520px;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+}
+.upload-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 0;
+}
+.upload-title {
+  margin: 0 0 4px;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.upload-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.upload-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+.upload-form {
+  padding: 14px 18px 20px;
+  display: grid;
+  gap: 12px;
+  overflow-y: auto;
+}
+.field { display: grid; gap: 4px; }
+.field label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.field .req { color: var(--danger); }
+.field .opt { color: var(--muted); font-weight: 600; }
+.field input[type="text"],
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+}
+.field textarea { min-height: 72px; resize: vertical; }
+.field input[type="file"] {
+  width: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+.upload-preview { display: none; margin-top: 6px; }
+.upload-preview.show { display: block; }
+.upload-preview img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  border: 1px solid var(--line);
+}
+.upload-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.check-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.check-row input {
+  margin: 2px 0 0;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  accent-color: var(--accent);
+}
+.upload-result {
+  display: none;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.upload-result.show { display: block; }
+.upload-result.pending {
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.upload-result.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid rgba(201, 28, 28, 0.22);
+  font-weight: 700;
+}
+.upload-result.success {
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid rgba(34, 84, 61, 0.2);
+  font-weight: 700;
+}
+.upload-actions { display: grid; gap: 8px; }
+.btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.site-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img class="hero-bg" src="images/hero.jpg" alt="산타 모자와 전구 장식 앞의 앵스터">
+    <div class="hero-body">
+      <h1 class="hero-title">앵스터의 하루</h1>
+      <p class="hero-sub">햇살 닮은 썬코뉴어 앵스터의 사진첩과 추천 용품</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="메뉴">
+    <button class="tab" role="tab" id="tab-gallery" aria-selected="true" data-panel="gallery">사진첩</button>
+    <button class="tab" role="tab" id="tab-story" aria-selected="false" data-panel="story">앵스터 이력</button>
+    <button class="tab" role="tab" id="tab-species" aria-selected="false" data-panel="species">썬코뉴어란?</button>
+    <button class="tab" role="tab" id="tab-shop" aria-selected="false" data-panel="shop">추천 용품</button>
+    <button class="tab tab-wide" role="tab" id="tab-friends" aria-selected="false" data-panel="friends">친구들 (제보하기)</button>
+  </nav>
+
+  <div class="channel-strip" aria-label="연결된 채널">
+    <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
+      <strong>유튜브 쇼츠 채널</strong>
+      <span>11편 공개 · 매일 10시</span>
+    </a>
+    <a class="channel-box" href="https://essay70066.tistory.com" target="_blank" rel="noopener noreferrer">
+      <strong>티스토리 블로그</strong>
+      <span>essay70066.tistory.com</span>
+    </a>
+  </div>
+
+  <p class="disclosure-banner" role="note">
+    이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+  </p>
+
+  <section class="panel active" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery">
+    <div class="teaser">
+      <img src="images/2026-12-27.jpg" alt="어깨 위 앵스터와 곰돌이 크리스마스 케이크 투샷">
+      <div>
+        <h2 class="teaser-title">내일(12/27) 일요일 예고</h2>
+        <p class="teaser-desc">어깨 위 앵스터와 잠자는 곰돌이 케이크 투샷이 내일 오전 10시에 쇼츠와 홈페이지로 올라갈 예정이에요.</p>
+      </div>
+    </div>
+
+    <div class="grid" id="galleryGrid"></div>
+
+    <div class="queue-note">
+      <span><strong>2026-12-27 ~ 2027-01-27</strong> 사진·영상 32개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.</span>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-story" role="tabpanel" aria-labelledby="tab-story">
+    <article class="info-card story">
+      <h2 class="info-title">앵스터 데려온 이력</h2>
+      <p class="info-lead">2024년 6월, 생후 2개월 아기였던 앵스터가 우리 집에 왔어요. 지금은 벌써 두 살 반이 넘어 깃털 색이 활짝 핀 어엿한 친구예요.</p>
+      <div class="story-rows">
+        <div class="story-row">
+          <span class="story-key">이름 · 종</span>
+          <span class="story-val">앵스터 (썬코뉴어)</span>
+        </div>
+        <div class="story-row">
+          <span class="story-key">데려온 날</span>
+          <span class="story-val">2024년 6월경</span>
+        </div>
+        <div class="story-row">
+          <span class="story-key">데려올 때 나이</span>
+          <span class="story-val">생후 약 2개월</span>
+        </div>
+        <div class="story-row">
+          <span class="story-key">현재 나이 (2026.12)</span>
+          <span class="story-val">약 2살 8개월</span>
+        </div>
+        <div class="story-row">
+          <span class="story-key">주식 사료</span>
+          <span class="story-val">쥬프림 후르트블렌드</span>
+        </div>
+        <div class="story-row">
+          <span class="story-key">아기 사진 · 이야기</span>
+          <span class="story-val empty">나중에 사진 찾으면 추가 예정</span>
+        </div>
+      </div>
+      <p class="info-lead" style="margin:0; font-size:13px;">아기 때 사진을 찾으면 이곳에 차곡차곡 추가할 예정이에요.</p>
+    </article>
+
+    <article class="info-card">
+      <h2 class="info-title">성장 메모</h2>
+      <ul class="info-list">
+        <li><strong>2024년 6월</strong> — 생후 약 2개월 아기 앵스터 입양</li>
+        <li><strong>2025년~2026년 상반기</strong> — 썬코뉴어는 보통 생후 6~8개월 첫 털갈이부터 18개월~2년 사이에 어른의 주황·노랑 깃털이 완성돼요.</li>
+        <li><strong>2026년 12월</strong> — 매일 아침 10시 유튜브 쇼츠·티스토리 기록 시작 (예약 사진·영상 16개 대기 중)</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="panel" id="panel-species" role="tabpanel" aria-labelledby="tab-species">
+    <article class="info-card">
+      <h2 class="info-title">썬코뉴어란?</h2>
+      <p class="info-lead">썬코뉴어(Sun Conure, 학명 <em>Aratinga solstitialis</em>)는 태양을 닮은 황금·주황·초록 깃털로 사랑받는 중남미 출신 중형 앵무새예요.</p>
+      <div class="fact-grid">
+        <div class="fact-box">
+          <div class="fact-label">몸길이</div>
+          <div class="fact-value">약 28~30cm</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">몸무게</div>
+          <div class="fact-value">약 100~130g</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">평균 수명</div>
+          <div class="fact-value">약 15~30년</div>
+        </div>
+        <div class="fact-box">
+          <div class="fact-label">보전 등급</div>
+          <div class="fact-value">IUCN 위기(EN)</div>
+        </div>
+      </div>
+      <p class="info-lead" style="margin-bottom:0">원산지는 브라질 북동부와 가이아나의 사바나·건조 삼림이에요. 야생에서는 서식지 감소와 포획으로 성체가 약 1,000~2,499마리 수준만 남아 <strong>CITES 부속서 II</strong> 및 <strong>IUCN 위기종(Endangered)</strong>으로 보호받고 있어요. (반려조로 만나는 썬코뉴어는 대부분 번식장에서 자란 개체예요.)</p>
+    </article>
+
+    <article class="info-card">
+      <h2 class="info-title">깃털 색의 변신</h2>
+      <ul class="info-list">
+        <li><strong>아기 때는 초록빛!</strong> — 어린 썬코뉴어는 머리·등·목에 올리브·초록 깃털이 많고 부리도 옅은 회색을 띠어요.</li>
+        <li><strong>성조가 되며 주황·노랑으로</strong> — 보통 생후 6~8개월 첫 털갈이부터 색이 올라오기 시작해, <strong>1년 반~2년</strong>쯤 되면 앵스터처럼 눈부신 황금·주황 깃털이 완성돼요.</li>
+        <li><strong>암수 구별</strong> — 수컷과 암컷의 겉모습이 같은 <em>동형(monomorphic)</em> 종이라, 겉모습만으로는 구별하기 어려워요.</li>
+      </ul>
+    </article>
+
+    <article class="info-card">
+      <h2 class="info-title">성격·울음소리·사회성</h2>
+      <ul class="info-list">
+        <li><strong>무리 생활을 사랑해요</strong> — 야생에서도 3~30마리씩 짝이나 무리로 다닐 만큼 사회성이 강해, 집에서는 가족을 무리로 여기고 어깨·옷자락에 꼭 붙어 지내요.</li>
+        <li><strong>소리 특징</strong> — 날아다니거나 부를 때는 크고 높은 소리를 연달아 내는 편이라 공동주택에서는 수면 리듬을 잘 맞춰 주는 게 중요해요. 반대로 쉴 때는 작은 웅얼거림을 내고, 밥 먹을 땐 의외로 조용해요.</li>
+        <li><strong>지능과 놀이</strong> — 호기심이 많고 똑똑해서 매일 교감하고 갉아 놀 장난감을 주면 스트레스 예방에 큰 도움이 돼요.</li>
+      </ul>
+    </article>
+
+    <article class="info-card">
+      <h2 class="info-title">먹이 &amp; 돌봄 기본</h2>
+      <ul class="info-list">
+        <li><strong>균형 잡힌 식단</strong> — 씨앗만 먹이면 영양 불균형이 오기 쉬워, <strong>주식 펠렛(예: 쥬프림)</strong>을 기본으로 사과·배·오렌지·베리·당근·브로콜리·완두콩 등 신선한 과일과 채소를 곁들이는 게 좋아요.</li>
+        <li><strong>절대 금지 음식</strong> — <strong>아보카도·초콜릿·양파·마늘·카페인·술</strong>, 그리고 짜거나 기름진 사람 음식은 매우 위험해요.</li>
+        <li><strong>수면과 환경</strong> — 하루 10~12시간 정도 어둡고 조용한 잠자리가 필요해요. 깨끗한 물과 목욕 기회도 꾸준히 챙겨 주세요.</li>
+      </ul>
+      <p class="info-lead" style="margin:12px 0 0; font-size:12px;">자료 출처: World Parrot Trust · WWF · Animal Diversity Web</p>
+    </article>
+  </section>
+
+  <section class="panel" id="panel-shop" role="tabpanel" aria-labelledby="tab-shop">
+    <article class="product">
+      <div class="product-head">
+        <div class="product-badge">사료</div>
+        <div>
+          <h2 class="product-name">쥬프림 후르트블렌드 왕관·중소형조 과일펠렛 907g</h2>
+          <div class="product-price">24,480원 (2026-12-16 확인 기준)</div>
+        </div>
+      </div>
+      <p class="product-note">앵스터가 실제로 먹는 주식 펠렛이에요. 매일 올라가는 유튜브 쇼츠와 티스토리 글에도 같은 링크가 들어가고 있어요.</p>
+      <a class="btn-full" href="https://link.coupang.com/a/jwHK1EHfDU" target="_blank" rel="noopener noreferrer">쿠팡에서 자세히 보기</a>
+    </article>
+
+    <p class="info-lead" style="margin:0; font-size:13px; text-align:center;">새 장난감·간식 후보는 매일 올라가는 쇼츠와 티스토리 글에서 소개해요.</p>
+  </section>
+
+  <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends">
+    <article class="info-card story">
+      <h2 class="info-title">우리 집 앵무새도 자랑해 주세요!</h2>
+      <p class="info-lead">다른 집사님들의 귀여운 앵무새 사진과 소개를 모아 <strong>친구들 갤러리</strong>에 함께 올리고 있어요. 아래 버튼으로 보내 주시면 확인 후 매일 오전 10시에 업데이트됩니다.</p>
+      <button class="btn-full" type="button" id="openUploadBtn">우리 집 앵무새 사진 올리기</button>
+      <p class="info-lead" style="margin:10px 0 0; font-size:12px; text-align:center;">또는 <a class="text-link" href="https://docs.google.com/forms/d/e/1FAIpQLSexrdE75BDY8auaNG9Jb8TXYUjnv854IkJPyKvSU1u4ExIy1A/viewform" target="_blank" rel="noopener noreferrer" style="display:inline; min-height:0;">구글 폼으로 보내기</a> (Google 계정 로그인 필요 · 파일당 최대 10MB)</p>
+      <p class="info-lead" style="margin:6px 0 0; font-size:12px;">※ 공개 동의된 사진만 올라가요.</p>
+    </article>
+
+    <div class="queue-note" style="margin-top:0;">
+      <span>아직 첫 번째 친구 앵무새를 기다리고 있어요. 가장 먼저 주인공이 되어 보세요!</span>
+    </div>
+  </section>
+
+  <footer class="site-footer">앵스터의 하루 · 무료 테스트 버전 (GitHub Pages)</footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="사진 상세 보기">
+  <div class="modal-card">
+    <div class="modal-img-wrap">
+      <img id="modalImg" src="" alt="">
+      <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <span class="photo-date" id="modalDate"></span>
+        <button class="like-btn" id="modalLike" type="button"></button>
+      </div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-links" id="modalLinks">
+        <div class="post-link-group" data-post-links="2026-12-26" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/XlIchUzg0ec" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-25" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/eHCYmj6-9vg" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-24" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/eUzrsAK-dxE" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-23" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/3-pGjKh8FG0" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-22" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/wPJlvDO4tjQ" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+          <a class="btn-outline" href="https://essay70066.tistory.com/7" target="_blank" rel="noopener noreferrer">티스토리 글 읽기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-21" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/iAMO8TN3DUE" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+          <a class="btn-outline" href="https://essay70066.tistory.com/6" target="_blank" rel="noopener noreferrer">티스토리 글 읽기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-20" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/3pFYdR1ZKL8" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+          <a class="btn-outline" href="https://essay70066.tistory.com/5" target="_blank" rel="noopener noreferrer">티스토리 글 읽기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-19" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/ysBFkNxm-E8" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+          <a class="btn-outline" href="https://essay70066.tistory.com/4" target="_blank" rel="noopener noreferrer">티스토리 글 읽기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-18" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/zjN9vqseVpI" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+          <a class="btn-outline" href="https://essay70066.tistory.com/3" target="_blank" rel="noopener noreferrer">티스토리 글 읽기</a>
+        </div>
+        <div class="post-link-group" data-post-links="2026-12-17" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/lKgs1IbLgHQ" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+          <a class="btn-outline" href="https://essay70066.tistory.com/2" target="_blank" rel="noopener noreferrer">티스토리 글 읽기</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+  <div class="modal-card upload-card">
+    <div class="upload-head">
+      <div>
+        <h2 class="upload-title" id="uploadTitle">우리 집 앵무새 자랑하기</h2>
+        <p class="upload-sub">사진과 소개를 보내 주시면 확인 후 친구들 갤러리에 올려 드려요.</p>
+      </div>
+      <button class="upload-close" id="uploadClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <form class="upload-form" id="uploadForm" novalidate>
+      <div class="field">
+        <label for="petName">앵무새 이름 <span class="req">*</span></label>
+        <input type="text" id="petName" name="petName" maxlength="30" placeholder="예: 앵스터" required>
+      </div>
+      <div class="field">
+        <label for="petBreed">품종 / 나이 <span class="req">*</span></label>
+        <input type="text" id="petBreed" name="petBreed" maxlength="50" placeholder="예: 썬코뉴어 · 2살 8개월" required>
+      </div>
+      <div class="field">
+        <label for="ownerNick">집사 닉네임 <span class="opt">(선택)</span></label>
+        <input type="text" id="ownerNick" name="ownerNick" maxlength="30" placeholder="예: 햇살맘">
+      </div>
+      <div class="field">
+        <label for="petIntro">한 줄 소개 <span class="req">*</span></label>
+        <textarea id="petIntro" name="petIntro" maxlength="120" placeholder="예: 노는 걸 제일 좋아하는 수다쟁이예요!" required></textarea>
+      </div>
+      <div class="field">
+        <label for="petPhoto">사진 파일 <span class="req">*</span></label>
+        <input type="file" id="petPhoto" name="petPhoto" accept="image/*" required>
+        <p class="upload-hint">※ 선택한 사진은 브라우저에서 자동으로 최대 1200px 크기로 줄여서(리사이즈·압축) 올려요.</p>
+        <div class="upload-preview" id="uploadPreview">
+          <img id="uploadPreviewImg" src="" alt="업로드할 사진 미리보기">
+          <p class="upload-preview-note" id="uploadPreviewNote"></p>
+        </div>
+      </div>
+      <label class="check-row" for="petConsent">
+        <input type="checkbox" id="petConsent" name="petConsent" required>
+        <span>이 사진과 소개를 <strong>앵스터의 하루</strong> 친구들 갤러리에 공개하는 것에 동의합니다. <span class="req">*</span></span>
+      </label>
+      <div class="upload-result" id="uploadResult" role="status" aria-live="polite"></div>
+      <div class="upload-actions">
+        <button class="btn-full" type="submit" id="uploadSubmitBtn">사진 보내기</button>
+        <button class="btn-ghost" type="button" id="uploadCancelBtn">닫기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ===== 사진 저장 서버 설정 =====
+   Supabase 프로젝트를 연결하면 아래 두 값만 채우면 돼요.
+   (값이 비어 있으면 저장 서버 연결 중 안내와 구글 폼 안내만 보여 줍니다.) */
+const UPLOAD_CONFIG = {
+  provider: "supabase",
+  supabaseUrl: "",
+  supabaseAnonKey: ""
+};
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSexrdE75BDY8auaNG9Jb8TXYUjnv854IkJPyKvSU1u4ExIy1A/viewform";
+const UPLOAD_MAX_SIDE = 1200; // 클라이언트 리사이즈 최대 변 길이(px)
+const UPLOAD_QUALITY = 0.85;
+
+const POSTS = [
+  {
+    id: "2026-12-26",
+    date: "2026-12-26",
+    title: "트리 앞에서 고개 갸웃!",
+    desc: "크리스마스 트리 장식 앞 파란 수건 의자에서 고개를 갸웃하며 주말 인사를 건네는 앵스터예요.",
+    img: "images/2026-12-26.jpg",
+    shorts: "https://www.youtube.com/shorts/XlIchUzg0ec",
+    blog: "",
+    status: "블로그 보류",
+    pending: true
+  },
+  {
+    id: "2026-12-25",
+    date: "2026-12-25",
+    title: "메리 크리스마스! 산타 앵스터",
+    desc: "빨간 산타 모자와 망토를 입은 앵스터가 전하는 따뜻한 성탄절 인사예요. (AI 연출 이미지·영상)",
+    img: "images/2026-12-25.jpg",
+    shorts: "https://www.youtube.com/shorts/eHCYmj6-9vg",
+    blog: "",
+    status: "블로그 보류",
+    pending: true
+  },
+  {
+    id: "2026-12-24",
+    date: "2026-12-24",
+    title: "잠옷 등 뒤로 얼굴 쏙!",
+    desc: "분홍 물방울 잠옷 등 뒤로 얼굴만 까꿍 내민 크리스마스 이브의 앵스터예요.",
+    img: "images/2026-12-24.jpg",
+    shorts: "https://www.youtube.com/shorts/eUzrsAK-dxE",
+    blog: "",
+    status: "블로그 보류",
+    pending: true
+  },
+  {
+    id: "2026-12-23",
+    date: "2026-12-23",
+    title: "옷자락에 매달려 올려다보기",
+    desc: "회색 옷자락에 콕 매달려 동그란 눈으로 올려다보는 수요일의 앵스터.",
+    img: "images/2026-12-23.jpg",
+    shorts: "https://www.youtube.com/shorts/3-pGjKh8FG0",
+    blog: "",
+    status: "블로그 임시저장",
+    pending: true
+  },
+  {
+    id: "2026-12-22",
+    date: "2026-12-22",
+    title: "파란 수건 위 고개 갸웃",
+    desc: "파란 수건 위에 앉아 호기심 가득한 표정으로 고개를 갸웃거려요.",
+    img: "images/2026-12-22.jpg",
+    shorts: "https://www.youtube.com/shorts/wPJlvDO4tjQ",
+    blog: "https://essay70066.tistory.com/7",
+    status: "쇼츠·글 공개",
+    pending: false
+  },
+  {
+    id: "2026-12-21",
+    date: "2026-12-21",
+    title: "볼 쓰다듬에 녹아내리기",
+    desc: "따뜻한 손길에 기대어 눈을 스르륵 감는 월요일 힐링 타임.",
+    img: "images/2026-12-21.jpg",
+    shorts: "https://www.youtube.com/shorts/iAMO8TN3DUE",
+    blog: "https://essay70066.tistory.com/6",
+    status: "쇼츠·글 공개",
+    pending: false
+  },
+  {
+    id: "2026-12-20",
+    date: "2026-12-20",
+    title: "카메라 정면 눈맞춤!",
+    desc: "어깨 위에서 동그란 눈으로 카메라를 똘망똘망 바라보는 일요일 아침.",
+    img: "images/2026-12-20.jpg",
+    shorts: "https://www.youtube.com/shorts/3pFYdR1ZKL8",
+    blog: "https://essay70066.tistory.com/5",
+    status: "쇼츠·글 공개",
+    pending: false
+  },
+  {
+    id: "2026-12-19",
+    date: "2026-12-19",
+    title: "어깨 위에 꼭 붙어 앉기",
+    desc: "주말 아침부터 집사 어깨에 딱 붙어 다정하게 교감하는 앵스터.",
+    img: "images/2026-12-19.jpg",
+    shorts: "https://www.youtube.com/shorts/ysBFkNxm-E8",
+    blog: "https://essay70066.tistory.com/4",
+    status: "쇼츠·글 공개",
+    pending: false
+  },
+  {
+    id: "2026-12-18",
+    date: "2026-12-18",
+    title: "노란 머그컵 옆에 쏙",
+    desc: "노란 머그컵 옆에 앉아 뭐가 들어 있는지 기웃기웃 살펴봐요.",
+    img: "images/2026-12-18.jpg",
+    shorts: "https://www.youtube.com/shorts/zjN9vqseVpI",
+    blog: "https://essay70066.tistory.com/3",
+    status: "쇼츠·글 공개",
+    pending: false
+  },
+  {
+    id: "2026-12-17",
+    date: "2026-12-17",
+    title: "빨간 쿠션 위 아침 기지개",
+    desc: "빨간 쿠션 위에서 깃털을 정리하며 아침을 여는 앵스터.",
+    img: "images/2026-12-17.jpg",
+    shorts: "https://www.youtube.com/shorts/lKgs1IbLgHQ",
+    blog: "https://essay70066.tistory.com/2",
+    status: "쇼츠·글 공개",
+    pending: false
+  }
+];
+
+const grid = document.getElementById("galleryGrid");
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modalImg");
+const modalDate = document.getElementById("modalDate");
+const modalTitle = document.getElementById("modalTitle");
+const modalDesc = document.getElementById("modalDesc");
+const modalLinks = document.getElementById("modalLinks");
+const modalLike = document.getElementById("modalLike");
+let activePostId = null;
+
+function isLiked(id) {
+  try { return localStorage.getItem("like_" + id) === "1"; } catch { return false; }
+}
+
+function toggleLike(id) {
+  const next = !isLiked(id);
+  try { localStorage.setItem("like_" + id, next ? "1" : "0"); } catch {}
+  renderGallery();
+  if (activePostId === id) updateModalLike(id);
+}
+
+function updateModalLike(id) {
+  const liked = isLiked(id);
+  modalLike.className = "like-btn" + (liked ? " liked" : "");
+  modalLike.textContent = liked ? "♥ 좋아함" : "♡ 좋아요";
+}
+
+function renderGallery() {
+  grid.innerHTML = "";
+  for (const post of POSTS) {
+    const liked = isLiked(post.id);
+    const card = document.createElement("article");
+    card.className = "photo-card";
+
+    const btnOpen = document.createElement("button");
+    btnOpen.type = "button";
+    btnOpen.className = "photo-open";
+    btnOpen.innerHTML = `
+      <div class="photo-wrap"><img src="${post.img}" alt="${post.title}"></div>
+      <div class="photo-meta">
+        <div class="photo-date">${post.date}</div>
+        <div class="photo-title">${post.title}</div>
+      </div>`;
+    btnOpen.addEventListener("click", () => openModal(post));
+
+    const foot = document.createElement("div");
+    foot.className = "photo-foot";
+
+    const chip = document.createElement("span");
+    chip.className = "status-chip" + (post.pending ? " pending" : "");
+    chip.textContent = post.status;
+
+    const likeBtn = document.createElement("button");
+    likeBtn.type = "button";
+    likeBtn.className = "like-btn" + (liked ? " liked" : "");
+    likeBtn.setAttribute("aria-label", post.title + " 좋아요");
+    likeBtn.textContent = liked ? "♥" : "♡";
+    likeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleLike(post.id);
+    });
+
+    foot.appendChild(chip);
+    foot.appendChild(likeBtn);
+    card.appendChild(btnOpen);
+    card.appendChild(foot);
+    grid.appendChild(card);
+  }
+}
+
+function openModal(post) {
+  activePostId = post.id;
+  modalImg.src = post.img;
+  modalImg.alt = post.title;
+  modalDate.textContent = post.date;
+  modalTitle.textContent = post.title;
+  modalDesc.textContent = post.desc;
+  updateModalLike(post.id);
+
+  const groups = modalLinks.querySelectorAll(".post-link-group");
+  groups.forEach((group) => {
+    group.hidden = group.dataset.postLinks !== post.id;
+  });
+  modal.classList.add("open");
+}
+
+document.getElementById("modalClose").addEventListener("click", () => {
+  modal.classList.remove("open");
+  activePostId = null;
+});
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) {
+    modal.classList.remove("open");
+    activePostId = null;
+  }
+});
+modalLike.addEventListener("click", () => {
+  if (activePostId) toggleLike(activePostId);
+});
+
+/* Tabs */
+const tabs = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll(".panel");
+function setTab(name) {
+  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.panel === name ? "true" : "false"));
+  panels.forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+  try { sessionStorage.setItem("active_tab", name); } catch {}
+}
+tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
+
+let initialTab = "gallery";
+try {
+  const saved = sessionStorage.getItem("active_tab");
+  if (saved === "gallery" || saved === "story" || saved === "species" || saved === "shop" || saved === "friends") initialTab = saved;
+} catch {}
+setTab(initialTab);
+renderGallery();
+
+/* ===== 친구들 갤러리: 사진 업로드 팝업 ===== */
+const uploadModal = document.getElementById("uploadModal");
+const uploadForm = document.getElementById("uploadForm");
+const uploadResult = document.getElementById("uploadResult");
+const uploadPreview = document.getElementById("uploadPreview");
+const uploadPreviewImg = document.getElementById("uploadPreviewImg");
+const uploadPreviewNote = document.getElementById("uploadPreviewNote");
+const petPhotoInput = document.getElementById("petPhoto");
+let uploadBlob = null;
+let uploadBlobName = "";
+let uploadPreviewUrl = null;
+
+function openUploadModal() {
+  resetUploadForm();
+  uploadModal.classList.add("open");
+  setTimeout(() => document.getElementById("petName").focus(), 50);
+}
+
+function closeUploadModal() {
+  uploadModal.classList.remove("open");
+}
+
+function resetUploadForm() {
+  uploadForm.reset();
+  uploadBlob = null;
+  uploadBlobName = "";
+  if (uploadPreviewUrl) { URL.revokeObjectURL(uploadPreviewUrl); uploadPreviewUrl = null; }
+  uploadPreview.classList.remove("show");
+  uploadPreviewImg.removeAttribute("src");
+  uploadPreviewNote.textContent = "";
+  uploadResult.className = "upload-result";
+  uploadResult.innerHTML = "";
+}
+
+function showUploadResult(kind, html) {
+  uploadResult.className = "upload-result show " + kind;
+  uploadResult.innerHTML = html;
+}
+
+function formatBytes(n) {
+  if (n < 1024) return n + "B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + "KB";
+  return (n / (1024 * 1024)).toFixed(1) + "MB";
+}
+
+/* 선택한 사진을 미리보기로 보여 주고, 최대 1200px로 리사이즈·압축해 둡니다. */
+function handlePhotoSelect(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showUploadResult("error", "이미지 파일만 올릴 수 있어요. (JPG·PNG·WEBP 등)");
+    petPhotoInput.value = "";
+    return;
+  }
+  if (uploadPreviewUrl) URL.revokeObjectURL(uploadPreviewUrl);
+  uploadPreviewUrl = URL.createObjectURL(file);
+  uploadPreviewImg.src = uploadPreviewUrl;
+  uploadPreview.classList.add("show");
+  uploadPreviewNote.textContent = "원본 " + formatBytes(file.size) + " · 크기 조정 중…";
+
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, UPLOAD_MAX_SIDE / Math.max(img.width, img.height));
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    canvas.toBlob((blob) => {
+      uploadBlob = blob || file;
+      uploadBlobName = "friend-" + Date.now() + ".jpg";
+      uploadPreviewNote.textContent =
+        "원본 " + formatBytes(file.size) + " (" + img.width + "×" + img.height + ") → " +
+        (scale < 1 ? "1200px 이하로 줄여 " : "그대로 ") + formatBytes(uploadBlob.size) + " (" + w + "×" + h + ")";
+    }, "image/jpeg", UPLOAD_QUALITY);
+  };
+  img.onerror = () => {
+    uploadBlob = file;
+    uploadBlobName = "friend-" + Date.now() + ".jpg";
+    uploadPreviewNote.textContent = "원본 " + formatBytes(file.size) + " · 미리보기를 만들 수 없어 원본 그대로 올려요.";
+  };
+  img.src = uploadPreviewUrl;
+}
+
+petPhotoInput.addEventListener("change", () => {
+  handlePhotoSelect(petPhotoInput.files && petPhotoInput.files[0]);
+});
+
+document.getElementById("openUploadBtn").addEventListener("click", openUploadModal);
+document.getElementById("uploadClose").addEventListener("click", closeUploadModal);
+document.getElementById("uploadCancelBtn").addEventListener("click", closeUploadModal);
+uploadModal.addEventListener("click", (e) => {
+  if (e.target === uploadModal) closeUploadModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && uploadModal.classList.contains("open")) closeUploadModal();
+});
+
+function supabaseConfigured() {
+  return UPLOAD_CONFIG.provider === "supabase" &&
+    UPLOAD_CONFIG.supabaseUrl.trim() !== "" &&
+    UPLOAD_CONFIG.supabaseAnonKey.trim() !== "";
+}
+
+/* Supabase가 설정돼 있을 때: Storage('friend-photos')에 사진 업로드 후 friend_submissions 테이블에 기록 */
+async function uploadToSupabase(payload) {
+  const base = UPLOAD_CONFIG.supabaseUrl.replace(/\/$/, "");
+  const key = UPLOAD_CONFIG.supabaseAnonKey;
+  const authHeaders = { apikey: key, Authorization: "Bearer " + key };
+
+  const uploadRes = await fetch(base + "/storage/v1/object/friend-photos/" + encodeURIComponent(payload.fileName), {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "image/jpeg", "x-upsert": "false" }, authHeaders),
+    body: payload.blob
+  });
+  if (!uploadRes.ok) throw new Error("photo_upload_failed: " + uploadRes.status);
+  const photoUrl = base + "/storage/v1/object/public/friend-photos/" + encodeURIComponent(payload.fileName);
+
+  const insertRes = await fetch(base + "/rest/v1/friend_submissions", {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=minimal" }, authHeaders),
+    body: JSON.stringify({
+      pet_name: payload.petName,
+      breed_age: payload.petBreed,
+      owner_nick: payload.ownerNick || null,
+      intro: payload.petIntro,
+      photo_url: photoUrl,
+      consent_public: true
+    })
+  });
+  if (!insertRes.ok) throw new Error("record_insert_failed: " + insertRes.status);
+  return photoUrl;
+}
+
+uploadForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const petName = document.getElementById("petName").value.trim();
+  const petBreed = document.getElementById("petBreed").value.trim();
+  const ownerNick = document.getElementById("ownerNick").value.trim();
+  const petIntro = document.getElementById("petIntro").value.trim();
+  const consent = document.getElementById("petConsent").checked;
+  const file = petPhotoInput.files && petPhotoInput.files[0];
+
+  if (!petName) return showUploadResult("error", "앵무새 이름을 입력해 주세요.");
+  if (!petBreed) return showUploadResult("error", "품종 / 나이를 입력해 주세요.");
+  if (!petIntro) return showUploadResult("error", "한 줄 소개를 입력해 주세요.");
+  if (!file) return showUploadResult("error", "사진 파일을 선택해 주세요.");
+  if (!consent) return showUploadResult("error", "사진 공개 동의에 체크해 주세요.");
+
+  if (!supabaseConfigured()) {
+    showUploadResult(
+      "pending",
+      "<strong>실제 사진 저장 서버(Supabase)를 연결 중이에요! 연결되면 여기서 바로 등록됩니다.</strong>" +
+      "지금 보내고 싶으시면 아래 구글 폼을 이용해 주세요." +
+      "<div class=\"upload-actions\" style=\"margin-top:10px;\">" +
+      "<a class=\"btn-full\" href=\"" + GOOGLE_FORM_URL + "\" target=\"_blank\" rel=\"noopener noreferrer\">구글 폼으로 보내기</a>" +
+      "</div>"
+    );
+    return;
+  }
+
+  const submitBtn = document.getElementById("uploadSubmitBtn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "보내는 중…";
+  try {
+    await uploadToSupabase({
+      petName, petBreed, ownerNick, petIntro,
+      blob: uploadBlob || file,
+      fileName: uploadBlobName || ("friend-" + Date.now() + ".jpg")
+    });
+    showUploadResult("success", "사진을 보내 주셔서 고마워요! 확인 후 친구들 갤러리에 올려 드릴게요.");
+    uploadForm.reset();
+  } catch (err) {
+    showUploadResult("error", "사진을 보내지 못했어요. 잠시 후 다시 시도하시거나 구글 폼을 이용해 주세요.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "사진 보내기";
+  }
+});
+</script>
+</body>
+</html>
