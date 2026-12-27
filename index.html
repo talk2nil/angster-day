@@ -1980,7 +1980,9 @@ html, body {
           <option value="TW">🇹🇼 대만</option>
           <option value="DE">🇩🇪 독일</option>
           <option value="BR">🇧🇷 브라질</option>
+          <option value="OTHER">🌍 기타 (직접 입력)</option>
         </select>
+        <input type="text" id="petCountryOther" name="petCountryOther" maxlength="30" placeholder="나라 이름을 입력해 주세요 (예: 싱가포르, 프랑스)" style="display:none; margin-top:8px; font-size:16px;">
       </div>
       <div class="field">
         <label for="ownerNick">집사 닉네임 <span class="opt">(선택)</span></label>
@@ -2837,6 +2839,9 @@ uploadForm.addEventListener("submit", async (e) => {
         breedAge: petBreed,
         region,
         country: (document.getElementById("petCountry")?.value || "KR"),
+        countryOther: (document.getElementById("petCountry")?.value === "OTHER"
+          ? (document.getElementById("petCountryOther")?.value || "").trim()
+          : ""),
         intro: petIntro,
         greeting: petGreeting,
         socialUrl: (() => {
@@ -2959,7 +2964,11 @@ const COUNTRY_LIST = [
 ];
 let passportLang = "ko";
 
-function getCountryInfo(code) {
+function getCountryInfo(code, customName) {
+  if (code === "OTHER") {
+    const label = customName ? String(customName).trim() : "기타";
+    return { code: "ETC", flag: "🌍", name: label, en: label };
+  }
   return COUNTRY_LIST.find((c) => c.code === code) || COUNTRY_LIST[0];
 }
 
@@ -3167,19 +3176,34 @@ if (shareNo001Btn) {
   });
 }
 
+const petCountrySel = document.getElementById("petCountry");
+const petCountryOtherEl = document.getElementById("petCountryOther");
+if (petCountrySel && petCountryOtherEl) {
+  petCountrySel.addEventListener("change", () => {
+    const isOther = petCountrySel.value === "OTHER";
+    petCountryOtherEl.style.display = isOther ? "block" : "none";
+    if (!isOther) petCountryOtherEl.value = "";
+  });
+}
+
 function renderCountryStats(passports) {
   const gridEl = document.getElementById("countryStatsGrid");
   const summaryEl = document.getElementById("countryStatsSummary");
   if (!gridEl || !summaryEl) return;
   const counts = { KR: 1 }; // NO. 001 앵스터
+  let otherCount = 0;
   let totalBirds = 1;
   for (const p of passports) {
     if (!isApprovedItem(p)) continue;
-    const code = p.country && COUNTRY_LIST.some((c) => c.code === p.country) ? p.country : "KR";
-    counts[code] = (counts[code] || 0) + 1;
+    if (p.country === "OTHER") {
+      otherCount += 1;
+    } else {
+      const code = p.country && COUNTRY_LIST.some((c) => c.code === p.country) ? p.country : "KR";
+      counts[code] = (counts[code] || 0) + 1;
+    }
     totalBirds += 1;
   }
-  const activeCountries = Object.values(counts).filter((n) => n > 0).length;
+  const activeCountries = Object.values(counts).filter((n) => n > 0).length + (otherCount > 0 ? 1 : 0);
   summaryEl.textContent = "총 " + activeCountries + "개국 · " + totalBirds + "아이 등록";
   gridEl.innerHTML = "";
   for (const c of COUNTRY_LIST) {
@@ -3189,6 +3213,14 @@ function renderCountryStats(passports) {
     cell.innerHTML =
       '<span class="country-name">' + c.flag + " " + c.name + "</span>" +
       '<span class="country-count">' + n + "</span>";
+    gridEl.appendChild(cell);
+  }
+  if (otherCount > 0) {
+    const cell = document.createElement("div");
+    cell.className = "country-pill active";
+    cell.innerHTML =
+      '<span class="country-name">🌍 기타</span>' +
+      '<span class="country-count">' + otherCount + "</span>";
     gridEl.appendChild(cell);
   }
 }
@@ -3212,7 +3244,7 @@ function renderPassports() {
     const myPhotoCount = photos.filter((x) => x.passportId === p.id && (isAdmin || isApprovedItem(x))).length;
     const pendingBadge = isPending ? '<span class="pending-note-pill">승인 대기 중 (관리자 승인 후 공개)</span>' : '';
     const isEn = passportLang === "en";
-    const cInfo = getCountryInfo(p.country || "KR");
+    const cInfo = getCountryInfo(p.country || "KR", p.countryOther);
     const cLabel = isEn ? cInfo.flag + " " + cInfo.en : cInfo.flag + " " + cInfo.name;
     card.innerHTML =
       '<div class="passport-inner">' +
