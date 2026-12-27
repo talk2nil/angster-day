@@ -879,6 +879,121 @@ html, body {
   font-size: 14px;
   border-radius: 12px;
 }
+.comment-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.comment-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.comment-head-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.comment-count-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.comment-form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.comment-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.comment-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.comment-submit {
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.comment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.comment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.comment-item-body {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.comment-author {
+  font-weight: 800;
+  color: #B84200;
+  margin-right: 5px;
+  font-size: 12px;
+}
+.comment-del {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.comment-empty {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+  padding: 6px 0 2px;
+}
+.foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.comment-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
 .post-link-group {
   display: grid;
   gap: 8px;
@@ -1526,6 +1641,17 @@ html, body {
         </div>
       </div>
       <button class="btn-passport" id="modalPassportBtn" type="button"></button>
+      <div class="comment-box" id="commentBox">
+        <div class="comment-head">
+          <span class="comment-head-title" id="commentHeadTitle">한 줄 댓글 0</span>
+          <span class="comment-count-meta" id="commentCharCount">0/30자</span>
+        </div>
+        <form class="comment-form" id="commentForm" novalidate>
+          <input class="comment-input" id="commentInput" type="text" maxlength="30" placeholder="따뜻한 한 줄을 남겨 보세요 (30자)" autocomplete="off">
+          <button class="comment-submit" type="submit">등록</button>
+        </form>
+        <ul class="comment-list" id="commentList"></ul>
+      </div>
     </div>
   </div>
 </div>
@@ -1797,6 +1923,7 @@ const modalLike = document.getElementById("modalLike");
 const modalPassportBtn = document.getElementById("modalPassportBtn");
 const LOCAL_PASSPORTS_KEY = "preview_passports_v1";
 const LOCAL_PHOTOS_KEY = "preview_photos_v1";
+const LOCAL_COMMENTS_KEY = "preview_comments_v1";
 const AUTH_ROLE_KEY = "preview_auth_role_v1";
 const MAX_LOCAL_PHOTOS = 10;
 const PREVIEW_MAX_SIDE = 720;
@@ -1867,10 +1994,73 @@ function toggleLike(id) {
   if (activePostId === id) updateModalLike(id);
 }
 
+function loadAllComments() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCAL_COMMENTS_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch { return {}; }
+}
+function saveAllComments(map) {
+  try { localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(map)); } catch {}
+}
+function getPostComments(id) {
+  const map = loadAllComments();
+  return Array.isArray(map[id]) ? map[id] : [];
+}
+function getCommentAuthorLabel() {
+  const role = getAuthRole();
+  if (role === "admin") return "관리자";
+  if (role === "member") return "회원";
+  return "손님";
+}
+function renderModalComments(id) {
+  const list = getPostComments(id);
+  const head = document.getElementById("commentHeadTitle");
+  const ul = document.getElementById("commentList");
+  if (!head || !ul) return;
+  head.textContent = "한 줄 댓글 " + list.length;
+  ul.innerHTML = "";
+  if (!list.length) {
+    const empty = document.createElement("li");
+    empty.className = "comment-empty";
+    empty.textContent = "첫 번째 한 줄 댓글을 남겨 보세요! (체험 모드 · 이 브라우저에만 저장)";
+    ul.appendChild(empty);
+    return;
+  }
+  for (const c of list) {
+    const li = document.createElement("li");
+    li.className = "comment-item";
+    const body = document.createElement("div");
+    body.className = "comment-item-body";
+    const author = document.createElement("span");
+    author.className = "comment-author";
+    author.textContent = c.author || "손님";
+    const text = document.createElement("span");
+    text.textContent = c.text || "";
+    body.appendChild(author);
+    body.appendChild(text);
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "comment-del";
+    del.setAttribute("aria-label", "댓글 삭제");
+    del.textContent = "×";
+    del.addEventListener("click", () => {
+      const map = loadAllComments();
+      map[id] = (map[id] || []).filter((item) => item.cid !== c.cid);
+      saveAllComments(map);
+      renderModalComments(id);
+      renderGallery();
+    });
+    li.appendChild(body);
+    li.appendChild(del);
+    ul.appendChild(li);
+  }
+}
+
 function updateModalLike(id) {
   const liked = isLiked(id);
   modalLike.className = "like-btn" + (liked ? " liked" : "");
-  modalLike.textContent = liked ? "♥ 좋아함" : "♡ 좋아요";
+  modalLike.textContent = liked ? "♥ 좋아함 1" : "♡ 좋아요 0";
 }
 
 function renderGallery() {
@@ -1878,6 +2068,7 @@ function renderGallery() {
   const ordered = [...allPosts()].sort((a, b) => Number(Boolean(a.pending)) - Number(Boolean(b.pending)));
   for (const post of ordered) {
     const liked = isLiked(post.id);
+    const commentCount = getPostComments(post.id).length;
     const card = document.createElement("article");
     card.className = "photo-card";
 
@@ -1899,18 +2090,33 @@ function renderGallery() {
     chip.className = "status-chip" + (post.pending ? " pending" : "");
     chip.textContent = post.status;
 
+    const actions = document.createElement("div");
+    actions.className = "foot-actions";
+
+    const cmtBtn = document.createElement("button");
+    cmtBtn.type = "button";
+    cmtBtn.className = "comment-pill";
+    cmtBtn.setAttribute("aria-label", post.title + " 한 줄 댓글");
+    cmtBtn.textContent = "💬 " + commentCount;
+    cmtBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openModal(post);
+    });
+
     const likeBtn = document.createElement("button");
     likeBtn.type = "button";
     likeBtn.className = "like-btn" + (liked ? " liked" : "");
     likeBtn.setAttribute("aria-label", post.title + " 좋아요");
-    likeBtn.textContent = liked ? "♥" : "♡";
+    likeBtn.textContent = liked ? "♥ 1" : "♡ 0";
     likeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       toggleLike(post.id);
     });
 
+    actions.appendChild(cmtBtn);
+    actions.appendChild(likeBtn);
     foot.appendChild(chip);
-    foot.appendChild(likeBtn);
+    foot.appendChild(actions);
     card.appendChild(btnOpen);
     card.appendChild(foot);
     grid.appendChild(card);
@@ -1925,6 +2131,11 @@ function openModal(post) {
   modalTitle.textContent = post.title;
   modalDesc.textContent = post.desc;
   updateModalLike(post.id);
+  renderModalComments(post.id);
+  const cInput = document.getElementById("commentInput");
+  const cCount = document.getElementById("commentCharCount");
+  if (cInput) cInput.value = "";
+  if (cCount) cCount.textContent = "0/30자";
 
   const groups = modalLinks.querySelectorAll(".post-link-group");
   groups.forEach((group) => {
@@ -1948,6 +2159,35 @@ modal.addEventListener("click", (e) => {
 modalLike.addEventListener("click", () => {
   if (activePostId) toggleLike(activePostId);
 });
+const commentFormEl = document.getElementById("commentForm");
+const commentInputEl = document.getElementById("commentInput");
+const commentCharEl = document.getElementById("commentCharCount");
+if (commentInputEl && commentCharEl) {
+  commentInputEl.addEventListener("input", () => {
+    commentCharEl.textContent = commentInputEl.value.length + "/30자";
+  });
+}
+if (commentFormEl && commentInputEl) {
+  commentFormEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!activePostId) return;
+    const text = commentInputEl.value.trim().slice(0, 30);
+    if (!text) return;
+    const map = loadAllComments();
+    if (!Array.isArray(map[activePostId])) map[activePostId] = [];
+    map[activePostId].push({
+      cid: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      author: getCommentAuthorLabel(),
+      text,
+      createdAt: new Date().toISOString()
+    });
+    saveAllComments(map);
+    commentInputEl.value = "";
+    if (commentCharEl) commentCharEl.textContent = "0/30자";
+    renderModalComments(activePostId);
+    renderGallery();
+  });
+}
 modalPassportBtn.addEventListener("click", () => {
   const targetId = "passport-" + (activePassportId || "NO001");
   modal.classList.remove("open");
