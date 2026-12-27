@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EveryParrot · 전 세계 앵무새 친구들의 놀이터</title>
-<meta name="description" content="우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·도감·자유 게시판을 함께 즐겨 보세요.">
+<meta name="description" content="우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·종류 보기·자유 게시판을 함께 즐겨 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EveryParrot">
 <meta property="og:title" content="전 세계 앵무새 친구들의 놀이터">
@@ -1750,6 +1750,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
 @media (max-width: 679px) {
   html[lang="en"] .tab { font-size: 12px; padding: 8px 2px; }
   html[lang="en"] .tabs.has-admin .tab { font-size: 12px; }
+  html[lang="ko"] .tab { font-size: 12.5px; padding: 8px 2px; }
+  html[lang="ko"] .tabs.has-admin .tab { font-size: 12.5px; }
 }
 
 /* ===== Species Guide (10 species) ===== */
@@ -1777,6 +1779,18 @@ html[lang="en"] .tab { letter-spacing: 0; }
   color: #FFFFFF;
   background: linear-gradient(135deg, #FF922B, #C2410C);
   box-shadow: 0 6px 16px rgba(138, 66, 0, 0.16);
+}
+.species-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center 42%;
+  flex-shrink: 0;
+  display: block;
+  background: rgba(255, 255, 255, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
 }
 .species-banner .species-emoji {
   display: inline-flex;
@@ -1857,7 +1871,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <button class="tab" role="tab" id="tab-gallery" aria-selected="true" data-panel="gallery" data-i18n="tab_gallery">사진첩</button>
     <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends" data-i18n="tab_friends">패스포트</button>
     <button class="tab" role="tab" id="tab-collab" aria-selected="false" data-panel="collab" data-i18n="tab_collab">합동 영상</button>
-    <button class="tab" role="tab" id="tab-guide" aria-selected="false" data-panel="guide" data-i18n="tab_guide">도감</button>
+    <button class="tab" role="tab" id="tab-guide" aria-selected="false" data-panel="guide" data-i18n="tab_guide">종류 보기</button>
     <button class="tab" role="tab" id="tab-board" aria-selected="false" data-panel="board" data-i18n="tab_board">게시판</button>
     <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-panel="admin" hidden><span data-i18n="tab_admin">관리자</span><span class="admin-badge" id="adminTabBadge" hidden>0</span></button>
   </nav>
@@ -1905,14 +1919,14 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
   <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide">
     <article class="info-card story">
-      <h2 class="info-title" data-i18n="guide_title">앵무새 도감</h2>
-      <p class="info-lead" data-i18n="guide_lead">패스포트 친구들이 모일 때마다 종별 특징을 한 칸씩 채워 가는 도감이에요. 지금은 인기 반려 앵무새 <strong>10종</strong>을 담았어요!</p>
+      <h2 class="info-title" data-i18n="guide_title">앵무새 종류 보기</h2>
+      <p class="info-lead" data-i18n="guide_lead">패스포트 친구들이 모일 때마다 종류별 특징을 한 칸씩 채워 가는 곳이에요. 지금은 인기 반려 앵무새 <strong>10종</strong>을 담았어요!</p>
     </article>
 
     <div class="guide-grid" id="guideGrid">
       <article class="info-card species-card" id="guide-sun-conure">
         <div class="species-banner sb-sun">
-          <span class="species-emoji" aria-hidden="true">☀️</span>
+          <img class="species-thumb" src="images/passport-angster-001.jpg" alt="" data-i18n-alt="g_sun_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_sun_name">썬코뉴어 (Sun Conure)</h2>
             <span class="species-sci">Aratinga solstitialis</span>
@@ -1937,7 +1951,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-caique">
         <div class="species-banner sb-caique">
-          <span class="species-emoji" aria-hidden="true">🤡</span>
+          <img class="species-thumb" src="images/guide-caique.jpg" alt="" data-i18n-alt="g_caique_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_caique_name">카이큐 (Caique)</h2>
             <span class="species-sci">Pionites</span>
@@ -1959,7 +1973,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-lovebird">
         <div class="species-banner sb-love">
-          <span class="species-emoji" aria-hidden="true">💕</span>
+          <img class="species-thumb" src="images/guide-lovebird.jpg" alt="" data-i18n-alt="g_love_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_love_name">모란앵무 (Lovebird)</h2>
             <span class="species-sci">Agapornis</span>
@@ -1980,7 +1994,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-cockatiel">
         <div class="species-banner sb-cockatiel">
-          <span class="species-emoji" aria-hidden="true">🎶</span>
+          <img class="species-thumb" src="images/guide-cockatiel.jpg" alt="" data-i18n-alt="g_cockatiel_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_cockatiel_name">왕관앵무 (Cockatiel)</h2>
             <span class="species-sci">Nymphicus hollandicus</span>
@@ -2001,7 +2015,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-budgie">
         <div class="species-banner sb-budgie">
-          <span class="species-emoji" aria-hidden="true">🐦</span>
+          <img class="species-thumb" src="images/guide-budgie.jpg" alt="" data-i18n-alt="g_budgie_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_budgie_name">사랑앵무 (잉꼬)</h2>
             <span class="species-sci">Melopsittacus undulatus</span>
@@ -2022,7 +2036,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-green-cheek">
         <div class="species-banner sb-greencheek">
-          <span class="species-emoji" aria-hidden="true">🌿</span>
+          <img class="species-thumb" src="images/guide-gcc.jpg" alt="" data-i18n-alt="g_greencheek_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_greencheek_name">그린칙 코뉴어</h2>
             <span class="species-sci">Pyrrhura molinae</span>
@@ -2043,7 +2057,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-quaker">
         <div class="species-banner sb-quaker">
-          <span class="species-emoji" aria-hidden="true">🗣️</span>
+          <img class="species-thumb" src="images/guide-quaker.jpg" alt="" data-i18n-alt="g_quaker_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_quaker_name">퀘이커 앵무</h2>
             <span class="species-sci">Myiopsitta monachus</span>
@@ -2064,7 +2078,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-african-grey">
         <div class="species-banner sb-grey">
-          <span class="species-emoji" aria-hidden="true">🧠</span>
+          <img class="species-thumb" src="images/guide-grey.jpg" alt="" data-i18n-alt="g_grey_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_grey_name">회색앵무</h2>
             <span class="species-sci">Psittacus erithacus</span>
@@ -2085,7 +2099,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-eclectus">
         <div class="species-banner sb-eclectus">
-          <span class="species-emoji" aria-hidden="true">🌈</span>
+          <img class="species-thumb" src="images/guide-eclectus.jpg" alt="" data-i18n-alt="g_eclectus_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_eclectus_name">뉴기니아 앵무</h2>
             <span class="species-sci">Eclectus roratus</span>
@@ -2106,7 +2120,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
       <article class="info-card species-card" id="guide-macaw">
         <div class="species-banner sb-macaw">
-          <span class="species-emoji" aria-hidden="true">💙</span>
+          <img class="species-thumb" src="images/guide-macaw.jpg" alt="" data-i18n-alt="g_macaw_name" loading="lazy" decoding="async">
           <div>
             <h2 class="species-name" data-i18n="g_macaw_name">청금강앵무</h2>
             <span class="species-sci">Ara ararauna</span>
@@ -2127,8 +2141,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
     </div>
 
     <article class="info-card" style="background:rgba(217,78,0,0.05); border-style:dashed;">
-      <h2 class="info-title" data-i18n="guide_next_title">도감에 더하고 싶은 친구가 있나요?</h2>
-      <p class="info-lead" style="margin:0;" data-i18n="guide_next_lead">지금 10종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 도감도 함께 넓혀 갈게요!</p>
+      <h2 class="info-title" data-i18n="guide_next_title">더 알고 싶은 종류가 있나요?</h2>
+      <p class="info-lead" style="margin:0;" data-i18n="guide_next_lead">지금 10종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 종류 보기도 함께 넓혀 갈게요!</p>
     </article>
   </section>
 
@@ -2496,7 +2510,7 @@ try {
 } catch (e) {}
 const EP_I18N = {
   meta_title: { ko: "EveryParrot · 전 세계 앵무새 친구들의 놀이터", en: "EveryParrot · A Playground for Parrots Worldwide" },
-  meta_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·도감·자유 게시판을 함께 즐겨 보세요.", en: "Does your parrot have a passport? Enjoy the photo gallery, Parrot Passports, AI collab videos, species guide, and community board together." },
+  meta_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·종류 보기·자유 게시판을 함께 즐겨 보세요.", en: "Does your parrot have a passport? Enjoy the photo gallery, Parrot Passports, AI collab videos, species guide, and community board together." },
   meta_og_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 패스포트와 AI 합동 영상을 함께 즐겨 보세요!", en: "Does your parrot have a passport? Create a passport and an AI collab video with just one photo!" },
   meta_tw_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·패스포트·AI 합동 영상", en: "Does your parrot have a passport? Gallery, Passports, and AI collab videos" },
   hero_alt: { ko: "산타 모자와 전구 장식 앞의 앵스터", en: "Angster in front of a Santa hat and fairy lights" },
@@ -2522,7 +2536,7 @@ const EP_I18N = {
   tab_gallery: { ko: "사진첩", en: "Gallery" },
   tab_friends: { ko: "패스포트", en: "Passport" },
   tab_collab: { ko: "합동 영상", en: "Collab" },
-  tab_guide: { ko: "도감", en: "Guide" },
+  tab_guide: { ko: "종류 보기", en: "Types" },
   tab_board: { ko: "게시판", en: "Board" },
   tab_admin: { ko: "관리자", en: "Admin" },
   channels_label: { ko: "연결된 채널", en: "Connected channels" },
@@ -2537,10 +2551,10 @@ const EP_I18N = {
   collab_title: { ko: "AI 합동 사진 · 영상", en: "AI Collab Photos & Videos" },
   collab_lead: { ko: "우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 합동 영상, 재밌게 즐겨 주세요.", en: "Our parrots may never meet in real life, but AI can make them meet and chat! Enjoy one-of-a-kind collab videos made just for them." },
   collab_apply_btn: { ko: "합동 영상 신청하기", en: "Request a Collab Video" },
-  guide_title: { ko: "앵무새 도감", en: "Parrot Species Guide" },
-  guide_lead: { ko: "패스포트 친구들이 모일 때마다 종별 특징을 한 칸씩 채워 가는 도감이에요. 지금은 인기 반려 앵무새 <strong>10종</strong>을 담았어요!", en: "Our field guide fills in one species at a time as passport friends join. Right now it covers <strong>10</strong> popular companion parrots!" },
-  guide_next_title: { ko: "도감에 더하고 싶은 친구가 있나요?", en: "Want to Add a Species?" },
-  guide_next_lead: { ko: "지금 10종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 도감도 함께 넓혀 갈게요!", en: "10 popular companion parrots are in! Let us know on the board if there's another species you'd like to see — the guide grows as new passport friends join!" },
+  guide_title: { ko: "앵무새 종류 보기", en: "Parrot Types" },
+  guide_lead: { ko: "패스포트 친구들이 모일 때마다 종류별 특징을 한 칸씩 채워 가는 곳이에요. 지금은 인기 반려 앵무새 <strong>10종</strong>을 담았어요!", en: "Each species comes in as passport friends join. Right now it covers <strong>10</strong> popular companion parrots!" },
+  guide_next_title: { ko: "더 알고 싶은 종류가 있나요?", en: "Want to Add a Species?" },
+  guide_next_lead: { ko: "지금 10종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 종류 보기도 함께 넓혀 갈게요!", en: "10 popular companion parrots are in! Let us know on the board if there's another species you'd like to see — this list grows as new passport friends join!" },
   g_fact_length: { ko: "몸길이", en: "Length" },
   g_fact_weight: { ko: "몸무게", en: "Weight" },
   g_fact_size: { ko: "크기 · 몸무게", en: "Size · Weight" },
