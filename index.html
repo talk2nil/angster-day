@@ -183,21 +183,21 @@ html, body {
 /* Main Tabs — BIG, bold, unmistakable */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
   margin-bottom: 18px;
 }
 @media (min-width: 680px) {
-  .tabs { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tabs { grid-template-columns: repeat(5, 1fr); gap: 8px; }
 }
 .tab {
-  min-height: 50px;
-  padding: 6px 4px;
+  min-height: 46px;
+  padding: 6px 2px;
   border: 2px solid rgba(217, 78, 0, 0.25);
   background: var(--surface);
   color: var(--ink);
   font-family: Jua, Pretendard, sans-serif;
-  font-size: 14.5px;
+  font-size: 13.5px;
   line-height: 1.2;
   word-break: keep-all;
   font-weight: 400;
@@ -1420,15 +1420,102 @@ html, body {
   border-radius: 12px;
 }
 .tabs.has-admin {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
 .tabs.has-admin .tab {
-  font-size: 13px;
-  padding: 6px 2px;
+  font-size: 13.5px;
+  padding: 6px 4px;
 }
 @media (min-width: 680px) {
-  .tab { font-size: 17px; min-height: 54px; padding: 8px 10px; }
-  .tabs.has-admin .tab { font-size: 16px; }
+  .tab { font-size: 16.5px; min-height: 52px; padding: 8px 10px; }
+  .tabs.has-admin { grid-template-columns: repeat(6, 1fr); }
+  .tabs.has-admin .tab { font-size: 15px; }
+}
+/* Board (자유 게시판) */
+.board-list {
+  display: grid;
+  gap: 10px;
+}
+.board-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
+.board-card:active { transform: scale(0.99); }
+.board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.board-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(217, 78, 0, 0.12);
+  color: #B84200;
+}
+.board-cat.notice {
+  background: #233A5E;
+  color: #fff;
+}
+.board-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.board-title {
+  margin: 0 0 5px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.board-preview {
+  margin: 0 0 9px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.board-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.board-cat-select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.board-detail-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0 0 14px;
 }
 </style>
 </head>
@@ -1459,7 +1546,8 @@ html, body {
     <button class="tab" role="tab" id="tab-gallery" aria-selected="true" data-panel="gallery">사진첩</button>
     <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends">패스포트</button>
     <button class="tab" role="tab" id="tab-collab" aria-selected="false" data-panel="collab">합동 영상</button>
-    <button class="tab" role="tab" id="tab-guide" aria-selected="false" data-panel="guide">앵무새 도감</button>
+    <button class="tab" role="tab" id="tab-guide" aria-selected="false" data-panel="guide">도감</button>
+    <button class="tab" role="tab" id="tab-board" aria-selected="false" data-panel="board">게시판</button>
     <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-panel="admin" hidden>관리자<span class="admin-badge" id="adminTabBadge" hidden>0</span></button>
   </nav>
 
@@ -1542,6 +1630,17 @@ html, body {
       <h2 class="info-title">다음에 추가될 친구들</h2>
       <p class="info-lead" style="margin:0;">왕관앵무 · 모란앵무 · 그린칙 코뉴어 · 뉴기니아 등 새 패스포트 친구가 들어오면 도감도 함께 넓혀 갈게요!</p>
     </article>
+  </section>
+
+  <section class="panel" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
+    <article class="info-card story" style="margin-bottom:14px;">
+      <h2 class="info-title">자유 게시판</h2>
+      <p class="info-lead">먹이 고민, 병원 정보, 귀여운 에피소드까지 집사님들끼리 자유롭게 이야기 나누는 공간이에요!</p>
+      <button class="btn-full" type="button" id="openBoardWriteBtn">새 글 쓰기 (미리보기 체험)</button>
+      <p class="info-lead" style="margin:10px 0 0; font-size:12px; text-align:center;">※ 체험 모드예요. 작성한 글은 이 브라우저에만 저장되고, 나중에 Supabase 무료 DB로 전체 공개 연결해요.</p>
+    </article>
+
+    <div class="board-list" id="boardList"></div>
   </section>
 
   <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends">
@@ -2350,7 +2449,7 @@ tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
 let initialTab = "gallery";
 try {
   const saved = sessionStorage.getItem("active_tab");
-  if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "friends") initialTab = saved;
+  if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "board" || saved === "friends") initialTab = saved;
 } catch {}
 setTab(initialTab);
 try {
@@ -2983,6 +3082,328 @@ renderAuthUI();
 renderPassports();
 renderGallery();
 renderAdminPanel();
+
+// === 자유 게시판 (체험 모드 · localStorage) ===
+const LOCAL_BOARD_KEY = "preview_board_v1";
+const SEED_BOARD_POSTS = [
+  {
+    id: "board-seed-1",
+    category: "공지",
+    title: "앵무새의 이야기 자유 게시판 문을 열었어요!",
+    body: "안녕하세요! 썬코뉴어 앵스터 집사입니다.\n사료·장난감 질문, 귀여운 일화, 병원 후기 등 편하게 이야기 나눠 주세요.\n(현재는 디자인 체험 모드라 새로 쓴 글은 이 브라우저에만 저장돼요.)",
+    author: "관리자",
+    date: "2026-12-27",
+    isSeed: true
+  },
+  {
+    id: "board-seed-2",
+    category: "수다",
+    title: "겨울철에 우리 아이들 습도는 어떻게 맞추시나요?",
+    body: "보일러 트니까 집이 꽤 건조해지네요.\n가습기 쓰시는 분들 어떤 방식으로 관리하시는지 궁금해요!",
+    author: "햇살맘 (샘플)",
+    date: "2026-12-27",
+    isSeed: true
+  }
+];
+
+function loadBoardPosts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || "[]");
+    const custom = Array.isArray(saved) ? saved : [];
+    return [...custom, ...SEED_BOARD_POSTS];
+  } catch { return [...SEED_BOARD_POSTS]; }
+}
+function saveCustomBoardPosts(items) {
+  try { localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(items)); } catch {}
+}
+function loadCustomBoardOnly() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch { return []; }
+}
+
+const boardWriteModal = document.createElement("div");
+boardWriteModal.className = "modal";
+boardWriteModal.id = "boardWriteModal";
+boardWriteModal.innerHTML = `
+  <div class="modal-card upload-card">
+    <div class="upload-head">
+      <div>
+        <h2 class="upload-title">자유 게시판 글쓰기</h2>
+        <p class="upload-sub">집사님들과 나누고 싶은 이야기를 편하게 적어 주세요.</p>
+      </div>
+      <button class="upload-close" id="boardWriteClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <form class="upload-form" id="boardWriteForm" novalidate>
+      <div class="field">
+        <label for="boardCategory">분류</label>
+        <select class="board-cat-select" id="boardCategory">
+          <option value="수다">수다</option>
+          <option value="질문">질문</option>
+          <option value="자랑">자랑</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="boardTitleInput">제목 <span class="req">*</span></label>
+        <input type="text" id="boardTitleInput" maxlength="50" placeholder="제목을 입력해 주세요 (최대 50자)" required>
+      </div>
+      <div class="field">
+        <label for="boardBodyInput">내용 <span class="req">*</span></label>
+        <textarea id="boardBodyInput" maxlength="500" placeholder="내용을 입력해 주세요 (최대 500자)" style="min-height:110px;" required></textarea>
+      </div>
+      <p id="boardWriteErr" style="color:var(--danger); font-size:13px; margin:0 0 8px; display:none;"></p>
+      <button class="btn-full" type="submit">등록하기</button>
+    </form>
+  </div>`;
+document.body.appendChild(boardWriteModal);
+
+const boardDetailModal = document.createElement("div");
+boardDetailModal.className = "modal";
+boardDetailModal.id = "boardDetailModal";
+boardDetailModal.innerHTML = `
+  <div class="modal-card">
+    <div class="modal-body" style="padding-top:18px;">
+      <div class="modal-row" style="margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="board-cat" id="bdCat"></span>
+          <span class="photo-date" id="bdDate"></span>
+        </div>
+        <div class="modal-row-actions">
+          <button class="share-btn" id="bdShareBtn" type="button">공유</button>
+          <button class="like-btn" id="bdLikeBtn" type="button"></button>
+          <button class="upload-close" id="bdCloseBtn" type="button" aria-label="닫기" style="width:32px; height:32px; font-size:18px;">×</button>
+        </div>
+      </div>
+      <h2 class="modal-title" id="bdTitle"></h2>
+      <p class="photo-date" id="bdAuthor" style="margin:-2px 0 12px;"></p>
+      <p class="board-detail-body" id="bdBody"></p>
+      <button class="btn-outline" id="bdDeleteBtn" type="button" style="display:none; margin-bottom:8px; border-color:var(--danger); color:var(--danger);">이 글 삭제하기</button>
+      <div class="comment-box" id="bdCommentBox">
+        <div class="comment-head">
+          <span class="comment-head-title" id="bdCommentHead">한 줄 댓글 0</span>
+          <span class="comment-count-meta" id="bdCommentCount">0/30자</span>
+        </div>
+        <form class="comment-form" id="bdCommentForm" novalidate>
+          <input class="comment-input" id="bdCommentInput" type="text" maxlength="30" placeholder="따뜻한 한 줄을 남겨 보세요 (30자)" autocomplete="off">
+          <button class="comment-submit" type="submit">등록</button>
+        </form>
+        <ul class="comment-list" id="bdCommentList"></ul>
+      </div>
+    </div>
+  </div>`;
+document.body.appendChild(boardDetailModal);
+
+let activeBoardId = null;
+
+function renderBoardComments(id) {
+  const list = getPostComments(id);
+  const head = document.getElementById("bdCommentHead");
+  const ul = document.getElementById("bdCommentList");
+  head.textContent = "한 줄 댓글 " + list.length;
+  ul.innerHTML = "";
+  if (!list.length) {
+    const empty = document.createElement("li");
+    empty.className = "comment-empty";
+    empty.textContent = "첫 번째 한 줄 댓글을 남겨 보세요!";
+    ul.appendChild(empty);
+    return;
+  }
+  for (const c of list) {
+    const li = document.createElement("li");
+    li.className = "comment-item";
+    const body = document.createElement("div");
+    body.className = "comment-item-body";
+    const author = document.createElement("span");
+    author.className = "comment-author";
+    author.textContent = c.author || "손님";
+    const text = document.createElement("span");
+    text.textContent = c.text || "";
+    body.appendChild(author);
+    body.appendChild(text);
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "comment-del";
+    del.textContent = "×";
+    del.addEventListener("click", () => {
+      const map = loadAllComments();
+      map[id] = (map[id] || []).filter((item) => item.cid !== c.cid);
+      saveAllComments(map);
+      renderBoardComments(id);
+      renderBoard();
+    });
+    li.appendChild(body);
+    li.appendChild(del);
+    ul.appendChild(li);
+  }
+}
+
+function updateBdLike(id) {
+  const liked = isLiked(id);
+  const btn = document.getElementById("bdLikeBtn");
+  btn.className = "like-btn" + (liked ? " liked" : "");
+  btn.textContent = liked ? "♥ 1" : "♡ 0";
+}
+
+function openBoardDetail(post) {
+  activeBoardId = post.id;
+  const cat = document.getElementById("bdCat");
+  cat.textContent = post.category;
+  cat.className = "board-cat" + (post.category === "공지" ? " notice" : "");
+  document.getElementById("bdDate").textContent = post.date;
+  document.getElementById("bdTitle").textContent = post.title;
+  document.getElementById("bdAuthor").textContent = "작성자: " + (post.author || "손님");
+  document.getElementById("bdBody").textContent = post.body;
+  const delBtn = document.getElementById("bdDeleteBtn");
+  delBtn.style.display = (!post.isSeed || getAuthRole() === "admin") && !post.isSeed ? "flex" : "none";
+  updateBdLike(post.id);
+  renderBoardComments(post.id);
+  document.getElementById("bdCommentInput").value = "";
+  document.getElementById("bdCommentCount").textContent = "0/30자";
+  boardDetailModal.classList.add("open");
+}
+
+function renderBoard() {
+  const listEl = document.getElementById("boardList");
+  if (!listEl) return;
+  const posts = loadBoardPosts();
+  listEl.innerHTML = "";
+  for (const post of posts) {
+    const liked = isLiked(post.id);
+    const cCount = getPostComments(post.id).length;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "board-card";
+    const catCls = post.category === "공지" ? "board-cat notice" : "board-cat";
+    card.innerHTML = `
+      <div class="board-top">
+        <span class="${catCls}"></span>
+        <span class="board-meta"></span>
+      </div>
+      <h3 class="board-title"></h3>
+      <p class="board-preview"></p>
+      <div class="board-foot">
+        <span class="bd-author-label"></span>
+        <span>💬 ${cCount} · ${liked ? "♥ 1" : "♡ 0"}</span>
+      </div>`;
+    card.querySelector("." + (post.category === "공지" ? "notice" : "board-cat")).textContent = post.category;
+    card.querySelector(".board-meta").textContent = post.date;
+    card.querySelector(".board-title").textContent = post.title;
+    card.querySelector(".board-preview").textContent = post.body;
+    card.querySelector(".bd-author-label").textContent = post.author || "손님";
+    card.addEventListener("click", () => openBoardDetail(post));
+    listEl.appendChild(card);
+  }
+}
+
+document.getElementById("openBoardWriteBtn").addEventListener("click", () => {
+  document.getElementById("boardWriteErr").style.display = "none";
+  boardWriteModal.classList.add("open");
+});
+document.getElementById("boardWriteClose").addEventListener("click", () => boardWriteModal.classList.remove("open"));
+boardWriteModal.addEventListener("click", (e) => { if (e.target === boardWriteModal) boardWriteModal.classList.remove("open"); });
+
+document.getElementById("boardWriteForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const title = document.getElementById("boardTitleInput").value.trim();
+  const body = document.getElementById("boardBodyInput").value.trim();
+  const category = document.getElementById("boardCategory").value;
+  const errEl = document.getElementById("boardWriteErr");
+  if (!title || !body) {
+    errEl.textContent = "제목과 내용을 모두 입력해 주세요.";
+    errEl.style.display = "block";
+    return;
+  }
+  const today = new Date();
+  const dateStr = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+  const custom = loadCustomBoardOnly();
+  custom.unshift({
+    id: "board-" + Date.now(),
+    category,
+    title,
+    body,
+    author: getCommentAuthorLabel(),
+    date: dateStr,
+    isSeed: false
+  });
+  saveCustomBoardPosts(custom);
+  document.getElementById("boardWriteForm").reset();
+  boardWriteModal.classList.remove("open");
+  renderBoard();
+});
+
+document.getElementById("bdCloseBtn").addEventListener("click", () => {
+  boardDetailModal.classList.remove("open");
+  activeBoardId = null;
+});
+boardDetailModal.addEventListener("click", (e) => {
+  if (e.target === boardDetailModal) {
+    boardDetailModal.classList.remove("open");
+    activeBoardId = null;
+  }
+});
+document.getElementById("bdLikeBtn").addEventListener("click", () => {
+  if (!activeBoardId) return;
+  toggleLike(activeBoardId);
+  updateBdLike(activeBoardId);
+  renderBoard();
+});
+document.getElementById("bdShareBtn").addEventListener("click", () => {
+  const post = loadBoardPosts().find((p) => p.id === activeBoardId);
+  const url = post
+    ? "https://talk2nil.github.io/angster-day/#board-" + encodeURIComponent(post.id)
+    : "https://talk2nil.github.io/angster-day/";
+  shareContent({
+    title: post ? post.title + " — 앵무새의 이야기 게시판" : "앵무새의 이야기",
+    text: post ? post.title : "앵무새의 이야기",
+    url,
+    btn: document.getElementById("bdShareBtn")
+  });
+});
+document.getElementById("bdDeleteBtn").addEventListener("click", () => {
+  if (!activeBoardId) return;
+  saveCustomBoardPosts(loadCustomBoardOnly().filter((p) => p.id !== activeBoardId));
+  boardDetailModal.classList.remove("open");
+  activeBoardId = null;
+  renderBoard();
+});
+const bdCmtInput = document.getElementById("bdCommentInput");
+const bdCmtCount = document.getElementById("bdCommentCount");
+bdCmtInput.addEventListener("input", () => { bdCmtCount.textContent = bdCmtInput.value.length + "/30자"; });
+bdCmtInput.addEventListener("focus", () => {
+  setTimeout(() => document.getElementById("bdCommentBox")?.scrollIntoView({ behavior: "smooth", block: "end" }), 260);
+});
+document.getElementById("bdCommentForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!activeBoardId) return;
+  const text = bdCmtInput.value.trim().slice(0, 30);
+  if (!text) return;
+  const map = loadAllComments();
+  if (!Array.isArray(map[activeBoardId])) map[activeBoardId] = [];
+  map[activeBoardId].push({
+    cid: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    author: getCommentAuthorLabel(),
+    text,
+    createdAt: new Date().toISOString()
+  });
+  saveAllComments(map);
+  bdCmtInput.value = "";
+  bdCmtCount.textContent = "0/30자";
+  renderBoardComments(activeBoardId);
+  renderBoard();
+});
+
+renderBoard();
+try {
+  if (location.hash && location.hash.startsWith("#board-")) {
+    const targetId = decodeURIComponent(location.hash.slice("#board-".length));
+    const targetPost = loadBoardPosts().find((p) => p.id === targetId);
+    if (targetPost) {
+      setTab("board");
+      openBoardDetail(targetPost);
+    }
+  }
+} catch {}
 </script>
 </body>
 </html>
