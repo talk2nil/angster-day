@@ -1591,7 +1591,7 @@ html, body {
     <article class="info-card story" style="margin-bottom:14px;">
       <h2 class="info-title">AI 합동 사진 · 영상</h2>
       <p class="info-lead">우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 합동 영상, 재밌게 즐겨 주세요.</p>
-      <button class="btn-full" type="button" onclick="setTab('friends'); document.getElementById('openUploadBtn')?.scrollIntoView({behavior:'smooth', block:'center'});">내 앵무새 패스포트 만들고 출연 신청하기</button>
+      <button class="btn-full" type="button" id="openCollabApplyBtn">합동 영상 신청하기</button>
     </article>
 
     <div class="grid" id="collabGrid"></div>
@@ -3403,6 +3403,45 @@ document.getElementById("bdCommentForm").addEventListener("submit", (e) => {
 });
 
 renderBoard();
+// === 합동 영상 신청 안내 팝업 ===
+const collabApplyModal = document.createElement("div");
+collabApplyModal.className = "modal";
+collabApplyModal.id = "collabApplyModal";
+collabApplyModal.innerHTML = `
+  <div class="modal-card upload-card">
+    <div class="upload-head">
+      <div>
+        <h2 class="upload-title">합동 영상 신청하기</h2>
+        <p class="upload-sub">패스포트 최초 발급 시 <strong>1회 무료</strong>로 만들어 드려요.</p>
+      </div>
+      <button class="upload-close" id="collabApplyClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="upload-form" style="gap:10px;">
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.6;">
+        <div><strong>1단계.</strong> <strong>패스포트</strong> 탭에서 내 앵무새 여권을 먼저 발급받아요. (출연 동의 체크)</div>
+        <div><strong>2단계.</strong> 함께 수다 떨고 싶은 <strong>친구 패스포트</strong>를 골라요. (출연 동의한 친구만 선택 가능)</div>
+        <div><strong>3단계.</strong> 넣고 싶은 짧은 대사를 적으면 관리자 확인 후 8초 합동 영상을 만들어 드려요!</div>
+      </div>
+      <p style="margin:0; font-size:12px; color:var(--muted); text-align:center;">※ 현재는 체험 모드라 실제 신청 연결(Supabase) 전 안내 화면이에요.</p>
+      <button class="btn-full" type="button" id="goToPassportFromCollab">패스포트 만들러 가기</button>
+    </div>
+  </div>`;
+document.body.appendChild(collabApplyModal);
+
+const openCollabApplyBtn = document.getElementById("openCollabApplyBtn");
+if (openCollabApplyBtn) {
+  openCollabApplyBtn.addEventListener("click", () => collabApplyModal.classList.add("open"));
+}
+document.getElementById("collabApplyClose").addEventListener("click", () => collabApplyModal.classList.remove("open"));
+collabApplyModal.addEventListener("click", (e) => {
+  if (e.target === collabApplyModal) collabApplyModal.classList.remove("open");
+});
+document.getElementById("goToPassportFromCollab").addEventListener("click", () => {
+  collabApplyModal.classList.remove("open");
+  setTab("friends");
+  document.getElementById("openUploadBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
 try {
   if (location.hash && location.hash.startsWith("#board-")) {
     const targetId = decodeURIComponent(location.hash.slice("#board-".length));
