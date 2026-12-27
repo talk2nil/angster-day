@@ -46,14 +46,22 @@ as $$
 declare
   v_name text;
 begin
-  if TG_TABLE_NAME = 'board_posts' and new.category = '공지' then
-    new.author_name := '운영진';
-    return new;
+  -- 2026-12-27 수정: comments 테이블에는 category 컬럼이 없어
+  --   TG_TABLE_NAME = 'board_posts' and new.category = '공지' 를 한 IF에서 평가하면
+  --   모든 댓글 INSERT/UPDATE가 42703 record "new" has no field "category" 오류로 실패함.
+  --   board_posts 분기를 먼저 분리(중첩 IF)해서 comments에서는 new.category를 참조하지 않게 함.
+  if TG_TABLE_NAME = 'board_posts' then
+    if new.category = '공지' then
+      new.author_name := '운영진';
+      return new;
+    end if;
   end if;
 
-  if TG_TABLE_NAME = 'comments' and public.is_admin() then
-    new.author_name := '운영진';
-    return new;
+  if TG_TABLE_NAME = 'comments' then
+    if public.is_admin() then
+      new.author_name := '운영진';
+      return new;
+    end if;
   end if;
 
   select p.name into v_name
