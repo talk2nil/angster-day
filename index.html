@@ -1853,6 +1853,19 @@ html, body {
       <h2 class="info-title" style="font-size:17px;">1호 회원 앵스터는요</h2>
       <p class="info-lead" style="margin:0; font-size:13.5px;">2024년 6월경 생후 약 2개월 아기 때 우리 집에 온 썬코뉴어예요. 지금은 약 2살 8개월로 주황·노랑 깃털이 활짝 폈고, 2026년 12월부터 매일 오전 10시에 쇼츠와 블로그로 일상을 기록하고 있어요.</p>
     </article>
+
+    <article class="info-card" id="passportComingSoonCard" style="margin-top:12px; background:rgba(35,58,94,0.04); border-style:dashed;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <h2 class="info-title" id="comingSoonTitle" style="margin:0; font-size:16px; color:#233A5E;">앞으로 추가될 패스포트 혜택</h2>
+        <span id="comingSoonBadge" style="font-size:11px; font-weight:800; color:#233A5E; background:rgba(35,58,94,0.1); padding:3px 9px; border-radius:999px;">준비 중</span>
+      </div>
+      <ul class="info-list" id="comingSoonList" style="margin:0; font-size:13px;">
+        <li><strong>🆘 미아 방지 포스터</strong> — 급할 때 여권 정보로 "찾아 주세요!" 포스터 PNG 즉시 생성</li>
+        <li><strong>✈️ 입국 스탬프 모으기</strong> — 다른 나라 친구와 AI 합동 영상 찍으면 국가 도장 적립</li>
+        <li><strong>🎂 기념일 · 1,000일 카드</strong> — 입양일·생일마다 기념 스탬프 축하 PNG 카드 발급</li>
+        <li><strong>🩺 병원 · 펫시터 한 장 프로필</strong> — 사료·성격·주의사항을 한 장 이미지로 간편 공유</li>
+      </ul>
+    </article>
   </section>
 
   <section class="panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin">
@@ -2988,6 +3001,18 @@ function updateNo001Language() {
     bio.textContent = "A mango-jelly cuddlebug and curious explorer! Sharing daily adventures every morning at 10 AM KST.";
     const linkBtn = document.getElementById("linkPassportNo001");
     if (linkBtn) linkBtn.textContent = "YouTube Channel";
+    const csTitle = document.getElementById("comingSoonTitle");
+    const csBadge = document.getElementById("comingSoonBadge");
+    const csList = document.getElementById("comingSoonList");
+    if (csTitle) csTitle.textContent = "Upcoming Passport Perks";
+    if (csBadge) csBadge.textContent = "Coming Soon";
+    if (csList) {
+      csList.innerHTML =
+        '<li><strong>🆘 Lost-Bird Poster PNG</strong> — Instant "Please Help Find" poster from your passport</li>' +
+        '<li><strong>✈️ Travel Stamp Collection</strong> — Collect country stamps with every AI collab video</li>' +
+        '<li><strong>🎂 1,000-Day & Adoption Cards</strong> — Celebrate milestones with shareable PNG cards</li>' +
+        '<li><strong>🩺 Vet & Sitter One-Sheet</strong> — Share diet, quirks, and care notes as one image</li>';
+    }
     if (shareBtn) shareBtn.textContent = "Share Passport PNG";
   } else {
     sub.textContent = "앵무새 여권";
@@ -2999,6 +3024,18 @@ function updateNo001Language() {
     bio.textContent = "한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시에 일상을 전하고 있어요.";
     const linkBtn = document.getElementById("linkPassportNo001");
     if (linkBtn) linkBtn.textContent = "유튜브 채널";
+    const csTitle = document.getElementById("comingSoonTitle");
+    const csBadge = document.getElementById("comingSoonBadge");
+    const csList = document.getElementById("comingSoonList");
+    if (csTitle) csTitle.textContent = "앞으로 추가될 패스포트 혜택";
+    if (csBadge) csBadge.textContent = "준비 중";
+    if (csList) {
+      csList.innerHTML =
+        '<li><strong>🆘 미아 방지 포스터</strong> — 급할 때 여권 정보로 "찾아 주세요!" 포스터 PNG 즉시 생성</li>' +
+        '<li><strong>✈️ 입국 스탬프 모으기</strong> — 다른 나라 친구와 AI 합동 영상 찍으면 국가 도장 적립</li>' +
+        '<li><strong>🎂 기념일 · 1,000일 카드</strong> — 입양일·생일마다 기념 스탬프 축하 PNG 카드 발급</li>' +
+        '<li><strong>🩺 병원 · 펫시터 한 장 프로필</strong> — 사료·성격·주의사항을 한 장 이미지로 간편 공유</li>';
+    }
     if (shareBtn) shareBtn.textContent = "패스포트 이미지 공유";
   }
 }
