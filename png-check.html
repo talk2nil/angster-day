@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>png-check</title>
+<style>body{margin:0;background:#333} #wrap{width:960px;padding:16px} canvas{display:block;margin-bottom:12px}</style>
+</head><body>
+<iframe id="f" src="/?lang=ko" style="width:390px;height:300px;border:0;position:absolute;left:-9999px"></iframe>
+<div id="wrap"></div>
+<script>
+(function(){
+  var f=document.getElementById('f');
+  f.addEventListener('load', function(){
+    setTimeout(function(){
+      try {
+        var w=f.contentWindow;
+        var wrap=document.getElementById('wrap');
+        var c1=document.createElement('canvas'); c1.width=960; c1.height=100; wrap.appendChild(c1);
+        var ctx=c1.getContext('2d'); ctx.fillStyle='#FFF9F1'; ctx.fillRect(0,0,960,100);
+        var codes=['KR','US','JP','PH','GB','CA','AU','TW','DE','BR','OTHER'];
+        codes.forEach(function(code,i){ w.drawCountryFlag(ctx, code, 16+i*86, 24, 76, 52); });
+        var c2=document.createElement('canvas'); c2.width=900; c2.height=560; wrap.appendChild(c2);
+        var g=c2.getContext('2d');
+        g.fillStyle='#233A5E'; g.fillRect(0,0,900,560);
+        g.fillStyle='#FFF9F1'; g.beginPath(); g.roundRect(14,14,872,532,28); g.fill();
+        g.fillStyle='#233A5E'; g.beginPath(); g.roundRect(30,30,840,78,16); g.fill();
+        g.fillStyle='#F5B76C'; g.font='700 16px sans-serif'; g.fillText('PARROT PASSPORT',56,59);
+        g.fillStyle='#FFFFFF'; g.font='700 26px sans-serif'; g.fillText('앵무새 패스포트 · 전 세계 앵무새 친구들의 놀이터',56,94);
+        g.textAlign='right'; g.fillStyle='#FFD9A8'; g.font='800 17px sans-serif'; g.fillText('everyparrot.com',844,60);
+        g.fillStyle='#F5B76C'; g.font='800 26px sans-serif'; g.fillText('NO. 002',844,94); g.textAlign='left';
+        w.drawPassportWatermark(g, 900, 560);
+        g.fillStyle='#E8D8C3'; g.beginPath(); g.roundRect(48,136,230,285,18); g.fill();
+        g.strokeStyle='#E5D2BC'; g.lineWidth=4; g.beginPath(); g.roundRect(48,136,230,285,18); g.stroke();
+        var rows=[['이름','토실이'],['품종 / 나이','카이큐/4살'],['사는 나라','대한민국'],['집사 / 지역','토실집사']];
+        var fy=166;
+        rows.forEach(function(r,i){
+          g.fillStyle='#8C6D52'; g.font='700 17px sans-serif'; g.fillText(r[0],312,fy);
+          g.fillStyle='#2A1F17'; g.font='800 26px sans-serif'; g.fillText(r[1],312,fy+32);
+          if(i===2){ var tw=g.measureText(r[1]).width; w.drawCountryFlag(g,'KR',312+tw+12,fy+9,38,26); }
+          fy+=72;
+        });
+        g.strokeStyle='#E6D6C5'; g.lineWidth=2; g.beginPath(); g.moveTo(48,444); g.lineTo(750,444); g.stroke();
+        g.fillStyle='#5B4636'; g.font='600 20px sans-serif'; g.fillText('잘 먹어요',48,474);
+        g.fillStyle='#233A5E'; g.font='700 17px sans-serif'; g.fillText('LINK: youtube.com/@everyparrot',48,528);
+        g.save(); g.translate(804,464); g.rotate(-0.18); g.strokeStyle='rgba(217,78,0,0.62)'; g.lineWidth=5; g.beginPath(); g.arc(0,0,56,0,Math.PI*2); g.stroke();
+        g.fillStyle='rgba(217,78,0,0.85)'; g.font='800 14px sans-serif'; g.textAlign='center'; g.fillText('KR · MEMBER',0,-4); g.font='700 13px sans-serif'; g.fillText('2026.12',0,18); g.restore();
+        document.title='png-check ready';
+      } catch(e) { document.title = 'ERR ' + e.message; }
+    }, 2500);
+  });
+})();
+</script></body></html>
