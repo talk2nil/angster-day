@@ -4178,15 +4178,26 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.roundRect(30, 30, W - 60, 78, 16);
     ctx.fill();
     ctx.fillStyle = "#F5B76C";
-    ctx.font = "700 18px sans-serif";
-    ctx.fillText("PARROT PASSPORT", 56, 62);
+    ctx.font = "700 16px sans-serif";
+    ctx.fillText("PARROT PASSPORT", 56, 59);
+    /* Site title (left) — auto-shrinks so it never touches the right column */
+    const headerTitle = String(T("passport_png_title") || "");
+    let titleFont = 26;
+    ctx.font = "700 " + titleFont + "px sans-serif";
+    while (titleFont > 15 && ctx.measureText(headerTitle).width > 610) {
+      titleFont -= 1;
+      ctx.font = "700 " + titleFont + "px sans-serif";
+    }
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 28px sans-serif";
-    ctx.fillText(T("passport_png_title"), 56, 94);
-    ctx.fillStyle = "#F5B76C";
-    ctx.font = "800 28px sans-serif";
+    ctx.fillText(headerTitle, 56, 94);
+    /* Site URL branding in the top header bar + passport number (right) */
     ctx.textAlign = "right";
-    ctx.fillText(data.noLabel || "NO. 001", W - 56, 78);
+    ctx.fillStyle = "#FFD9A8";
+    ctx.font = "800 17px sans-serif";
+    ctx.fillText("everyparrot.com", W - 56, 60);
+    ctx.fillStyle = "#F5B76C";
+    ctx.font = "800 26px sans-serif";
+    ctx.fillText(data.noLabel || "NO. 001", W - 56, 94);
     ctx.textAlign = "left";
 
     const img = new Image();
@@ -4239,11 +4250,12 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.fillText(bioText.slice(0, 40), 48, 474);
     if (bioText.length > 40) ctx.fillText(bioText.slice(40, 80), 48, 500);
 
+    /* Bottom-left: only this parrot's own link (if provided) */
     if (data.socialUrl) {
       const displayUrl = String(data.socialUrl).replace(/^https?:\/\//i, "").replace(/\/$/, "");
       ctx.fillStyle = "#233A5E";
-      ctx.font = "700 16px sans-serif";
-      ctx.fillText("LINK: " + displayUrl.slice(0, 56), 48, H - 52);
+      ctx.font = "700 17px sans-serif";
+      ctx.fillText("LINK: " + displayUrl.slice(0, 56), 48, H - 32);
     }
 
     ctx.save();
@@ -4261,10 +4273,6 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.font = "700 13px sans-serif";
     ctx.fillText(data.stampBottom || "2024.06", 0, 18);
     ctx.restore();
-
-    ctx.fillStyle = "#9C8470";
-    ctx.font = "600 15px sans-serif";
-    ctx.fillText("everyparrot.com", 48, H - 30);
 
     const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
     if (!blob) throw new Error("blob_failed");
