@@ -1452,6 +1452,56 @@ html, body {
   .tabs.has-admin { grid-template-columns: repeat(6, 1fr); }
   .tabs.has-admin .tab { font-size: 15px; }
 }
+.passport-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-toggle {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.lang-btn.active {
+  background: #233A5E;
+  color: #fff;
+}
+.passport-share-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  position: relative;
+  z-index: 2;
+}
+.btn-passport-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid #233A5E;
+  background: #233A5E;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-passport-share:active { transform: scale(0.98); }
 /* Country Stats (나라별 패스포트 현황) */
 .country-grid {
   display: grid;
@@ -1707,9 +1757,15 @@ html, body {
 
   <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends">
     <article class="info-card" id="countryStatsCard" style="margin-bottom:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-        <h2 class="info-title" style="margin:0; font-size:18px;">나라별 패스포트 현황</h2>
-        <span id="countryStatsSummary" style="font-size:12px; font-weight:700; color:#B84200;">총 1개국 · 1아이 등록</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <div>
+          <h2 class="info-title" style="margin:0; font-size:18px;">나라별 패스포트 현황</h2>
+          <span id="countryStatsSummary" style="font-size:12px; font-weight:700; color:#B84200;">총 1개국 · 1아이 등록</span>
+        </div>
+        <div class="lang-toggle" id="passportLangToggle" role="group" aria-label="패스포트 언어 선택">
+          <button type="button" class="lang-btn active" data-lang="ko">한글</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
       </div>
       <div class="country-grid" id="countryStatsGrid" aria-label="나라별 등록 현황"></div>
     </article>
@@ -1730,20 +1786,23 @@ html, body {
           <header class="passport-head">
             <div class="passport-title-wrap">
               <span class="passport-label">PARROT PASSPORT</span>
-              <span class="passport-ko">앵무새 여권</span>
+              <span class="passport-ko" id="no001Subtitle">앵무새 여권</span>
             </div>
             <span class="passport-no">NO. 001</span>
           </header>
           <div class="passport-body">
             <img class="passport-photo" src="images/hero.jpg" alt="NO. 001 앵스터 여권 사진">
-            <dl class="passport-facts">
+            <dl class="passport-facts" id="no001Facts">
               <div class="passport-fact"><dt>이름</dt><dd>앵스터 (1호 회원)</dd></div>
               <div class="passport-fact"><dt>품종</dt><dd>썬코뉴어</dd></div>
               <div class="passport-fact"><dt>나이 / 입양</dt><dd>약 2살 8개월 (2024.06)</dd></div>
               <div class="passport-fact"><dt>사는 곳</dt><dd>대한민국 서울</dd></div>
             </dl>
           </div>
-          <p class="passport-bio">한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시에 일상을 전하고 있어요.</p>
+          <p class="passport-bio" id="no001Bio">한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시에 일상을 전하고 있어요.</p>
+          <div class="passport-share-row">
+            <button type="button" class="btn-passport-share" id="sharePassportNo001">패스포트 이미지 공유</button>
+          </div>
           <div class="passport-stamp" aria-hidden="true"><strong>SEOUL · KR</strong><span>2024.06</span></div>
         </div>
       </article>
@@ -2846,17 +2905,214 @@ function escapeHtml(s) {
 }
 
 const COUNTRY_LIST = [
-  { code: "KR", flag: "🇰🇷", name: "대한민국" },
-  { code: "US", flag: "🇺🇸", name: "미국" },
-  { code: "JP", flag: "🇯🇵", name: "일본" },
-  { code: "PH", flag: "🇵🇭", name: "필리핀" },
-  { code: "GB", flag: "🇬🇧", name: "영국" },
-  { code: "CA", flag: "🇨🇦", name: "캐나다" },
-  { code: "AU", flag: "🇦🇺", name: "호주" },
-  { code: "TW", flag: "🇹🇼", name: "대만" },
-  { code: "DE", flag: "🇩🇪", name: "독일" },
-  { code: "BR", flag: "🇧🇷", name: "브라질" }
+  { code: "KR", flag: "🇰🇷", name: "대한민국", en: "Korea" },
+  { code: "US", flag: "🇺🇸", name: "미국", en: "USA" },
+  { code: "JP", flag: "🇯🇵", name: "일본", en: "Japan" },
+  { code: "PH", flag: "🇵🇭", name: "필리핀", en: "Philippines" },
+  { code: "GB", flag: "🇬🇧", name: "영국", en: "UK" },
+  { code: "CA", flag: "🇨🇦", name: "캐나다", en: "Canada" },
+  { code: "AU", flag: "🇦🇺", name: "호주", en: "Australia" },
+  { code: "TW", flag: "🇹🇼", name: "대만", en: "Taiwan" },
+  { code: "DE", flag: "🇩🇪", name: "독일", en: "Germany" },
+  { code: "BR", flag: "🇧🇷", name: "브라질", en: "Brazil" }
 ];
+let passportLang = "ko";
+
+function getCountryInfo(code) {
+  return COUNTRY_LIST.find((c) => c.code === code) || COUNTRY_LIST[0];
+}
+
+function updateNo001Language() {
+  const sub = document.getElementById("no001Subtitle");
+  const facts = document.getElementById("no001Facts");
+  const bio = document.getElementById("no001Bio");
+  const shareBtn = document.getElementById("sharePassportNo001");
+  if (!sub || !facts || !bio) return;
+  if (passportLang === "en") {
+    sub.textContent = "Republic of Parrots";
+    facts.innerHTML =
+      '<div class="passport-fact"><dt>Name</dt><dd>Angster (#1 Member)</dd></div>' +
+      '<div class="passport-fact"><dt>Species</dt><dd>Sun Conure</dd></div>' +
+      '<div class="passport-fact"><dt>Age / Adopted</dt><dd>~2y 8m (2024.06)</dd></div>' +
+      '<div class="passport-fact"><dt>Location</dt><dd>Seoul, South Korea</dd></div>';
+    bio.textContent = "A mango-jelly cuddlebug and curious explorer! Sharing daily adventures every morning at 10 AM KST.";
+    if (shareBtn) shareBtn.textContent = "Share Passport PNG";
+  } else {
+    sub.textContent = "앵무새 여권";
+    facts.innerHTML =
+      '<div class="passport-fact"><dt>이름</dt><dd>앵스터 (1호 회원)</dd></div>' +
+      '<div class="passport-fact"><dt>품종</dt><dd>썬코뉴어</dd></div>' +
+      '<div class="passport-fact"><dt>나이 / 입양</dt><dd>약 2살 8개월 (2024.06)</dd></div>' +
+      '<div class="passport-fact"><dt>사는 곳</dt><dd>대한민국 서울</dd></div>';
+    bio.textContent = "한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시에 일상을 전하고 있어요.";
+    if (shareBtn) shareBtn.textContent = "패스포트 이미지 공유";
+  }
+}
+
+async function generateAndSharePassportImage(data, btnEl) {
+  const prevLabel = btnEl ? btnEl.textContent : "";
+  if (btnEl) btnEl.textContent = passportLang === "en" ? "Creating PNG..." : "이미지 만드는 중...";
+  try {
+    const W = 900, H = 560;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#233A5E";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#FFF9F1";
+    ctx.beginPath();
+    ctx.roundRect(14, 14, W - 28, H - 28, 28);
+    ctx.fill();
+
+    ctx.fillStyle = "#233A5E";
+    ctx.beginPath();
+    ctx.roundRect(30, 30, W - 60, 78, 16);
+    ctx.fill();
+    ctx.fillStyle = "#F5B76C";
+    ctx.font = "700 18px sans-serif";
+    ctx.fillText("PARROT PASSPORT", 56, 62);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 28px sans-serif";
+    ctx.fillText(passportLang === "en" ? "Republic of Parrots" : "앵무새 여권 · 앵무새의 이야기", 56, 94);
+    ctx.fillStyle = "#F5B76C";
+    ctx.font = "800 28px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(data.noLabel || "NO. 001", W - 56, 78);
+    ctx.textAlign = "left";
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = data.imgSrc;
+    });
+    const px = 48, py = 136, pw = 230, ph = 285;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, 18);
+    ctx.clip();
+    const scale = Math.max(pw / img.width, ph / img.height);
+    const dw = img.width * scale, dh = img.height * scale;
+    ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+    ctx.restore();
+    ctx.strokeStyle = "#E5D2BC";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, 18);
+    ctx.stroke();
+
+    const fx = 312;
+    let fy = 166;
+    for (const [label, val] of (data.rows || [])) {
+      ctx.fillStyle = "#8C6D52";
+      ctx.font = "700 17px sans-serif";
+      ctx.fillText(label, fx, fy);
+      ctx.fillStyle = "#2A1F17";
+      ctx.font = "800 26px sans-serif";
+      ctx.fillText(String(val).slice(0, 28), fx, fy + 32);
+      fy += 72;
+    }
+
+    ctx.strokeStyle = "#E6D6C5";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(48, 444);
+    ctx.lineTo(W - 150, 444);
+    ctx.stroke();
+
+    ctx.fillStyle = "#5B4636";
+    ctx.font = "600 20px sans-serif";
+    const bioText = String(data.bio || "");
+    ctx.fillText(bioText.slice(0, 40), 48, 478);
+    if (bioText.length > 40) ctx.fillText(bioText.slice(40, 80), 48, 506);
+
+    ctx.save();
+    ctx.translate(W - 96, H - 96);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = "rgba(217, 78, 0, 0.62)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(217, 78, 0, 0.85)";
+    ctx.font = "800 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(data.stampTop || "SEOUL · KR", 0, -4);
+    ctx.font = "700 13px sans-serif";
+    ctx.fillText(data.stampBottom || "2024.06", 0, 18);
+    ctx.restore();
+
+    ctx.fillStyle = "#9C8470";
+    ctx.font = "600 15px sans-serif";
+    ctx.fillText("talk2nil.github.io/angster-day", 48, H - 30);
+
+    const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    if (!blob) throw new Error("blob_failed");
+    const fileName = "parrot-passport-" + (data.id || "NO001") + "-" + passportLang + ".png";
+    const file = new File([blob], fileName, { type: "image/png" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: (data.title || "Parrot Passport") + " — 앵무새의 이야기",
+        text: passportLang === "en"
+          ? "Check out this Parrot Passport! Make one for free at https://talk2nil.github.io/angster-day/"
+          : "우리 집 앵무새 패스포트예요! 무료로 만들어 보세요: https://talk2nil.github.io/angster-day/",
+        files: [file]
+      });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if (btnEl) {
+        btnEl.textContent = passportLang === "en" ? "Saved PNG!" : "PNG 저장됨!";
+        setTimeout(() => { btnEl.textContent = prevLabel; }, 2000);
+        return;
+      }
+    }
+  } catch (err) {
+    if (!err || err.name !== "AbortError") {
+      alert(passportLang === "en" ? "Could not create passport image." : "이미지 생성에 실패했어요. 다시 시도해 주세요.");
+    }
+  }
+  if (btnEl) btnEl.textContent = prevLabel;
+}
+
+document.querySelectorAll("#passportLangToggle .lang-btn").forEach((b) => {
+  b.addEventListener("click", () => {
+    passportLang = b.dataset.lang === "en" ? "en" : "ko";
+    document.querySelectorAll("#passportLangToggle .lang-btn").forEach((x) => {
+      x.classList.toggle("active", x === b);
+    });
+    updateNo001Language();
+    renderPassports();
+  });
+});
+
+const shareNo001Btn = document.getElementById("sharePassportNo001");
+if (shareNo001Btn) {
+  shareNo001Btn.addEventListener("click", () => {
+    const isEn = passportLang === "en";
+    generateAndSharePassportImage({
+      id: "NO001",
+      noLabel: "NO. 001",
+      title: isEn ? "Angster Passport" : "앵스터 패스포트",
+      imgSrc: "images/hero.jpg",
+      rows: isEn
+        ? [["NAME", "Angster (#1 Member)"], ["SPECIES", "Sun Conure"], ["AGE / ADOPTED", "~2y 8m (2024.06)"], ["LOCATION", "Seoul, South Korea"]]
+        : [["이름", "앵스터 (1호 회원)"], ["품종", "썬코뉴어"], ["나이 / 입양", "약 2살 8개월 (2024.06)"], ["사는 곳", "대한민국 서울"]],
+      bio: isEn
+        ? "A mango-jelly cuddlebug and curious explorer! Daily updates at 10 AM KST."
+        : "한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시 일상 공유.",
+      stampTop: "SEOUL · KR",
+      stampBottom: "2024.06"
+    }, shareNo001Btn);
+  });
+}
 
 function renderCountryStats(passports) {
   const gridEl = document.getElementById("countryStatsGrid");
@@ -2902,32 +3158,52 @@ function renderPassports() {
     card.id = "passport-" + p.id;
     const myPhotoCount = photos.filter((x) => x.passportId === p.id && (isAdmin || isApprovedItem(x))).length;
     const pendingBadge = isPending ? '<span class="pending-note-pill">승인 대기 중 (관리자 승인 후 공개)</span>' : '';
+    const isEn = passportLang === "en";
+    const cInfo = getCountryInfo(p.country || "KR");
+    const cLabel = isEn ? cInfo.flag + " " + cInfo.en : cInfo.flag + " " + cInfo.name;
     card.innerHTML =
       '<div class="passport-inner">' +
       '  <header class="passport-head">' +
       '    <div class="passport-title-wrap">' +
       '      <span class="passport-label">PARROT PASSPORT</span>' +
-      '      <span class="passport-ko">' + (isPending ? "앵무새 여권 (대기)" : "앵무새 여권 (체험)") + '</span>' +
+      '      <span class="passport-ko">' + (isPending ? (isEn ? "Pending Review" : "앵무새 여권 (대기)") : (isEn ? "Republic of Parrots" : "앵무새 여권")) + '</span>' +
       '    </div>' +
       '    <span class="passport-no">' + escapeHtml(p.noLabel) + '</span>' +
       '  </header>' +
       '  <div class="passport-body">' +
       '    <img class="passport-photo" src="' + p.img + '" alt="' + escapeHtml(p.noLabel + " " + p.name) + '">' +
       '    <dl class="passport-facts">' +
-      '      <div class="passport-fact"><dt>이름</dt><dd>' + escapeHtml(p.name) + '</dd></div>' +
-      '      <div class="passport-fact"><dt>품종 / 나이</dt><dd>' + escapeHtml(p.breedAge) + '</dd></div>' +
-      '      <div class="passport-fact"><dt>집사 / 지역</dt><dd>' + escapeHtml(p.region) + '</dd></div>' +
-      '      <div class="passport-fact"><dt>올린 사진</dt><dd>' + myPhotoCount + '장</dd></div>' +
+      '      <div class="passport-fact"><dt>' + (isEn ? "Name" : "이름") + '</dt><dd>' + escapeHtml(p.name) + '</dd></div>' +
+      '      <div class="passport-fact"><dt>' + (isEn ? "Species / Age" : "품종 / 나이") + '</dt><dd>' + escapeHtml(p.breedAge) + '</dd></div>' +
+      '      <div class="passport-fact"><dt>' + (isEn ? "Country" : "사는 나라") + '</dt><dd>' + escapeHtml(cLabel) + '</dd></div>' +
+      '      <div class="passport-fact"><dt>' + (isEn ? "Guardian" : "집사 / 지역") + '</dt><dd>' + escapeHtml(p.region) + '</dd></div>' +
       '    </dl>' +
       '  </div>' +
       pendingBadge +
       '  <p class="passport-bio">' + escapeHtml(p.intro) + '</p>' +
-      '  <div style="display:flex; gap:8px; margin-top:12px;">' +
-      '    <button class="btn-outline" type="button" data-add-photo="' + escapeHtml(p.id) + '" style="flex:1; min-height:38px; font-size:12.5px;">사진 올리기</button>' +
-      '    <button class="btn-ghost" type="button" data-del-passport="' + escapeHtml(p.id) + '" style="width:auto; min-height:38px; padding:0 12px; font-size:12px;">삭제</button>' +
+      '  <div class="passport-share-row">' +
+      '    <button type="button" class="btn-passport-share" data-share-passport="1">' + (isEn ? "Share Passport PNG" : "패스포트 이미지 공유") + '</button>' +
       '  </div>' +
-      '  <div class="passport-stamp" aria-hidden="true"><strong>' + (isPending ? "PENDING" : "MEMBER") + '</strong><span>' + escapeHtml(p.date.slice(0, 7).replace("-", ".")) + '</span></div>' +
+      '  <div style="display:flex; gap:8px; margin-top:8px; position:relative; z-index:2;">' +
+      '    <button class="btn-outline" type="button" data-add-photo="' + escapeHtml(p.id) + '" style="flex:1; min-height:38px; font-size:12.5px;">' + (isEn ? "+ Add Photo" : "사진 올리기") + '</button>' +
+      '    <button class="btn-ghost" type="button" data-del-passport="' + escapeHtml(p.id) + '" style="width:auto; min-height:38px; padding:0 12px; font-size:12px;">' + (isEn ? "Delete" : "삭제") + '</button>' +
+      '  </div>' +
+      '  <div class="passport-stamp" aria-hidden="true"><strong>' + (isPending ? "PENDING" : cInfo.code) + '</strong><span>' + escapeHtml(p.date.slice(0, 7).replace("-", ".")) + '</span></div>' +
       '</div>';
+    card.querySelector("[data-share-passport]").addEventListener("click", (ev) => {
+      generateAndSharePassportImage({
+        id: p.id,
+        noLabel: p.noLabel,
+        title: p.name + " Passport",
+        imgSrc: p.img,
+        rows: isEn
+          ? [["NAME", p.name], ["SPECIES / AGE", p.breedAge], ["COUNTRY", cInfo.en], ["GUARDIAN", p.region]]
+          : [["이름", p.name], ["품종 / 나이", p.breedAge], ["사는 나라", cInfo.name], ["집사 / 지역", p.region]],
+        bio: p.intro,
+        stampTop: isPending ? "PENDING" : (cInfo.code + " · MEMBER"),
+        stampBottom: p.date.slice(0, 7).replace("-", ".")
+      }, ev.currentTarget);
+    });
     card.querySelector("[data-add-photo]").addEventListener("click", () => openPhotoUploadModal(p.id));
     card.querySelector("[data-del-passport]").addEventListener("click", () => {
       savePreviewPassports(loadPreviewPassports().filter((x) => x.id !== p.id));
