@@ -183,20 +183,23 @@ html, body {
 /* Main Tabs — BIG, bold, unmistakable */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
 }
 @media (min-width: 680px) {
-  .tabs { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tabs { grid-template-columns: repeat(4, 1fr); gap: 10px; }
 }
 .tab {
-  min-height: 54px;
+  min-height: 50px;
+  padding: 6px 4px;
   border: 2px solid rgba(217, 78, 0, 0.25);
   background: var(--surface);
   color: var(--ink);
   font-family: Jua, Pretendard, sans-serif;
-  font-size: 18px;
+  font-size: 14.5px;
+  line-height: 1.2;
+  word-break: keep-all;
   font-weight: 400;
   letter-spacing: 0.01em;
   border-radius: 16px;
@@ -1260,7 +1263,15 @@ html, body {
   border-radius: 12px;
 }
 .tabs.has-admin {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
+}
+.tabs.has-admin .tab {
+  font-size: 13px;
+  padding: 6px 2px;
+}
+@media (min-width: 680px) {
+  .tab { font-size: 17px; min-height: 54px; padding: 8px 10px; }
+  .tabs.has-admin .tab { font-size: 16px; }
 }
 </style>
 </head>
@@ -1286,8 +1297,9 @@ html, body {
 
   <nav class="tabs" id="mainTabs" role="tablist" aria-label="메뉴">
     <button class="tab" role="tab" id="tab-gallery" aria-selected="true" data-panel="gallery">사진첩</button>
-    <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends" style="line-height:1.22; word-break:keep-all; padding:6px 8px;">앵무새 패스포트</button>
+    <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-panel="friends">패스포트</button>
     <button class="tab" role="tab" id="tab-collab" aria-selected="false" data-panel="collab">합동 영상</button>
+    <button class="tab" role="tab" id="tab-guide" aria-selected="false" data-panel="guide">앵무새 도감</button>
     <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-panel="admin" hidden>관리자<span class="admin-badge" id="adminTabBadge" hidden>0</span></button>
   </nav>
 
@@ -1341,6 +1353,50 @@ html, body {
       </div>
       <video controls playsinline preload="metadata" poster="images/collab-comic.jpg" src="videos/collab-comic.mp4" style="width:100%; max-height:62vh; border-radius:16px; background:#111; display:block; margin-bottom:10px;"></video>
       <p class="info-lead" style="margin:0; font-size:13.5px;">목에 이름표 팬던트를 걸고 나란히 앉아 &ldquo;안녕! 오늘 뭐 먹었어?&rdquo; &ldquo;해씨 먹었지! 너는?&rdquo; 인사를 나누는 기본 버전이에요.</p>
+    </article>
+  </section>
+
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide">
+    <article class="info-card story">
+      <h2 class="info-title">앵무새 도감</h2>
+      <p class="info-lead">여권 친구들이 모일 때마다 종별 특징을 한 칸씩 채워 가는 도감이에요. 지금은 첫 주인공인 <strong>썬코뉴어</strong>와 <strong>카이큐</strong>를 담았어요!</p>
+    </article>
+
+    <article class="info-card">
+      <h2 class="info-title">썬코뉴어 (Sun Conure)</h2>
+      <p class="info-lead">태양을 닮은 황금·주황·초록 깃털로 사랑받는 중남미 출신 중형 앵무새예요. (학명 <em>Aratinga solstitialis</em>)</p>
+      <div class="fact-grid">
+        <div class="fact-box"><div class="fact-label">몸길이</div><div class="fact-value">약 28~30cm</div></div>
+        <div class="fact-box"><div class="fact-label">몸무게</div><div class="fact-value">약 100~130g</div></div>
+        <div class="fact-box"><div class="fact-label">평균 수명</div><div class="fact-value">약 15~30년</div></div>
+        <div class="fact-box"><div class="fact-label">보전 등급</div><div class="fact-value">IUCN 위기(EN)</div></div>
+      </div>
+      <ul class="info-list">
+        <li><strong>깃털 색 변신</strong> — 아기 때는 초록빛이 많다가 1년 반~2년쯤 황금·주황색이 완성돼요.</li>
+        <li><strong>성격</strong> — 사회성이 매우 강해 가족을 무리로 여기고 어깨·옷자락에 꼭 붙어 지내요.</li>
+        <li><strong>소리·식단</strong> — 부르는 소리가 큰 편이며, 균형 잡힌 주식 펠렛과 과일·채소를 함께 먹여요. (아보카도·초콜릿·양파·마늘·카페인 금지)</li>
+      </ul>
+      <p class="info-lead" style="margin:10px 0 0; font-size:12px;">자료 출처: World Parrot Trust · WWF · Animal Diversity Web</p>
+    </article>
+
+    <article class="info-card">
+      <h2 class="info-title">카이큐 (Caique)</h2>
+      <p class="info-lead">머리와 배의 선명한 색 대비, 깡충깡충 뛰어다니는 장난기로 유명한 남미 출신 앵무새예요. 검은머리 카이큐와 흰배 카이큐 두 종류가 대표적이에요.</p>
+      <div class="fact-grid">
+        <div class="fact-box"><div class="fact-label">몸길이</div><div class="fact-value">약 23~25cm</div></div>
+        <div class="fact-box"><div class="fact-label">몸무게</div><div class="fact-value">약 150~170g</div></div>
+        <div class="fact-box"><div class="fact-label">평균 수명</div><div class="fact-value">약 25~30년+</div></div>
+        <div class="fact-box"><div class="fact-label">원산지</div><div class="fact-value">아마존 유역</div></div>
+      </div>
+      <ul class="info-list">
+        <li><strong>별명은 앵무새계 광대</strong> — 수건이나 머리카락에 몸을 비비는 '서핑' 행동과 두 발로 깡충뛰는 놀이를 좋아해요.</li>
+        <li><strong>성격·돌봄</strong> — 에너지가 넘치고 호기심이 많아 매일 교감 시간과 갉아 놀 장난감이 중요해요.</li>
+      </ul>
+    </article>
+
+    <article class="info-card" style="background:rgba(217,78,0,0.05); border-style:dashed;">
+      <h2 class="info-title">다음에 추가될 친구들</h2>
+      <p class="info-lead" style="margin:0;">왕관앵무 · 모란앵무 · 그린칙 코뉴어 · 뉴기니아 등 새 패스포트 친구가 들어오면 도감도 함께 넓혀 갈게요!</p>
     </article>
   </section>
 
@@ -1922,7 +1978,7 @@ tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
 let initialTab = "gallery";
 try {
   const saved = sessionStorage.getItem("active_tab");
-  if (saved === "gallery" || saved === "collab" || saved === "friends") initialTab = saved;
+  if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "friends") initialTab = saved;
 } catch {}
 setTab(initialTab);
 renderGallery();
