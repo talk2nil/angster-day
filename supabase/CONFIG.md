@@ -50,6 +50,12 @@ grant all on table public.admins to service_role;
 - 어떤 경로로 저장하든 `author_name`을 서버에서 다시 계산: 공지/관리자 댓글 → `운영진`, 그 외 → 승인 패스포트 이름(없으면 대기 패스포트 이름, 없으면 `익명 집사`)
 - 기존 행 정리 UPDATE 포함 (`angster-web/supabase/fix-public-author-name.sql`). 해당 파일의 함수는 comments 테이블에 category 컬럼이 없는 문제를 피하도록 중첩 IF로 수정된 버전(2026-12-27)
 
+## NO. 001 앵스터 패스포트 (2026-12-27 DB 등록)
+- `public.passports` 에 관리자(leenamil@gmail.com) 소유 `no_seq = 0` 행으로 등록 (`angster-web/supabase/add-no001-angster.sql`, `status='approved'`, `ai_consent=true`, `img_url='https://everyparrot.com/images/passport-angster-001.jpg'`). 화면 번호 = `no_seq + 1` → NO. 001
+- 화면의 NO. 001 카드는 계속 `index.html` 의 정적 카드 하나만 표시(중복 방지: `realPassportToItem().isStaticNo001` 인 행은 `renderPassports()` 카드 생성·`renderCountryStats()` 집계에서 제외). DB 행은 합동 영상 신청(`collab_requests` uuid FK), 작성자 이름, 사진 연결에 쓰임
+- `collab_requests.my_passport_id` / `target_passport_id` 는 `public.passports(id)` uuid FK 이므로 NO. 001 도 실제 행이어야 함 → 관리자 신청 시 내 패스포트 NO. 001 · 친구 NO. 002 토실이, 토실이 집사 신청 시 친구 NO. 001 앵스터가 목록에 뜸
+- `no_seq = 0` 은 serial 시퀀스를 소비하지 않으므로 다음 신규 발급은 NO. 003
+
 ## 사이트 쪽 업로드 규칙 (client.js / index.html)
 - **자동 이미지 최적화**: 여권 사진·사진첩 사진 모두 `<canvas>`로 긴 변 **≤ 1280px**(비율 유지, 업스케일 없음), `image/jpeg` 품질 **0.8**, 결과가 **300KB를 넘으면 0.68로 한 번 더** 압축 → `parrot-media` 버킷의 `<user-uuid>/<timestamp-random>.jpg` 경로로 업로드
 - **하루 한도 (KST 자정 기준, 관리자 `is_admin() === true`는 예외)**
