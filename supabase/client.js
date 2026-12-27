@@ -58,4 +58,53 @@
       return data.publicUrl;
     },
   };
+
+  function applyRealSession(session) {
+    const pill = document.getElementById("authRolePill");
+    const emailText = document.getElementById("authEmailText");
+    const actions = document.getElementById("authActions");
+    const adminTab = document.getElementById("tab-admin");
+    const mainTabs = document.getElementById("mainTabs");
+    if (!session || !session.user) return;
+    const email = (session.user.email || "").toLowerCase();
+    const isAdmin = email === ADMIN_EMAIL;
+    if (pill) {
+      pill.className = "role-pill " + (isAdmin ? "admin" : "user");
+      pill.textContent = isAdmin ? "관리자" : "회원";
+    }
+    if (emailText) emailText.textContent = session.user.email || "";
+    if (adminTab) adminTab.hidden = !isAdmin;
+    if (mainTabs) mainTabs.classList.toggle("has-admin", isAdmin);
+    if (actions) {
+      actions.innerHTML = '<button class="share-btn" type="button" id="realLogoutBtn">로그아웃</button>';
+      const logoutBtn = document.getElementById("realLogoutBtn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", async () => {
+          await client.auth.signOut();
+          window.location.reload();
+        });
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const realGoogleBtn = document.getElementById("loginRealGoogleBtn");
+    if (realGoogleBtn) {
+      realGoogleBtn.addEventListener("click", async () => {
+        realGoogleBtn.disabled = true;
+        realGoogleBtn.textContent = "Google 로그인 이동 중...";
+        const { error } = await window.EP_SUPABASE.signInWithGoogle();
+        if (error) {
+          realGoogleBtn.disabled = false;
+          realGoogleBtn.textContent = "실제 Google 계정으로 로그인";
+          alert("구글 로그인 중 문제가 생겼어요: " + error.message);
+        }
+      });
+    }
+    const session = await window.EP_SUPABASE.getSession();
+    if (session) applyRealSession(session);
+    client.auth.onAuthStateChange((_event, nextSession) => {
+      if (nextSession) applyRealSession(nextSession);
+    });
+  });
 })();

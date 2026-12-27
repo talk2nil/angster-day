@@ -2088,16 +2088,20 @@ html, body {
   <div class="modal-card upload-card">
     <div class="upload-head">
       <div>
-        <h2 class="upload-title" id="loginTitle">구글 로그인 (체험 모드)</h2>
-        <p class="upload-sub">실제 Supabase · 구글 로그인 연결 전에 <strong>일반 회원 / 관리자 화면</strong>을 미리 체험해 보세요.</p>
+        <h2 class="upload-title" id="loginTitle">구글 로그인</h2>
+        <p class="upload-sub">실제 <strong>Google 계정</strong>으로 로그인해 패스포트·사진·댓글을 남겨 보세요.</p>
       </div>
       <button class="upload-close" id="loginClose" type="button" aria-label="닫기">×</button>
     </div>
     <div class="upload-form">
-      <button class="btn-full" type="button" id="loginAsUserBtn" style="background:#233A5E;">일반 회원으로 로그인 (체험)</button>
-      <p class="upload-hint" style="margin-top:-6px;">→ 여권·사진을 올리면 <strong>승인 대기</strong> 상태로 들어가고, 관리자 탭은 보이지 않아요.</p>
-      <button class="btn-full" type="button" id="loginAsAdminBtn">관리자로 로그인 · leenamil@gmail.com</button>
-      <p class="upload-hint" style="margin-top:-6px;">→ 상단에 <strong>관리자</strong> 탭이 열리고, 대기 중인 여권·사진을 <strong>승인 / 거절</strong>할 수 있어요.</p>
+      <button class="btn-full" type="button" id="loginRealGoogleBtn" style="background:#FFFFFF; color:#1F2937; border:1px solid #D1D5DB; display:flex; align-items:center; justify-content:center; gap:8px;">
+        <span style="color:#4285F4; font-weight:800; font-size:17px;">G</span>실제 Google 계정으로 로그인
+      </button>
+      <p class="upload-hint" style="margin-top:-6px;">→ 처음엔 테스트 등록된 계정(<code>leenamil@gmail.com</code> 등)만 바로 열려요. 정식 오픈 시 모든 구글 계정에 공개됩니다.</p>
+      <hr style="border:none; border-top:1px dashed #E5E7EB; margin:8px 0;">
+      <p class="upload-hint" style="margin:0; text-align:center;">화면 미리보기 (체험용)</p>
+      <button class="btn-ghost" type="button" id="loginAsUserBtn">일반 회원 화면 체험</button>
+      <button class="btn-ghost" type="button" id="loginAsAdminBtn">관리자 화면 체험</button>
       <button class="btn-ghost" type="button" id="loginCancelBtn">닫기</button>
     </div>
   </div>
@@ -4091,6 +4095,6 @@ try {
 } catch {}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase/client.js?v=1"></script>
+<script src="supabase/client.js?v=2"></script>
 </body>
 </html>
