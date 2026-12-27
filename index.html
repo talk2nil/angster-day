@@ -2227,7 +2227,9 @@ if (modalShareBtn) {
   modalShareBtn.addEventListener("click", () => {
     const post = allPosts().find((p) => p.id === activePostId);
     const title = post ? post.title + " — 앵무새의 이야기" : "앵무새의 이야기";
-    const url = (post && post.shorts) ? post.shorts : "https://talk2nil.github.io/angster-day/";
+    const url = post
+      ? "https://talk2nil.github.io/angster-day/#post-" + encodeURIComponent(post.id)
+      : "https://talk2nil.github.io/angster-day/";
     const text = post ? post.title + "\n" + post.desc : "앵무새의 이야기";
     shareContent({ title, text, url, btn: modalShareBtn });
   });
@@ -2299,6 +2301,16 @@ try {
   if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "friends") initialTab = saved;
 } catch {}
 setTab(initialTab);
+try {
+  if (location.hash && location.hash.startsWith("#post-")) {
+    const targetId = decodeURIComponent(location.hash.slice("#post-".length));
+    const targetPost = allPosts().find((p) => p.id === targetId);
+    if (targetPost) {
+      setTab("gallery");
+      openModal(targetPost);
+    }
+  }
+} catch {}
 renderGallery();
 
 /* ===== 친구들 갤러리: 사진 업로드 팝업 ===== */
