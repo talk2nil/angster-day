@@ -3403,7 +3403,8 @@ document.getElementById("bdCommentForm").addEventListener("submit", (e) => {
 });
 
 renderBoard();
-// === 합동 영상 신청 안내 팝업 ===
+// === 합동 영상 신청 팝업 (패스포트 유무 자동 분기) ===
+const LOCAL_COLLAB_REQ_KEY = "preview_collab_requests_v1";
 const collabApplyModal = document.createElement("div");
 collabApplyModal.className = "modal";
 collabApplyModal.id = "collabApplyModal";
@@ -3412,25 +3413,91 @@ collabApplyModal.innerHTML = `
     <div class="upload-head">
       <div>
         <h2 class="upload-title">합동 영상 신청하기</h2>
-        <p class="upload-sub">패스포트 최초 발급 시 <strong>1회 무료</strong>로 만들어 드려요.</p>
+        <p class="upload-sub" id="collabApplySub">패스포트 최초 발급 시 <strong>1회 무료</strong>로 만들어 드려요.</p>
       </div>
       <button class="upload-close" id="collabApplyClose" type="button" aria-label="닫기">×</button>
     </div>
-    <div class="upload-form" style="gap:10px;">
-      <div style="background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.6;">
-        <div><strong>1단계.</strong> <strong>패스포트</strong> 탭에서 내 앵무새 여권을 먼저 발급받아요. (출연 동의 체크)</div>
-        <div><strong>2단계.</strong> 함께 수다 떨고 싶은 <strong>친구 패스포트</strong>를 골라요. (출연 동의한 친구만 선택 가능)</div>
-        <div><strong>3단계.</strong> 넣고 싶은 짧은 대사를 적으면 관리자 확인 후 8초 합동 영상을 만들어 드려요!</div>
+    <div id="collabNoPassportView" class="upload-form" style="gap:10px; display:none;">
+      <div style="background:rgba(217,78,0,0.08); border:1px solid rgba(217,78,0,0.25); border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.55; color:var(--ink);">
+        <strong>먼저 내 앵무새 패스포트를 만들어 주세요!</strong><br>
+        패스포트가 발급된 아이만 합동 영상을 신청할 수 있어요.
       </div>
-      <p style="margin:0; font-size:12px; color:var(--muted); text-align:center;">※ 현재는 체험 모드라 실제 신청 연결(Supabase) 전 안내 화면이에요.</p>
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.6;">
+        <div><strong>1단계.</strong> <strong>패스포트</strong> 탭에서 내 앵무새 여권 발급 (출연 동의 체크)</div>
+        <div><strong>2단계.</strong> 함께 수다 떨 <strong>친구 패스포트</strong> 선택 (동의한 친구만 표시)</div>
+        <div><strong>3단계.</strong> 대사 입력 → 관리자 확인 후 8초 영상 제작 (1회 무료)</div>
+      </div>
       <button class="btn-full" type="button" id="goToPassportFromCollab">패스포트 만들러 가기</button>
     </div>
+    <form id="collabFormView" class="upload-form" style="gap:10px; display:none;" novalidate>
+      <div class="field">
+        <label for="collabMyPassport">내 앵무새 패스포트 <span class="req">*</span></label>
+        <select class="board-cat-select" id="collabMyPassport"></select>
+      </div>
+      <div class="field">
+        <label for="collabFriendPassport">함께할 친구 패스포트 <span class="req">*</span></label>
+        <select class="board-cat-select" id="collabFriendPassport"></select>
+      </div>
+      <div class="field">
+        <label for="collabDialogue">원하는 짧은 대사 / 한마디 <span class="req">*</span></label>
+        <input type="text" id="collabDialogue" maxlength="60" placeholder="예: 안녕! 오늘 뭐 먹었어? → 해씨 먹었지!" required>
+      </div>
+      <p id="collabFormMsg" style="margin:0; font-size:13px; display:none;"></p>
+      <p style="margin:0; font-size:12px; color:var(--muted); text-align:center;">※ 현재는 체험 모드라 신청 내역은 이 브라우저에만 저장돼요.</p>
+      <button class="btn-full" type="submit">합동 영상 신청하기 (1회 무료)</button>
+    </form>
   </div>`;
 document.body.appendChild(collabApplyModal);
 
+function openCollabApplyModal() {
+  const approvedMine = loadPreviewPassports().filter(isApprovedItem);
+  const noView = document.getElementById("collabNoPassportView");
+  const formView = document.getElementById("collabFormView");
+  const msgEl = document.getElementById("collabFormMsg");
+  msgEl.style.display = "none";
+
+  const hasPassport = approvedMine.length > 0 || getAuthRole() === "admin";
+  if (!hasPassport) {
+    noView.style.display = "flex";
+    formView.style.display = "none";
+  } else {
+    noView.style.display = "none";
+    formView.style.display = "flex";
+    const mySel = document.getElementById("collabMyPassport");
+    const frSel = document.getElementById("collabFriendPassport");
+    const allChoices = [
+      { id: "NO001", label: "NO. 001 앵스터 (썬코뉴어)", aiConsent: true },
+      ...approvedMine.map((p) => ({
+        id: p.id,
+        label: p.no + " " + p.name + " (" + p.breed + ")",
+        aiConsent: p.aiConsent !== false
+      }))
+    ];
+    mySel.innerHTML = "";
+    const myPool = approvedMine.length > 0
+      ? approvedMine.map((p) => ({ id: p.id, label: p.no + " " + p.name + " (" + p.breed + ")" }))
+      : [{ id: "NO001", label: "NO. 001 앵스터 (관리자)" }];
+    for (const item of myPool) {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = item.label;
+      mySel.appendChild(opt);
+    }
+    frSel.innerHTML = "";
+    const consentingFriends = allChoices.filter((c) => c.aiConsent);
+    for (const item of consentingFriends) {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = item.label;
+      frSel.appendChild(opt);
+    }
+  }
+  collabApplyModal.classList.add("open");
+}
+
 const openCollabApplyBtn = document.getElementById("openCollabApplyBtn");
 if (openCollabApplyBtn) {
-  openCollabApplyBtn.addEventListener("click", () => collabApplyModal.classList.add("open"));
+  openCollabApplyBtn.addEventListener("click", openCollabApplyModal);
 }
 document.getElementById("collabApplyClose").addEventListener("click", () => collabApplyModal.classList.remove("open"));
 collabApplyModal.addEventListener("click", (e) => {
@@ -3440,6 +3507,28 @@ document.getElementById("goToPassportFromCollab").addEventListener("click", () =
   collabApplyModal.classList.remove("open");
   setTab("friends");
   document.getElementById("openUploadBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("collabFormView").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const mine = document.getElementById("collabMyPassport").value;
+  const friend = document.getElementById("collabFriendPassport").value;
+  const dialogue = document.getElementById("collabDialogue").value.trim();
+  const msgEl = document.getElementById("collabFormMsg");
+  if (!dialogue) {
+    msgEl.style.color = "var(--danger)";
+    msgEl.textContent = "넣고 싶은 짧은 대사나 한마디를 입력해 주세요.";
+    msgEl.style.display = "block";
+    return;
+  }
+  try {
+    const reqs = JSON.parse(localStorage.getItem(LOCAL_COLLAB_REQ_KEY) || "[]");
+    reqs.unshift({ id: "req-" + Date.now(), mine, friend, dialogue, createdAt: new Date().toISOString() });
+    localStorage.setItem(LOCAL_COLLAB_REQ_KEY, JSON.stringify(reqs));
+  } catch {}
+  document.getElementById("collabDialogue").value = "";
+  msgEl.style.color = "var(--green)";
+  msgEl.textContent = "✓ 신청 완료! (체험 모드) 실제 서비스에선 관리자 확인 후 8초 합동 영상이 제작돼요.";
+  msgEl.style.display = "block";
 });
 
 try {
