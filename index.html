@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>앵무새의 이야기</title>
+<meta name="description" content="우리 집 앵무새, 여권 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·도감·자유 게시판을 함께 즐겨 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="앵무새의 이야기">
+<meta property="og:title" content="앵무새의 이야기">
+<meta property="og:description" content="우리 집 앵무새, 여권 있나요? 사진 한 장으로 패스포트와 AI 합동 영상을 함께 즐겨 보세요!">
+<meta property="og:url" content="https://talk2nil.github.io/angster-day/">
+<meta property="og:image" content="https://talk2nil.github.io/angster-day/images/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="앵무새의 이야기">
+<meta name="twitter:description" content="우리 집 앵무새, 여권 있나요? 사진첩·패스포트·AI 합동 영상">
+<meta name="twitter:image" content="https://talk2nil.github.io/angster-day/images/hero.jpg">
 <style>
 /*
   Three things this page could be:
@@ -84,7 +95,7 @@ html, body {
   .hero {
     margin: 16px 0 18px;
     border-radius: 26px;
-    min-height: 260px;
+    min-height: 290px;
     padding: 28px 28px 24px;
   }
 }
@@ -94,7 +105,7 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center 58%;
 }
 .hero::after {
   content: "";
@@ -340,7 +351,7 @@ html, body {
 }
 .passport-bio {
   margin: 12px 0 0;
-  padding-top: 10px;
+  padding: 10px 72px 4px 0;
   border-top: 1px solid var(--line);
   font-size: 13px;
   color: var(--muted);
@@ -349,10 +360,11 @@ html, body {
 }
 .passport-stamp {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 62px;
-  height: 62px;
+  right: 10px;
+  bottom: 10px;
+  width: 60px;
+  height: 60px;
+  pointer-events: none;
   border-radius: 50%;
   border: 2.5px solid rgba(217, 78, 0, 0.45);
   color: rgba(217, 78, 0, 0.72);
@@ -1534,7 +1546,7 @@ html, body {
     <img class="hero-bg" src="images/hero.jpg" alt="산타 모자와 전구 장식 앞의 앵스터">
     <div class="hero-body">
       <h1 class="hero-title">앵무새의 이야기</h1>
-      <p class="hero-sub">햇살 닮은 썬코뉴어 앵스터와 친구들의 사진첩·여권</p>
+      <p class="hero-sub">우리 집 앵무새, 여권 있나요? 사진 한 장으로 함께 시작해요!</p>
     </div>
   </header>
 
@@ -3403,6 +3415,32 @@ document.getElementById("bdCommentForm").addEventListener("submit", (e) => {
 });
 
 renderBoard();
+// === PC Esc 키 · 모바일 뒤로가기로 열려 있는 팝업 닫기 ===
+function closeAllOpenModals() {
+  document.querySelectorAll(".modal.open").forEach((m) => m.classList.remove("open"));
+  if (typeof modalVideo !== "undefined" && modalVideo) modalVideo.pause();
+  activePostId = null;
+  if (typeof activeBoardId !== "undefined") activeBoardId = null;
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeAllOpenModals();
+});
+window.addEventListener("popstate", () => {
+  closeAllOpenModals();
+});
+const _origModalObserver = new MutationObserver((muts) => {
+  for (const m of muts) {
+    if (m.attributeName === "class" && m.target.classList.contains("open")) {
+      try {
+        if (!history.state || !history.state.modalOpen) {
+          history.pushState({ modalOpen: true }, "");
+        }
+      } catch {}
+    }
+  }
+});
+document.querySelectorAll(".modal").forEach((m) => _origModalObserver.observe(m, { attributes: true }));
+
 // === 합동 영상 신청 팝업 (패스포트 유무 자동 분기) ===
 const LOCAL_COLLAB_REQ_KEY = "preview_collab_requests_v1";
 const collabApplyModal = document.createElement("div");
