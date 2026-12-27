@@ -3071,14 +3071,15 @@ function setSiteLang(lang, opts) {
   applyLanguage();
 }
 
-/* Static post status labels (KO stored values → EN display) */
+/* Static post status labels (KO stored values → display) */
 function statusLabel(status) {
-  if (siteLang !== "en") return status;
-  if (status === "쇼츠·글 공개") return "Shorts & blog live";
-  if (status === "친구 공개") return "Shared";
-  if (status === "승인 대기") return "Pending approval";
-  if (status === "AI 샘플") return "AI sample";
-  return status;
+  const s = status === "친구 공개" ? "회원 사진" : status; // legacy stored value → member photo
+  if (siteLang !== "en") return s;
+  if (s === "쇼츠·글 공개") return "Shorts & blog live";
+  if (s === "회원 사진") return "Member Photo";
+  if (s === "승인 대기") return "Pending approval";
+  if (s === "AI 샘플") return "AI sample";
+  return s;
 }
 function postTitle(post) { return siteLang === "en" && post.titleEn ? post.titleEn : (post.title || ""); }
 function postDesc(post) { return siteLang === "en" && post.descEn ? post.descEn : (post.desc || ""); }
@@ -3391,7 +3392,7 @@ function realPhotoToPost(row, passportMap) {
     img: row.img_url || "",
     shorts: "",
     blog: "",
-    status: "친구 공개",
+    status: "회원 사진",
     pending: false,
     isReal: true,
     isCollab: false,
@@ -4153,7 +4154,7 @@ uploadForm.addEventListener("submit", async (e) => {
       img: dataUrl,
       shorts: "",
       blog: "",
-      status: getAuthRole() === "admin" ? "친구 공개" : "승인 대기",
+      status: getAuthRole() === "admin" ? "회원 사진" : "승인 대기",
       pending: false,
       passportId: pId,
       passportLabel: T("view_passport_label", petName, noLabel),
@@ -5228,7 +5229,7 @@ photoUploadForm.addEventListener("submit", async (e) => {
       img: dataUrl,
       shorts: "",
       blog: "",
-      status: isAdmin ? "친구 공개" : "승인 대기",
+      status: isAdmin ? "회원 사진" : "승인 대기",
       pending: false,
       passportId: passport.id,
       passportLabel: T("view_passport_label", passport.name, passport.noLabel),
@@ -5582,7 +5583,7 @@ function renderAdminPanel() {
       '</div>';
     row.querySelector(".btn-approve").addEventListener("click", () => {
       const nextP = loadPreviewPassports().map((x) => x.id === p.id ? Object.assign({}, x, { statusState: "approved" }) : x);
-      const nextPh = loadPreviewPhotos().map((x) => x.passportId === p.id ? Object.assign({}, x, { statusState: "approved", status: "친구 공개" }) : x);
+      const nextPh = loadPreviewPhotos().map((x) => x.passportId === p.id ? Object.assign({}, x, { statusState: "approved", status: "회원 사진" }) : x);
       savePreviewPassports(nextP);
       savePreviewPhotos(nextPh);
       renderPassports(); renderGallery(); renderAdminPanel();
@@ -5611,7 +5612,7 @@ function renderAdminPanel() {
       '  </div>' +
       '</div>';
     row.querySelector(".btn-approve").addEventListener("click", () => {
-      savePreviewPhotos(loadPreviewPhotos().map((x) => x.id === ph.id ? Object.assign({}, x, { statusState: "approved", status: "친구 공개" }) : x));
+      savePreviewPhotos(loadPreviewPhotos().map((x) => x.id === ph.id ? Object.assign({}, x, { statusState: "approved", status: "회원 사진" }) : x));
       renderPassports(); renderGallery(); renderAdminPanel();
     });
     row.querySelector(".btn-reject").addEventListener("click", () => {
