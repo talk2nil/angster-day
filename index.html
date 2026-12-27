@@ -1574,10 +1574,29 @@ html, body {
   font-weight: 700;
 }
 .country-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.country-label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.country-flag {
+  flex-shrink: 0;
+  display: inline-block;
+  width: 21px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid #D8D0C5;
+  overflow: hidden;
+  background: #FFFFFF;
+  line-height: 0;
+  box-sizing: border-box;
+}
+.country-flag svg { display: block; width: 100%; height: 100%; }
 .country-count {
   font-weight: 800;
   font-size: 13px;
@@ -1833,6 +1852,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .sb-caique { background: linear-gradient(135deg, #37B24D, #B45309); }
 .sb-love { background: linear-gradient(135deg, #E64980, #C2255C); }
 .sb-cockatiel { background: linear-gradient(135deg, #D9A21B, #7A5C12); }
+.sb-cockatoo { background: linear-gradient(135deg, #E9C13A, #6B5A2E); }
 .sb-budgie { background: linear-gradient(135deg, #12B886, #1864AB); }
 .sb-greencheek { background: linear-gradient(135deg, #2F9E44, #5C940D); }
 .sb-quaker { background: linear-gradient(135deg, #5C940D, #495057); }
@@ -1920,7 +1940,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
   <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide">
     <article class="info-card story">
       <h2 class="info-title" data-i18n="guide_title">앵무새 종류 보기</h2>
-      <p class="info-lead" data-i18n="guide_lead">패스포트 친구들이 모일 때마다 종류별 특징을 한 칸씩 채워 가는 곳이에요. 지금은 인기 반려 앵무새 <strong>10종</strong>을 담았어요!</p>
+      <p class="info-lead" data-i18n="guide_lead">패스포트 친구들이 모일 때마다 종류별 특징을 한 칸씩 채워 가는 곳이에요. 지금은 인기 반려 앵무새 <strong>11종</strong>을 담았어요!</p>
     </article>
 
     <div class="guide-grid" id="guideGrid">
@@ -1932,7 +1952,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
             <span class="species-sci">Aratinga solstitialis</span>
           </div>
         </div>
-        <p class="info-lead" data-i18n="sun_lead">태양을 닮은 황금·주황·초록 깃털로 사랑받는 중남미 출신 중형 앵무새예요.</p>
+        <p class="info-lead" data-i18n="sun_lead">태양을 닮은 황금·주황·초록 깃털로 사랑받는 남아메리카 북부 출신 중형 앵무새예요.</p>
         <div class="fact-grid">
           <div class="fact-box"><div class="fact-label" data-i18n="g_fact_length">몸길이</div><div class="fact-value" data-i18n="sun_len_v">약 28~30cm</div></div>
           <div class="fact-box"><div class="fact-label" data-i18n="g_fact_weight">몸무게</div><div class="fact-value" data-i18n="sun_wt_v">약 100~130g</div></div>
@@ -2010,6 +2030,28 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <ul class="info-list">
           <li data-i18n="cockatiel_li1"><strong>성격</strong> — 순하고 겁이 많은 편이지만, 한번 친해지면 머리를 긁어 달라고 머리를 숙여요.</li>
           <li data-i18n="cockatiel_li2"><strong>돌봄 팁</strong> — 고운 모래 목욕을 좋아해요. 밤에 갑자기 놀라 날지 않도록 작은 야간등을 켜 주면 좋아요.</li>
+        </ul>
+      </article>
+
+      <article class="info-card species-card" id="guide-cockatoo">
+        <div class="species-banner sb-cockatoo">
+          <img class="species-thumb" src="images/guide-cockatoo.jpg" alt="" data-i18n-alt="g_cockatoo_name" loading="lazy" decoding="async">
+          <div>
+            <h2 class="species-name" data-i18n="g_cockatoo_name">코카투 (유황앵무)</h2>
+            <span class="species-sci">Cacatua</span>
+          </div>
+        </div>
+        <p class="info-lead" data-i18n="cockatoo_lead">머리 위의 노란 깃털 관이 트레이드마크인, 사람을 무척 좋아하는 흰색 대형 앵무새예요. 오스트레일리아·인도네시아·필리핀 등지에 살아요.</p>
+        <div class="fact-grid">
+          <div class="fact-box"><div class="fact-label" data-i18n="g_fact_size">크기 · 몸무게</div><div class="fact-value" data-i18n="cockatoo_size_v">약 35~50cm · 300~900g</div></div>
+          <div class="fact-box"><div class="fact-label" data-i18n="g_fact_lifespan">평균 수명</div><div class="fact-value" data-i18n="cockatoo_life_v">약 40~60년+</div></div>
+          <div class="fact-box"><div class="fact-label" data-i18n="g_fact_origin">원산지</div><div class="fact-value" data-i18n="cockatoo_origin_v">오스트레일리아 · 인도네시아 · 필리핀</div></div>
+          <div class="fact-box"><div class="fact-label" data-i18n="g_fact_noise">소리 크기</div><div class="fact-value" data-i18n="cockatoo_noise_v">매우 큼 (멀리서도 우렁차요)</div></div>
+        </div>
+        <ul class="info-list">
+          <li data-i18n="cockatoo_li1"><strong>성격</strong> — 애교가 넘쳐 주인에게 꼭 붙어 다니는 '벨크로 버드'예요. 관심과 놀이를 듬뿍 주면 정말 다정한 친구가 돼요.</li>
+          <li data-i18n="cockatoo_li2"><strong>돌봄 팁</strong> — 부리가 강해 갉아 놀 장난감과 지적 자극이 꼭 필요해요. 지루하면 깃털을 뽑거나 크게 소리 지를 수 있어요.</li>
+          <li data-i18n="cockatoo_li3"><strong>가루깃털</strong> — 몸을 고르면 고운 가루(파우더 다운)가 날려요. 호흡기가 예민한 분은 공기청정기를 함께 쓰면 좋아요.</li>
         </ul>
       </article>
 
@@ -2142,7 +2184,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
     <article class="info-card" style="background:rgba(217,78,0,0.05); border-style:dashed;">
       <h2 class="info-title" data-i18n="guide_next_title">더 알고 싶은 종류가 있나요?</h2>
-      <p class="info-lead" style="margin:0;" data-i18n="guide_next_lead">지금 10종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 종류 보기도 함께 넓혀 갈게요!</p>
+      <p class="info-lead" style="margin:0;" data-i18n="guide_next_lead">지금 11종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 종류 보기도 함께 넓혀 갈게요!</p>
     </article>
   </section>
 
@@ -2163,10 +2205,6 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <div>
           <h2 class="info-title" style="margin:0; font-size:18px;" data-i18n="stats_title">나라별 패스포트 현황</h2>
           <span id="countryStatsSummary" style="font-size:12px; font-weight:700; color:#B84200;">총 1개국 · 1아이 등록</span>
-        </div>
-        <div class="lang-toggle" id="passportLangToggle" role="group" aria-label="패스포트 언어 선택" data-i18n-aria-label="lang_group_label">
-          <button type="button" class="lang-btn active" data-lang="ko" aria-label="한국어" aria-pressed="true">한글</button>
-          <button type="button" class="lang-btn" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
         </div>
       </div>
       <div class="country-grid" id="countryStatsGrid" aria-label="나라별 등록 현황" data-i18n-aria-label="stats_grid_label"></div>
@@ -2498,6 +2536,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
   </div>
 </div>
 
+<script src="vendor/qrcode.min.js"></script>
 <script>
 /* ===== 사이트 언어 초기값 (한글 ↔ English): URL ?lang= → localStorage ep_lang → 기본 ko ===== */
 const EP_LANG_KEY = "ep_lang";
@@ -2542,7 +2581,7 @@ const EP_I18N = {
   channels_label: { ko: "연결된 채널", en: "Connected channels" },
   ch_youtube: { ko: "유튜브 쇼츠 채널", en: "YouTube Shorts Channel" },
   ch_youtube_sub: { ko: "12편 공개 · 매일 10시", en: "12 videos live · Daily 10 AM" },
-  ch_tistory: { ko: "티스토리 블로그", en: "Tistory Blog" },
+  ch_tistory: { ko: "티스토리 블로그", en: "Tistory Blog (Korean)" },
   teaser_alt: { ko: "분홍 물방울 잠옷 위에 앉은 앵스터 옆모습", en: "Angster sitting on pink polka-dot pajamas, side view" },
   teaser_title: { ko: "내일(12/28) 월요일 예고", en: "Tomorrow's Sneak Peek (12/28, Mon)" },
   teaser_desc: { ko: "분홍 물방울 잠옷 위에 포근히 앉은 앵스터 옆모습이 내일 오전 10시에 쇼츠와 홈페이지로 올라갈 예정이에요.", en: "A cozy side view of Angster sitting on pink polka-dot pajamas goes live tomorrow at 10 AM KST on Shorts and right here." },
@@ -2552,9 +2591,9 @@ const EP_I18N = {
   collab_lead: { ko: "우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 합동 영상, 재밌게 즐겨 주세요.", en: "Our parrots may never meet in real life, but AI can make them meet and chat! Enjoy one-of-a-kind collab videos made just for them." },
   collab_apply_btn: { ko: "합동 영상 신청하기", en: "Request a Collab Video" },
   guide_title: { ko: "앵무새 종류 보기", en: "Parrot Types" },
-  guide_lead: { ko: "패스포트 친구들이 모일 때마다 종류별 특징을 한 칸씩 채워 가는 곳이에요. 지금은 인기 반려 앵무새 <strong>10종</strong>을 담았어요!", en: "Each species comes in as passport friends join. Right now it covers <strong>10</strong> popular companion parrots!" },
+  guide_lead: { ko: "패스포트 친구들이 모일 때마다 종류별 특징을 한 칸씩 채워 가는 곳이에요. 지금은 인기 반려 앵무새 <strong>11종</strong>을 담았어요!", en: "Each species comes in as passport friends join. Right now it covers <strong>11</strong> popular companion parrots!" },
   guide_next_title: { ko: "더 알고 싶은 종류가 있나요?", en: "Want to Add a Species?" },
-  guide_next_lead: { ko: "지금 10종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 종류 보기도 함께 넓혀 갈게요!", en: "10 popular companion parrots are in! Let us know on the board if there's another species you'd like to see — this list grows as new passport friends join!" },
+  guide_next_lead: { ko: "지금 11종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 종류 보기도 함께 넓혀 갈게요!", en: "11 popular companion parrots are in! Let us know on the board if there's another species you'd like to see — this list grows as new passport friends join!" },
   g_fact_length: { ko: "몸길이", en: "Length" },
   g_fact_weight: { ko: "몸무게", en: "Weight" },
   g_fact_size: { ko: "크기 · 몸무게", en: "Size · Weight" },
@@ -2563,7 +2602,7 @@ const EP_I18N = {
   g_fact_origin: { ko: "원산지", en: "Origin" },
   g_fact_noise: { ko: "소리 크기", en: "Noise Level" },
   g_sun_name: { ko: "썬코뉴어 (Sun Conure)", en: "Sun Conure" },
-  sun_lead: { ko: "태양을 닮은 황금·주황·초록 깃털로 사랑받는 중남미 출신 중형 앵무새예요.", en: "A medium-sized parrot from Central and South America, loved for its sun-like golden, orange, and green feathers." },
+  sun_lead: { ko: "태양을 닮은 황금·주황·초록 깃털로 사랑받는 남아메리카 북부 출신 중형 앵무새예요.", en: "A medium-sized parrot from Northern South America, loved for its sun-like golden, orange, and green feathers." },
   sun_len_v: { ko: "약 28~30cm", en: "Approx. 28–30 cm" },
   sun_wt_v: { ko: "약 100~130g", en: "Approx. 100–130 g" },
   sun_life_v: { ko: "약 15~30년", en: "Approx. 15–30 years" },
@@ -2599,6 +2638,15 @@ const EP_I18N = {
   cockatiel_noise_v: { ko: "중간 (부드러운 휘파람·울음)", en: "Medium (soft whistles and calls)" },
   cockatiel_li1: { ko: "<strong>성격</strong> — 순하고 겁이 많은 편이지만, 한번 친해지면 머리를 긁어 달라고 머리를 숙여요.", en: "<strong>Temperament</strong> — Gentle and easily startled, but once bonded they'll lower their heads for scritches." },
   cockatiel_li2: { ko: "<strong>돌봄 팁</strong> — 고운 모래 목욕을 좋아해요. 밤에 갑자기 놀라 날지 않도록 작은 야간등을 켜 주면 좋아요.", en: "<strong>Care Tips</strong> — They love a shallow sand bath. A small night light helps prevent night frights." },
+  g_cockatoo_name: { ko: "코카투 (유황앵무)", en: "Cockatoo" },
+  cockatoo_lead: { ko: "머리 위의 노란 깃털 관이 트레이드마크인, 사람을 무척 좋아하는 흰색 대형 앵무새예요. 오스트레일리아·인도네시아·필리핀 등지에 살아요.", en: "A large white parrot with a showy yellow crest and an extremely affectionate nature. Native to Australia, Indonesia, and the Philippines." },
+  cockatoo_size_v: { ko: "약 35~50cm · 300~900g", en: "Approx. 35–50 cm · 300–900 g" },
+  cockatoo_life_v: { ko: "약 40~60년+", en: "Approx. 40–60+ years" },
+  cockatoo_origin_v: { ko: "오스트레일리아 · 인도네시아 · 필리핀", en: "Australia · Indonesia · Philippines" },
+  cockatoo_noise_v: { ko: "매우 큼 (멀리서도 우렁차요)", en: "Very loud (carries far)" },
+  cockatoo_li1: { ko: "<strong>성격</strong> — 애교가 넘쳐 주인에게 꼭 붙어 다니는 '벨크로 버드'예요. 관심과 놀이를 듬뿍 주면 정말 다정한 친구가 돼요.", en: "<strong>Personality</strong> — Overflowing with affection, they stick to their person like a \"velcro bird.\" With plenty of attention and play, they become truly devoted companions." },
+  cockatoo_li2: { ko: "<strong>돌봄 팁</strong> — 부리가 강해 갉아 놀 장난감과 지적 자극이 꼭 필요해요. 지루하면 깃털을 뽑거나 크게 소리 지를 수 있어요.", en: "<strong>Care Tips</strong> — Strong beaks need plenty of chew toys and mental stimulation. Boredom can lead to feather-plucking or loud screaming." },
+  cockatoo_li3: { ko: "<strong>가루깃털</strong> — 몸을 고르면 고운 가루(파우더 다운)가 날려요. 호흡기가 예민한 분은 공기청정기를 함께 쓰면 좋아요.", en: "<strong>Powder down</strong> — Preening releases fine feather dust; people with sensitive airways may want an air purifier nearby." },
   g_budgie_name: { ko: "사랑앵무 (잉꼬)", en: "Budgerigar (Budgie)" },
   budgie_lead: { ko: "가장 대중적인 반려 앵무새로, 오스트레일리아 초원이 원산이에요. 색과 무늬가 다양하고 사교적이에요.", en: "The most popular pet parrot, native to Australia's grasslands. They come in many colors and patterns and are very sociable." },
   budgie_size_v: { ko: "약 18cm · 30~40g", en: "Approx. 18 cm · 30–40 g" },
@@ -2849,7 +2897,7 @@ const EP_I18N = {
   png_saved: { ko: "PNG 저장됨!", en: "Saved PNG!" },
   err_png_fail: { ko: "이미지 생성에 실패했어요. 다시 시도해 주세요.", en: "Could not create the passport image. Please try again." },
   passport_png_title: { ko: "앵무새 패스포트 · 전 세계 앵무새 친구들의 놀이터", en: "Republic of Parrots" },
-  country_other_label: { ko: "🌍 기타", en: "🌍 Other" },
+  country_other_label: { ko: "기타", en: "Other" },
   pending_pill_rejected: { ko: "관리자 검토 결과 공개되지 않았어요", en: "Not approved by admin review" },
   pending_pill_pending: { ko: "승인 대기 중 (관리자 승인 후 공개)", en: "Pending review (published after admin approval)" },
   passport_sub_rejected: { ko: "앵무새 패스포트 (거절)", en: "Not Approved" },
@@ -2969,7 +3017,7 @@ function applyStaticLang() {
 }
 
 function updateLangToggles() {
-  document.querySelectorAll("#siteLangToggle .lang-btn, #passportLangToggle .lang-btn").forEach((b) => {
+  document.querySelectorAll("#siteLangToggle .lang-btn").forEach((b) => {
     const on = (b.dataset.lang === "en" ? "en" : "ko") === siteLang;
     b.classList.toggle("active", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -4354,9 +4402,114 @@ function drawCountryFlag(ctx, code, x, y, w, h) {
   ctx.restore();
 }
 
-/* Faint passport-style watermark for the 900×560 PNG card (globe + feather + guilloché waves) */
-function drawPassportWatermark(ctx, W, H) {
+/* Inline SVG mini flags for the live "Passports by Country" pill grid (mirrors drawCountryFlag above) */
+function countryFlagSvg(code) {
+  const c = String(code || "OTHER").toUpperCase();
+  const W = 30, H = 20;
+  const open = '<svg viewBox="0 0 30 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">';
+  const close = "</svg>";
+  const f2 = (n) => Number(n.toFixed(2));
+  let s = "";
+
+  if (c === "KR") {
+    const trigram = (tx, ty, rot, pattern) => {
+      const L = 9, b = 1.7, g = 2.4;
+      let out = '<g transform="translate(' + tx + " " + ty + ") rotate(" + rot + ')" fill="#1B1B1B">';
+      for (let i = 0; i < 3; i++) {
+        const y = f2((i - 1) * (b + g) - b / 2);
+        if (pattern[i]) {
+          out += '<rect x="' + (-L / 2) + '" y="' + y + '" width="' + L + '" height="' + b + '"/>';
+        } else {
+          const sub = f2((L - b) / 2);
+          out += '<rect x="' + (-L / 2) + '" y="' + y + '" width="' + sub + '" height="' + b + '"/>';
+          out += '<rect x="' + f2(L / 2 - sub) + '" y="' + y + '" width="' + sub + '" height="' + b + '"/>';
+        }
+      }
+      return out + "</g>";
+    };
+    s = '<rect width="30" height="20" fill="#FFFFFF"/>' +
+      '<circle cx="15" cy="10" r="5" fill="#0047A0"/>' +
+      '<path d="M10 10 A5 5 0 0 1 20 10 A2.5 2.5 0 0 0 15 10 A2.5 2.5 0 0 1 10 10 Z" fill="#CD2E3A"/>' +
+      trigram(6.3, 4.8, -45, [1, 1, 1]) +
+      trigram(23.7, 4.8, 45, [0, 1, 0]) +
+      trigram(6.3, 15.2, 45, [1, 0, 1]) +
+      trigram(23.7, 15.2, -45, [0, 0, 0]);
+  } else if (c === "US") {
+    const sh = H / 13;
+    s = '<rect width="30" height="20" fill="#FFFFFF"/>';
+    for (let i = 0; i < 13; i += 2) {
+      s += '<rect x="0" y="' + f2(i * sh) + '" width="30" height="' + f2(sh + 0.05) + '" fill="#B22234"/>';
+    }
+    s += '<rect width="12.6" height="' + f2(sh * 7) + '" fill="#3C3B6E"/>';
+    for (let rr = 0; rr < 3; rr++) {
+      for (let cc = 0; cc < 3; cc++) {
+        s += '<circle cx="' + f2(W * (0.08 + cc * 0.12)) + '" cy="' + f2(sh * (0.85 + rr * 1.25)) + '" r="0.75" fill="#FFFFFF"/>';
+      }
+    }
+  } else if (c === "JP") {
+    s = '<rect width="30" height="20" fill="#FFFFFF"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>';
+  } else if (c === "PH") {
+    s = '<rect width="30" height="10" fill="#0038A8"/><rect y="10" width="30" height="10" fill="#CE1126"/>' +
+      '<path d="M0 0 L13.8 10 L0 20 Z" fill="#FFFFFF"/>' +
+      '<circle cx="4.8" cy="10" r="2" fill="#FCD116"/>' +
+      '<circle cx="2.1" cy="2.2" r="1" fill="#FCD116"/><circle cx="2.1" cy="17.8" r="1" fill="#FCD116"/><circle cx="12" cy="10" r="1" fill="#FCD116"/>';
+  } else if (c === "GB") {
+    s = '<rect width="30" height="20" fill="#012169"/>' +
+      '<path d="M0 0 L30 20 M30 0 L0 20" stroke="#FFFFFF" stroke-width="4.4" fill="none"/>' +
+      '<path d="M0 0 L30 20 M30 0 L0 20" stroke="#C8102E" stroke-width="1.8" fill="none"/>' +
+      '<path d="M15 0 V20 M0 10 H30" stroke="#FFFFFF" stroke-width="7.2" fill="none"/>' +
+      '<path d="M15 0 V20 M0 10 H30" stroke="#C8102E" stroke-width="4.2" fill="none"/>';
+  } else if (c === "CA") {
+    const leaf = [[50,13],[55,30],[64,26],[60,41],[71,45],[59,53],[62,64],[52,59],[50,74],[48,59],[38,64],[41,53],[29,45],[40,41],[36,26],[45,30]];
+    s = '<rect width="30" height="20" fill="#FFFFFF"/><rect width="7.5" height="20" fill="#D80621"/><rect x="22.5" width="7.5" height="20" fill="#D80621"/>' +
+      '<path d="M' + leaf.map(([a, b]) => f2(a * 0.3) + " " + f2(b * 0.2)).join(" L") + ' Z" fill="#D80621"/>';
+  } else if (c === "AU") {
+    s = '<rect width="30" height="20" fill="#012169"/>' +
+      '<path d="M0 0 L15 10 M15 0 L0 10" stroke="#FFFFFF" stroke-width="2.2" fill="none"/>' +
+      '<path d="M0 0 L15 10 M15 0 L0 10" stroke="#C8102E" stroke-width="1" fill="none"/>' +
+      '<path d="M7.5 0 V10 M0 5 H15" stroke="#FFFFFF" stroke-width="3.2" fill="none"/>' +
+      '<path d="M7.5 0 V10 M0 5 H15" stroke="#C8102E" stroke-width="1.7" fill="none"/>' +
+      '<circle cx="7.5" cy="16" r="2.2" fill="#FFFFFF"/>' +
+      '<circle cx="21.6" cy="4.4" r="1" fill="#FFFFFF"/>' +
+      '<circle cx="25.5" cy="8.2" r="1" fill="#FFFFFF"/>' +
+      '<circle cx="20.4" cy="11.6" r="1" fill="#FFFFFF"/>' +
+      '<circle cx="24.6" cy="15.2" r="1.1" fill="#FFFFFF"/>';
+  } else if (c === "TW") {
+    let rays = "";
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      rays += '<line x1="' + f2(7.5 + Math.cos(a) * 2.8) + '" y1="' + f2(5 + Math.sin(a) * 2.8) + '" x2="' + f2(7.5 + Math.cos(a) * 4.6) + '" y2="' + f2(5 + Math.sin(a) * 4.6) + '"/>';
+    }
+    s = '<rect width="30" height="20" fill="#FE0000"/><rect width="15" height="10" fill="#000095"/>' +
+      '<g stroke="#FFFFFF" stroke-width="0.8">' + rays + '</g>' +
+      '<circle cx="7.5" cy="5" r="2.2" fill="#FFFFFF"/>';
+  } else if (c === "DE") {
+    s = '<rect width="30" height="20" fill="#000000"/><rect y="6.66" width="30" height="6.7" fill="#DD0000"/><rect y="13.34" width="30" height="6.66" fill="#FFCE00"/>';
+  } else if (c === "BR") {
+    s = '<rect width="30" height="20" fill="#009C3B"/>' +
+      '<path d="M15 2.4 L26.4 10 L15 17.6 L3.6 10 Z" fill="#FFDF00"/>' +
+      '<circle cx="15" cy="10" r="5" fill="#002776"/>' +
+      '<path d="M9.3 9 Q15 11.6 20.7 9" stroke="#FFFFFF" stroke-width="0.8" fill="none"/>';
+  } else {
+    /* OTHER: globe emblem */
+    s = '<rect width="30" height="20" fill="#EEF3FA"/>' +
+      '<g fill="none" stroke="#1F3557" stroke-width="1.2">' +
+      '<circle cx="15" cy="10" r="6.4"/><ellipse cx="15" cy="10" rx="2.9" ry="6.4"/><path d="M8.6 10 H21.4 M15 3.6 V16.4"/></g>';
+  }
+  return open + s + close;
+}
+
+/* Faint passport-style watermark for the 900×560 PNG card (globe + feather + guilloché waves).
+   When `avoid` is given ({x,y,w,h,r}), that plate area is left clean (used for the QR plate). */
+function drawPassportWatermark(ctx, W, H, avoid) {
   ctx.save();
+  if (avoid) {
+    const pad = 6;
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.roundRect(avoid.x - pad, avoid.y - pad, avoid.w + pad * 2, avoid.h + pad * 2, (avoid.r || 14) + pad);
+    ctx.clip("evenodd");
+  }
 
   /* 1) Globe emblem (latitude / longitude) in the right-middle blank space */
   const gx = 685, gy = 265, gr = 115;
@@ -4424,6 +4577,96 @@ function drawPassportWatermark(ctx, W, H) {
   ctx.restore();
 }
 
+/* ===== QR code plate on the 900×560 PNG passport card =====
+   qrcode-generator (MIT, vendored at vendor/qrcode.min.js) builds the matrix locally, so the
+   canvas stays untainted (toBlob / toDataURL work; no external image request / CORS issue). */
+const QR_PLATE = { x: 614, y: 416, w: 108, h: 118, r: 14, qr: 90, padTop: 8 };
+
+function buildQrModel(text) {
+  if (typeof qrcode !== "function") return null;
+  for (const level of ["M", "L"]) {
+    try {
+      const qr = qrcode(0, level); // type 0 = auto-detect the smallest version
+      qr.addData(String(text));
+      qr.make();
+      const n = qr.getModuleCount();
+      return { n: n, isDark: function (row, col) { return qr.isDark(row, col); } };
+    } catch (e) {}
+  }
+  return null;
+}
+
+function drawQrMatrix(ctx, model, x, y, size) {
+  const n = model.n;
+  const quiet = 4; // quiet zone in modules
+  const scale = size / (n + quiet * 2);
+  const off = document.createElement("canvas");
+  off.width = n;
+  off.height = n;
+  const octx = off.getContext("2d");
+  octx.fillStyle = "#FFFFFF";
+  octx.fillRect(0, 0, n, n);
+  octx.fillStyle = "#14110E";
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (model.isDark(r, c)) octx.fillRect(c, r, 1, 1);
+    }
+  }
+  ctx.save();
+  ctx.imageSmoothingEnabled = false; // nearest-neighbour → crisp module edges
+  ctx.drawImage(off, x + quiet * scale, y + quiet * scale, n * scale, n * scale);
+  ctx.restore();
+}
+
+function drawQrPlate(ctx, model, label, box) {
+  /* white rounded card with a subtle shadow */
+  ctx.save();
+  ctx.shadowColor = "rgba(35, 58, 94, 0.16)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.roundRect(box.x, box.y, box.w, box.h, box.r);
+  ctx.fill();
+  ctx.restore();
+  /* subtle thin border (same tone as the country-flag border) */
+  ctx.save();
+  ctx.strokeStyle = "#D8D0C5";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(box.x + 0.75, box.y + 0.75, box.w - 1.5, box.h - 1.5, box.r - 0.5);
+  ctx.stroke();
+  ctx.restore();
+
+  drawQrMatrix(ctx, model, box.x + (box.w - box.qr) / 2, box.y + box.padTop, box.qr);
+
+  ctx.save();
+  ctx.fillStyle = "#233A5E";
+  ctx.font = "800 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(label, box.x + box.w / 2, box.y + box.h - 10);
+  ctx.restore();
+}
+
+/* Short display form for the PNG bottom-left LINK line (the QR keeps the exact URL) */
+function shortenSocialUrl(url) {
+  const raw = String(url || "").trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  const chan = raw.match(/^(.+?\/channel\/)([A-Za-z0-9_-]{8,})(?:\/.*)?$/);
+  if (chan) return chan[1] + chan[2].slice(0, 4) + "…"; // e.g. youtube.com/channel/UCIf…
+  if (raw.length <= 34) return raw;
+  return raw.slice(0, 33) + "…";
+}
+
+/* Tiny label under the QR plate */
+function socialQrLabel(url) {
+  const u = String(url || "").toLowerCase();
+  const ko = passportLang !== "en";
+  if (u.includes("youtube.com") || u.includes("youtu.be")) return ko ? "스캔 · 유튜브" : "SCAN · YouTube";
+  if (u.includes("instagram.com")) return ko ? "스캔 · 인스타" : "SCAN · Instagram";
+  if (u.includes("tistory.com")) return ko ? "스캔 · 블로그" : "SCAN · Blog";
+  return ko ? "스캔 · 링크" : "SCAN · LINK";
+}
+
 async function generateAndSharePassportImage(data, btnEl) {
   const prevLabel = btnEl ? btnEl.textContent : "";
   if (btnEl) btnEl.textContent = T("generating_png");
@@ -4468,8 +4711,12 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.fillText(data.noLabel || "NO. 001", W - 56, 94);
     ctx.textAlign = "left";
 
+    /* ===== QR model first: the watermark leaves a clean plate for the QR code ===== */
+    const hasSocial = !!(data.socialUrl && /^https?:\/\//i.test(data.socialUrl));
+    const qrModel = hasSocial ? buildQrModel(data.socialUrl) : null;
+
     /* ===== Faint passport watermark on the right half (behind the text) ===== */
-    drawPassportWatermark(ctx, W, H);
+    drawPassportWatermark(ctx, W, H, qrModel ? QR_PLATE : null);
 
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -4520,7 +4767,7 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(48, 444);
-    ctx.lineTo(W - 150, 444);
+    ctx.lineTo(QR_PLATE.x - 14, 444);
     ctx.stroke();
 
     ctx.fillStyle = "#5B4636";
@@ -4529,13 +4776,15 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.fillText(bioText.slice(0, 40), 48, 474);
     if (bioText.length > 40) ctx.fillText(bioText.slice(40, 80), 48, 500);
 
-    /* Bottom-left: only this parrot's own link (if provided) */
+    /* Bottom-left: only this parrot's own link (if provided) — shortened; the QR holds the exact URL */
     if (data.socialUrl) {
-      const displayUrl = String(data.socialUrl).replace(/^https?:\/\//i, "").replace(/\/$/, "");
       ctx.fillStyle = "#233A5E";
       ctx.font = "700 17px sans-serif";
-      ctx.fillText("LINK: " + displayUrl.slice(0, 56), 48, H - 32);
+      ctx.fillText("LINK: " + shortenSocialUrl(data.socialUrl), 48, H - 32);
     }
+
+    /* QR plate (left of the stamp): scannable code to the parrot's own channel / SNS */
+    if (qrModel) drawQrPlate(ctx, qrModel, socialQrLabel(data.socialUrl), QR_PLATE);
 
     ctx.save();
     ctx.translate(W - 96, H - 96);
@@ -4584,7 +4833,7 @@ async function generateAndSharePassportImage(data, btnEl) {
   if (btnEl) btnEl.textContent = prevLabel;
 }
 
-document.querySelectorAll("#siteLangToggle .lang-btn, #passportLangToggle .lang-btn").forEach((b) => {
+document.querySelectorAll("#siteLangToggle .lang-btn").forEach((b) => {
   b.addEventListener("click", () => setSiteLang(b.dataset.lang === "en" ? "en" : "ko"));
 });
 
@@ -4650,7 +4899,7 @@ function renderCountryStats(passports) {
     const cell = document.createElement("div");
     cell.className = "country-pill" + (n > 0 ? " active" : "");
     cell.innerHTML =
-      '<span class="country-name">' + c.flag + " " + (siteLang === "en" ? c.en : c.name) + "</span>" +
+      '<span class="country-name"><span class="country-flag" aria-hidden="true">' + countryFlagSvg(c.code) + '</span><span class="country-label">' + (siteLang === "en" ? c.en : c.name) + "</span></span>" +
       '<span class="country-count">' + n + "</span>";
     gridEl.appendChild(cell);
   }
@@ -4658,7 +4907,7 @@ function renderCountryStats(passports) {
     const cell = document.createElement("div");
     cell.className = "country-pill active";
     cell.innerHTML =
-      '<span class="country-name">' + T("country_other_label") + '</span>' +
+      '<span class="country-name"><span class="country-flag" aria-hidden="true">' + countryFlagSvg("OTHER") + '</span><span class="country-label">' + T("country_other_label") + "</span></span>" +
       '<span class="country-count">' + otherCount + "</span>";
     gridEl.appendChild(cell);
   }
