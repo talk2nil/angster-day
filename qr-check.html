@@ -20,6 +20,7 @@ img.card{display:block;width:900px;height:560px;margin-bottom:12px;background:#f
 (function(){
   var params = new URLSearchParams(location.search);
   var lang = params.get('lang') === 'ko' ? 'ko' : 'en';
+  var card = params.get('card') === 'no002' ? 'no002' : 'no001';
   var f = document.getElementById('f');
   var statusEl = document.getElementById('status');
   function log(m){ statusEl.textContent = m; document.title = 'qr-check ' + m; }
@@ -42,7 +43,15 @@ img.card{display:block;width:900px;height:560px;margin-bottom:12px;background:#f
         w.drawQrPlate(tctx, model, 'test', {x:5,y:5,w:108,h:118,r:14,qr:90,padTop:8});
         var dataUrlLen = tctx.canvas.toDataURL('image/png').length;
         var modules = model ? model.n : -1;
-        w.document.getElementById('sharePassportNo001').click();
+        if (card === 'no002') {
+          Object.defineProperty(w.navigator, 'canShare', { value: function(){ return true; }, configurable: true });
+          Object.defineProperty(w.navigator, 'share', { value: function(d){ shared = d.files && d.files[0]; return Promise.resolve(); }, configurable: true });
+          var btn2 = w.document.querySelector('[data-share-passport]');
+          if (!btn2) { log('NO 002 button missing'); window.__done = true; return; }
+          btn2.click();
+        } else {
+          w.document.getElementById('sharePassportNo001').click();
+        }
         for (var i=0; i<80 && !shared; i++) await new Promise(function(r){ setTimeout(r, 150); });
         if (!shared) { log('NO FILE CAPTURED (modules=' + modules + ', dataUrlLen=' + dataUrlLen + ')'); window.__done = true; return; }
         var dataUrl = await new Promise(function(res){ var fr2 = new FileReader(); fr2.onload = function(){ res(fr2.result); }; fr2.readAsDataURL(shared); });
