@@ -17,30 +17,65 @@
 </head>
 <body>
   <div class="wrap">
-    <p><a href="/">← EveryParrot 홈으로 돌아가기</a></p>
-    <h1>EveryParrot 이용약관</h1>
-    <p class="meta">시행일: 2026-12-27 · 문의: leenamil@gmail.com</p>
+    <p><a id="backLink" href="/">← EveryParrot 홈으로 돌아가기</a></p>
+    <div id="koContent">
+      <h1>EveryParrot 이용약관</h1>
+      <p class="meta">시행일: 2026-12-27 · 문의: leenamil@gmail.com</p>
 
-    <h2>1. 서비스 소개</h2>
-    <p>EveryParrot은 반려 앵무새 패스포트 발급, 사진첩, AI 합동 영상, 도감, 커뮤니티 게시판을 무료로 제공하는 서비스입니다.</p>
+      <h2>1. 서비스 소개</h2>
+      <p>EveryParrot은 반려 앵무새 패스포트 발급, 사진첩, AI 합동 영상, 도감, 커뮤니티 게시판을 무료로 제공하는 서비스입니다.</p>
 
-    <h2>2. 게시물 및 사진 권리</h2>
-    <ul>
-      <li>이용자는 본인이 촬영했거나 사용 권한이 있는 사진·글만 등록해야 합니다.</li>
-      <li>타인의 권리를 침해하거나 불쾌·불법 콘텐츠를 포함한 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</li>
-    </ul>
+      <h2>2. 게시물 및 사진 권리</h2>
+      <ul>
+        <li>이용자는 본인이 촬영했거나 사용 권한이 있는 사진·글만 등록해야 합니다.</li>
+        <li>타인의 권리를 침해하거나 불쾌·불법 콘텐츠를 포함한 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</li>
+      </ul>
 
-    <h2>3. AI 합동 사진·영상</h2>
-    <p>패스포트 신청 시 AI 합동 콘텐츠 출연에 동의한 앵무새에 한해 합동 사진·영상이 제작되며, 동의 철회는 언제든 관리자 이메일(leenamil@gmail.com)로 요청할 수 있습니다.</p>
+      <h2>3. AI 합동 사진·영상</h2>
+      <p>패스포트 신청 시 AI 합동 콘텐츠 출연에 동의한 앵무새에 한해 합동 사진·영상이 제작되며, 동의 철회는 언제든 관리자 이메일(leenamil@gmail.com)로 요청할 수 있습니다.</p>
 
-    <h2>4. 책임의 한계</h2>
-    <p>초기 베타·무료 운영 특성상 서비스 내용이 사전 안내 후 변경·점검될 수 있습니다.</p>
+      <h2>4. 책임의 한계</h2>
+      <p>초기 베타·무료 운영 특성상 서비스 내용이 사전 안내 후 변경·점검될 수 있습니다.</p>
+    </div>
 
-    <hr>
+    <hr id="langDivider">
 
-    <h1>Terms of Service (English)</h1>
-    <p class="meta">Effective Date: December 27, 2026 · Contact: leenamil@gmail.com</p>
-    <p>EveryParrot provides free Parrot Passports, photo galleries, AI collab videos, species guides, and community boards. Please upload only photos and content you have the right to share. AI collab videos are created only for opted-in parrots; contact <strong>leenamil@gmail.com</strong> anytime to withdraw consent or remove content.</p>
+    <div id="enContent" lang="en">
+      <h1>EveryParrot Terms of Service</h1>
+      <p class="meta">Effective Date: December 27, 2026 · Contact: leenamil@gmail.com</p>
+
+      <h2>1. About the Service</h2>
+      <p>EveryParrot is a free service offering Parrot Passports, a photo gallery, AI collab videos, a species guide, and community boards.</p>
+
+      <h2>2. Posts & Photo Rights</h2>
+      <ul>
+        <li>Please upload only photos and content you took yourself or have the right to use.</li>
+        <li>Posts that infringe others' rights or contain offensive or illegal content may be hidden or deleted without notice.</li>
+      </ul>
+
+      <h2>3. AI Collab Photos & Videos</h2>
+      <p>AI collab photos and videos are created only for parrots whose guardians opted in when applying for a passport. You can withdraw consent at any time by emailing <strong>leenamil@gmail.com</strong>.</p>
+
+      <h2>4. Limitation of Liability</h2>
+      <p>As an early beta and free service, content and features may change or be under maintenance with prior notice.</p>
+    </div>
   </div>
+  <script>
+    (function () {
+      var lang = "ko";
+      try { lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ko"; } catch (e) {}
+      if (lang === "en") {
+        document.documentElement.lang = "en";
+        document.title = "Terms of Service — EveryParrot";
+        document.getElementById("koContent").style.display = "none";
+        document.getElementById("langDivider").style.display = "none";
+        var back = document.getElementById("backLink");
+        back.textContent = "← Back to EveryParrot home";
+        back.href = "/?lang=en";
+      } else {
+        document.getElementById("enContent").style.display = "none";
+      }
+    })();
+  </script>
 </body>
 </html>

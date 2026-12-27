@@ -14,14 +14,21 @@
   const DAILY_PHOTO_LIMIT = 5; // 1인 하루 사진 업로드 한도 (KST 자정 기준, 관리자 예외)
   const DAILY_BOARD_LIMIT = 10; // 1인 하루 게시글 작성 한도 (KST 자정 기준, 관리자 예외)
   const DAILY_PHOTO_MSG = "오늘은 사진을 5장까지 다 올리셨어요! 내일 다시 올려 주세요.";
+  const DAILY_PHOTO_MSG_EN = "You've uploaded all 5 photos for today! Please come back tomorrow.";
   const DAILY_BOARD_MSG = "오늘은 게시판 글을 10개까지 다 쓰셨어요! 내일 다시 올려 주세요.";
+  const DAILY_BOARD_MSG_EN = "You've written all 10 board posts for today! Please come back tomorrow.";
+
+  /* Language helper — follows the site-wide language toggle (window.EP_LANG set by index.html) */
+  function L(ko, en) {
+    try { return window.EP_LANG === "en" ? en : ko; } catch (e) { return ko; }
+  }
 
   if (!window.supabase || typeof window.supabase.createClient !== "function") {
     console.warn("[EveryParrot] Supabase SDK failed to load.");
     window.EP_SUPABASE = {
       available: false,
-      signInWithGoogle: async () => ({ error: { message: "Supabase SDK를 불러오지 못했어요." } }),
-      signInWithKakao: async () => ({ error: { message: "Supabase SDK를 불러오지 못했어요." } }),
+      signInWithGoogle: async () => ({ error: { message: L("Supabase SDK를 불러오지 못했어요.", "Couldn't load the Supabase SDK.") } }),
+      signInWithKakao: async () => ({ error: { message: L("Supabase SDK를 불러오지 못했어요.", "Couldn't load the Supabase SDK.") } }),
     };
     return;
   }
@@ -54,17 +61,17 @@
   function friendlyError(error) {
     const code = error && (error.code || error.statusCode || error.status);
     const msg = (error && error.message) || String(error || "");
-    if (/row-level security/i.test(msg)) return "권한이 없어 이 작업을 할 수 없어요. 로그인 상태를 확인해 주세요.";
+    if (/row-level security/i.test(msg)) return L("권한이 없어 이 작업을 할 수 없어요. 로그인 상태를 확인해 주세요.", "You don't have permission for this. Please check your sign-in.");
     if (String(code) === "42501" || /permission denied/i.test(msg)) {
-      return "DB 권한 설정이 필요해요. 관리자에게 알려 주세요. (Supabase GRANT)";
+      return L("DB 권한 설정이 필요해요. 관리자에게 알려 주세요. (Supabase GRANT)", "Database permissions need to be configured. Please tell the admin. (Supabase GRANT)");
     }
-    if (String(code) === "23514" || /check constraint/i.test(msg)) return "입력한 내용이 형식과 맞지 않아요. 글자 수를 확인해 주세요.";
-    if (String(code) === "23505" || /duplicate key/i.test(msg)) return "이미 처리된 요청이에요.";
-    if (String(code) === "23503" || /foreign key/i.test(msg)) return "연결된 항목을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.";
-    if (String(code) === "PGRST116") return "항목을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.";
-    if (String(code) === "PGRST301" || /JWT/i.test(msg)) return "로그인이 만료됐어요. 다시 로그인해 주세요.";
-    if (/Failed to fetch|NetworkError|network/i.test(msg)) return "인터넷 연결을 확인하고 다시 시도해 주세요.";
-    return msg ? "저장하지 못했어요: " + msg : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+    if (String(code) === "23514" || /check constraint/i.test(msg)) return L("입력한 내용이 형식과 맞지 않아요. 글자 수를 확인해 주세요.", "The input format isn't valid. Please check the character count.");
+    if (String(code) === "23505" || /duplicate key/i.test(msg)) return L("이미 처리된 요청이에요.", "This request was already processed.");
+    if (String(code) === "23503" || /foreign key/i.test(msg)) return L("연결된 항목을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.", "The linked item couldn't be found. Please refresh and try again.");
+    if (String(code) === "PGRST116") return L("항목을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.", "The item couldn't be found. Please refresh and try again.");
+    if (String(code) === "PGRST301" || /JWT/i.test(msg)) return L("로그인이 만료됐어요. 다시 로그인해 주세요.", "Your session expired. Please sign in again.");
+    if (/Failed to fetch|NetworkError|network/i.test(msg)) return L("인터넷 연결을 확인하고 다시 시도해 주세요.", "Please check your internet connection and try again.");
+    return msg ? L("저장하지 못했어요: ", "Couldn't save: ") + msg : L("저장하지 못했어요. 잠시 후 다시 시도해 주세요.", "Couldn't save. Please try again in a moment.");
   }
 
   /* ---------- state + notify ---------- */
@@ -235,7 +242,7 @@
 
   async function uploadParrotImage(file) {
     const user = requireUser();
-    if (!user) throw new Error("로그인이 필요해요.");
+    if (!user) throw new Error(L("로그인이 필요해요.", "Please sign in."));
     const name = (file && file.name) || "photo.jpg";
     const safeExt = String(name).split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
     const path = user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + safeExt;
@@ -255,7 +262,7 @@
   /* ----- passports ----- */
   async function createPassport(fields) {
     const user = requireUser();
-    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!user) return { ok: false, message: L("로그인이 필요해요.", "Please sign in.") };
     const row = {
       user_id: user.id,
       name: fields.name,
@@ -275,10 +282,10 @@
   }
 
   async function setPassportStatus(id, status) {
-    if (["pending", "approved", "rejected"].indexOf(status) < 0) return { ok: false, message: "잘못된 상태예요." };
+    if (["pending", "approved", "rejected"].indexOf(status) < 0) return { ok: false, message: L("잘못된 상태예요.", "Invalid status.") };
     const res = await run(client.from("passports").update({ status }).eq("id", id).select("id,status"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 찾을 수 없는 항목이에요." };
+      return { ok: false, message: L("권한이 없거나 찾을 수 없는 항목이에요.", "You don't have permission, or the item couldn't be found.") };
     }
     return afterWrite(res);
   }
@@ -286,7 +293,7 @@
   async function deletePassport(id) {
     const res = await run(client.from("passports").delete().eq("id", id).select("id"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 이미 삭제된 항목이에요." };
+      return { ok: false, message: L("권한이 없거나 이미 삭제된 항목이에요.", "You don't have permission, or it was already deleted.") };
     }
     return afterWrite(res);
   }
@@ -321,10 +328,10 @@
   /* ----- photos (로그인한 회원이 올리면 바로 공개: status 'approved', 하루 5장) ----- */
   async function createPhoto(fields) {
     const user = requireUser();
-    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!user) return { ok: false, message: L("로그인이 필요해요.", "Please sign in.") };
     if (!state.isAdmin) {
       const today = await countMyToday("photos");
-      if (today >= DAILY_PHOTO_LIMIT) return { ok: false, limitReached: true, message: DAILY_PHOTO_MSG };
+      if (today >= DAILY_PHOTO_LIMIT) return { ok: false, limitReached: true, message: L(DAILY_PHOTO_MSG, DAILY_PHOTO_MSG_EN) };
     }
     const row = {
       user_id: user.id,
@@ -339,10 +346,10 @@
   }
 
   async function setPhotoStatus(id, status) {
-    if (["pending", "approved", "rejected"].indexOf(status) < 0) return { ok: false, message: "잘못된 상태예요." };
+    if (["pending", "approved", "rejected"].indexOf(status) < 0) return { ok: false, message: L("잘못된 상태예요.", "Invalid status.") };
     const res = await run(client.from("photos").update({ status }).eq("id", id).select("id,status"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 찾을 수 없는 항목이에요." };
+      return { ok: false, message: L("권한이 없거나 찾을 수 없는 항목이에요.", "You don't have permission, or the item couldn't be found.") };
     }
     return afterWrite(res);
   }
@@ -350,7 +357,7 @@
   async function deletePhoto(id) {
     const res = await run(client.from("photos").delete().eq("id", id).select("id"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 이미 삭제된 항목이에요." };
+      return { ok: false, message: L("권한이 없거나 이미 삭제된 항목이에요.", "You don't have permission, or it was already deleted.") };
     }
     return afterWrite(res);
   }
@@ -358,10 +365,10 @@
   /* ----- board posts ----- */
   async function createBoardPost(fields) {
     const user = requireUser();
-    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!user) return { ok: false, message: L("로그인이 필요해요.", "Please sign in.") };
     if (!state.isAdmin) {
       const today = await countMyToday("board_posts");
-      if (today >= DAILY_BOARD_LIMIT) return { ok: false, limitReached: true, message: DAILY_BOARD_MSG };
+      if (today >= DAILY_BOARD_LIMIT) return { ok: false, limitReached: true, message: L(DAILY_BOARD_MSG, DAILY_BOARD_MSG_EN) };
     }
     const row = {
       user_id: user.id,
@@ -377,7 +384,7 @@
   async function deleteBoardPost(id) {
     const res = await run(client.from("board_posts").delete().eq("id", id).select("id"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 이미 삭제된 글이에요." };
+      return { ok: false, message: L("권한이 없거나 이미 삭제된 글이에요.", "You don't have permission, or the post was already deleted.") };
     }
     return afterWrite(res);
   }
@@ -385,7 +392,7 @@
   /* ----- comments ----- */
   async function createComment(fields) {
     const user = requireUser();
-    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!user) return { ok: false, message: L("로그인이 필요해요.", "Please sign in.") };
     const row = {
       user_id: user.id,
       target_type: fields.target_type,
@@ -400,7 +407,7 @@
   async function deleteComment(id) {
     const res = await run(client.from("comments").delete().eq("id", id).select("id"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 이미 삭제된 댓글이에요." };
+      return { ok: false, message: L("권한이 없거나 이미 삭제된 댓글이에요.", "You don't have permission, or the comment was already deleted.") };
     }
     return afterWrite(res);
   }
@@ -408,7 +415,7 @@
   /* ----- likes ----- */
   async function setLike(fields) {
     const user = requireUser();
-    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!user) return { ok: false, message: L("로그인이 필요해요.", "Please sign in.") };
     const targetType = fields.target_type;
     const targetId = String(fields.target_id);
     if (fields.like) {
@@ -439,33 +446,33 @@
 
   /* ----- admins (최대 5명, 대표 관리자만 추가/해제) ----- */
   async function addAdmin(email, note) {
-    if (!state.isOwner) return { ok: false, message: "대표 관리자만 관리자를 추가할 수 있어요." };
+    if (!state.isOwner) return { ok: false, message: L("대표 관리자만 관리자를 추가할 수 있어요.", "Only the owner admin can add admins.") };
     const e = String(email || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { ok: false, message: "이메일 주소를 정확히 입력해 주세요." };
-    if (e === ADMIN_EMAIL) return { ok: false, message: "대표 관리는 이미 등록돼 있어요." };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { ok: false, message: L("이메일 주소를 정확히 입력해 주세요.", "Please enter a valid email address.") };
+    if (e === ADMIN_EMAIL) return { ok: false, message: L("대표 관리는 이미 등록돼 있어요.", "The owner admin is already registered.") };
     const existing = (state.data.admins || []).some((a) => String(a.email || "").toLowerCase() === e);
-    if (existing) return { ok: false, message: "이미 등록된 관리자예요." };
-    if ((state.data.admins || []).length >= 5) return { ok: false, message: "최대 5명까지 등록할 수 있어요." };
+    if (existing) return { ok: false, message: L("이미 등록된 관리자예요.", "This admin is already registered.") };
+    if ((state.data.admins || []).length >= 5) return { ok: false, message: L("최대 5명까지 등록할 수 있어요.", "You can register up to 5 admins.") };
     const res = await run(
       client.from("admins").insert({ email: e, role: "admin", note: String(note || "").slice(0, 100) }).select("email,role")
     );
     if (!res.ok) {
       const code = res.error && res.error.code;
       const msg = String((res.error && res.error.message) || "");
-      if (code === "23505") return { ok: false, message: "이미 등록된 관리자예요." };
-      if (/최대|5명|max|limit|too many|admins/i.test(msg)) return { ok: false, message: "최대 5명까지 등록할 수 있어요." };
+      if (code === "23505") return { ok: false, message: L("이미 등록된 관리자예요.", "This admin is already registered.") };
+      if (/최대|5명|max|limit|too many|admins/i.test(msg)) return { ok: false, message: L("최대 5명까지 등록할 수 있어요.", "You can register up to 5 admins.") };
       return res;
     }
     return afterWrite(res);
   }
 
   async function removeAdmin(email) {
-    if (!state.isOwner) return { ok: false, message: "대표 관리자만 관리자를 해제할 수 있어요." };
+    if (!state.isOwner) return { ok: false, message: L("대표 관리자만 관리자를 해제할 수 있어요.", "Only the owner admin can remove admins.") };
     const e = String(email || "").trim().toLowerCase();
-    if (e === ADMIN_EMAIL) return { ok: false, message: "대표 관리는 해제할 수 없어요." };
+    if (e === ADMIN_EMAIL) return { ok: false, message: L("대표 관리는 해제할 수 없어요.", "The owner admin can't be removed.") };
     const res = await run(client.from("admins").delete().eq("email", e).select("email"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 찾을 수 없는 관리자예요." };
+      return { ok: false, message: L("권한이 없거나 찾을 수 없는 관리자예요.", "You don't have permission, or the admin couldn't be found.") };
     }
     return afterWrite(res);
   }
@@ -473,7 +480,7 @@
   /* ----- collab requests ----- */
   async function createCollabRequest(fields) {
     const user = requireUser();
-    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!user) return { ok: false, message: L("로그인이 필요해요.", "Please sign in.") };
     const row = {
       user_id: user.id,
       my_passport_id: fields.my_passport_id,
@@ -487,10 +494,10 @@
   }
 
   async function setCollabRequestStatus(id, status) {
-    if (["pending", "approved", "published", "rejected"].indexOf(status) < 0) return { ok: false, message: "잘못된 상태예요." };
+    if (["pending", "approved", "published", "rejected"].indexOf(status) < 0) return { ok: false, message: L("잘못된 상태예요.", "Invalid status.") };
     const res = await run(client.from("collab_requests").update({ status }).eq("id", id).select("id,status"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
-      return { ok: false, message: "권한이 없거나 찾을 수 없는 항목이에요." };
+      return { ok: false, message: L("권한이 없거나 찾을 수 없는 항목이에요.", "You don't have permission, or the item couldn't be found.") };
     }
     return afterWrite(res);
   }
@@ -564,18 +571,18 @@
         if (g.disabled) return;
         const original = g.innerHTML;
         g.disabled = true;
-        g.textContent = "Google 로그인 이동 중...";
+        g.textContent = L("Google 로그인 이동 중...", "Redirecting to Google…");
         try {
           const { error } = await signInWithGoogle();
           if (error) {
             g.disabled = false;
             g.innerHTML = original;
-            alert("구글 로그인 중 문제가 생겼어요: " + error.message);
+            alert(L("구글 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Google: ") + error.message);
           }
         } catch (e) {
           g.disabled = false;
           g.innerHTML = original;
-          alert("구글 로그인 중 문제가 생겼어요: " + ((e && e.message) || e));
+          alert(L("구글 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Google: ") + ((e && e.message) || e));
         }
       });
     }
@@ -586,18 +593,18 @@
         if (k.disabled) return;
         const original = k.innerHTML;
         k.disabled = true;
-        k.textContent = "카카오 로그인 이동 중...";
+        k.textContent = L("카카오 로그인 이동 중...", "Redirecting to Kakao…");
         try {
           const { error } = await signInWithKakao();
           if (error) {
             k.disabled = false;
             k.innerHTML = original;
-            alert("카카오 로그인 중 문제가 생겼어요: " + error.message);
+            alert(L("카카오 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Kakao: ") + error.message);
           }
         } catch (e) {
           k.disabled = false;
           k.innerHTML = original;
-          alert("카카오 로그인 중 문제가 생겼어요: " + ((e && e.message) || e));
+          alert(L("카카오 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Kakao: ") + ((e && e.message) || e));
         }
       });
     }
