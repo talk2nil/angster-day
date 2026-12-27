@@ -684,6 +684,7 @@ html, body {
   transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
 }
 .like-btn:active { transform: scale(0.92); }
+.like-btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 .like-btn.liked {
   background: #FFE5E5;
   border-color: #F2A2A2;
@@ -3633,14 +3634,45 @@ function getLikeInfo(type, id) {
   return { count: liked ? 1 : 0, mine: liked };
 }
 
+/* ===== 좋아요 토글: 중복 탭 경합 방지 + 반환 후 최신 상태로 UI 갱신 ===== */
+const LIKE_PENDING = new Set();
+function likePendingKey(type, id) { return String(type) + ":" + String(id); }
+function setLikeBusy(type, id, busy) {
+  const key = likePendingKey(type, id);
+  if (busy) LIKE_PENDING.add(key); else LIKE_PENDING.delete(key);
+  const mark = (btn) => {
+    if (!btn) return;
+    if (busy) { btn.dataset.likeBusy = "1"; btn.setAttribute("aria-busy", "true"); }
+    else { delete btn.dataset.likeBusy; btn.removeAttribute("aria-busy"); }
+  };
+  if (type === "board") {
+    if (String(activeBoardId) === String(id)) mark(document.getElementById("bdLikeBtn"));
+  } else if (activePostId && String(activePostTargetId) === String(id) && String(activePostType) === String(type)) {
+    mark(document.getElementById("modalLike"));
+  }
+}
+
 async function toggleLike(type, id) {
   if (EP_STATE.live) {
     if (!EP_STATE.session) { promptLogin(T("msg_login_like")); return; }
-    const info = getLikeInfo(type, id);
-    const btn = document.getElementById("bdLikeBtn");
-    const res = await window.EP_SUPABASE.setLike({ target_type: type, target_id: String(id), like: !info.mine });
-    if (!res || !res.ok) { alert((res && res.message) || T("msg_like_fail")); return; }
-    if (btn && activeBoardId === id) updateBdLike(id);
+    const key = likePendingKey(type, id);
+    if (LIKE_PENDING.has(key)) return; /* 처리 중 중복 탭 무시 (중복 INSERT 409·요청 경합 방지) */
+    setLikeBusy(type, id, true);
+    try {
+      const info = getLikeInfo(type, id);
+      const res = await window.EP_SUPABASE.setLike({ target_type: type, target_id: String(id), like: !info.mine });
+      if (!res || !res.ok) { alert((res && res.message) || T("msg_like_fail")); return; }
+      /* setLike는 afterWrite → loadAll → notifyApp을 마친 뒤 반환하므로 EP_STATE.db는 최신 상태 */
+      if (type === "board") {
+        if (activeBoardId === id) updateBdLike(id);
+        renderBoard();
+      } else {
+        renderGallery();
+        if (activePostId && String(activePostTargetId) === String(id)) updateModalLike();
+      }
+    } finally {
+      setLikeBusy(type, id, false);
+    }
     return;
   }
   const next = !isLiked(id);
@@ -3888,6 +3920,10 @@ function openModal(post) {
     photoDelBtn.style.display = canDelPhoto ? "flex" : "none";
   }
   modal.classList.add("open");
+  /* 상세를 열 때 최신 좋아요·댓글을 다시 불러와 다른 사람이 누른 하트도 함께 반영한다 */
+  if (EP_STATE.live && window.EP_SUPABASE && typeof window.EP_SUPABASE.refreshAll === "function") {
+    Promise.resolve(window.EP_SUPABASE.refreshAll()).catch(() => {});
+  }
 }
 
 document.getElementById("modalClose").addEventListener("click", closeDetailModal);
@@ -6218,6 +6254,10 @@ function openBoardDetail(post) {
   document.getElementById("bdCommentInput").value = "";
   document.getElementById("bdCommentCount").textContent = T("char_count", 0);
   boardDetailModal.classList.add("open");
+  /* 상세를 열 때 최신 좋아요·댓글을 다시 불러와 다른 사람이 누른 하트도 함께 반영한다 */
+  if (EP_STATE.live && window.EP_SUPABASE && typeof window.EP_SUPABASE.refreshAll === "function") {
+    Promise.resolve(window.EP_SUPABASE.refreshAll()).catch(() => {});
+  }
 }
 
 function renderBoard() {
@@ -6376,9 +6416,10 @@ boardDetailModal.addEventListener("click", (e) => {
 });
 document.getElementById("bdLikeBtn").addEventListener("click", () => {
   if (!activeBoardId) return;
+  if (EP_STATE.live) { toggleLike("board", activeBoardId); return; }
   toggleLike("board", activeBoardId);
   updateBdLike(activeBoardId);
-  if (!EP_STATE.live) renderBoard();
+  renderBoard();
 });
 document.getElementById("bdShareBtn").addEventListener("click", () => {
   const rawPost = loadBoardPosts().find((p) => p.id === activeBoardId);
