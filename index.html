@@ -2427,8 +2427,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
   <div class="modal-card upload-card">
     <div class="upload-head">
       <div>
-        <h2 class="upload-title" id="uploadTitle" data-i18n="upload_title">우리 집 앵무새 자랑하기</h2>
-        <p class="upload-sub" data-i18n="upload_sub">사진과 소개를 보내 주시면 확인 후 친구들 갤러리에 올려 드려요.</p>
+        <h2 class="upload-title" id="uploadTitle" data-i18n="upload_title">내 앵무새 패스포트 만들기</h2>
+        <p class="upload-sub" data-i18n="upload_sub">사진과 소개를 올리면 확인 후 패스포트를 발급해 드려요.</p>
       </div>
       <button class="upload-close" id="uploadClose" type="button" aria-label="닫기" data-i18n-aria-label="close">×</button>
     </div>
@@ -2799,8 +2799,8 @@ const EP_I18N = {
   comment_placeholder: { ko: "따뜻한 한 줄을 남겨 보세요 (30자)", en: "Leave a warm one-liner (30 chars)" },
   comment_submit: { ko: "등록", en: "Post" },
   char_count: { ko: "{0}/30자", en: "{0}/30" },
-  upload_title: { ko: "우리 집 앵무새 자랑하기", en: "Show Off Your Parrot" },
-  upload_sub: { ko: "사진과 소개를 보내 주시면 확인 후 친구들 갤러리에 올려 드려요.", en: "Send a photo and a short intro, and we'll add it to the friends' gallery after review." },
+  upload_title: { ko: "내 앵무새 패스포트 만들기", en: "Create Parrot Passport" },
+  upload_sub: { ko: "사진과 소개를 올리면 확인 후 패스포트를 발급해 드려요.", en: "Add a photo and short intro — we'll issue your passport after review." },
   f_pet_name: { ko: "앵무새 이름", en: "Parrot Name" },
   ph_pet_name: { ko: "예: 앵스터", en: "e.g. Angster" },
   f_pet_breed: { ko: "품종 / 나이", en: "Species / Age" },
@@ -4097,6 +4097,14 @@ function applyPhotoPickLabels() {
 
 function resetUploadForm() {
   uploadForm.reset();
+  // 나라 선택을 '기타'가 아닌 값(기본: 대한민국)으로 되돌리면 '나라 이름' 입력칸은 반드시 숨긴다
+  const pcSel = document.getElementById("petCountry");
+  const pcOther = document.getElementById("petCountryOther");
+  if (pcSel && pcOther) {
+    const isOther = pcSel.value === "OTHER";
+    pcOther.style.display = isOther ? "block" : "none";
+    if (!isOther) pcOther.value = "";
+  }
   uploadBlob = null;
   uploadBlobName = "";
   if (uploadPreviewUrl) { URL.revokeObjectURL(uploadPreviewUrl); uploadPreviewUrl = null; }
