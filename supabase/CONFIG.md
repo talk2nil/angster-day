@@ -6,26 +6,69 @@
 - **Project URL**: `https://kwcxpgykzfjeqhhtywhu.supabase.co`
 - **Publishable Key (브라우저 공개용, RLS 보호)**: `sb_publishable_DO0TWqe3fKdCiWq70H16pw_t7pVRwHW`
 - **DB Password**: `vault` (`supabase.com`, 계정 `leenamil@gmail.com (everyparrot DB)`)에 암호화 저장됨 — 평문 기록 금지
-- **Admin Email (`public.is_admin()`)**: `leenamil@gmail.com`
+- **대표 관리자(owner) 이메일**: `leenamil@gmail.com`
 - **Site URL**: `https://everyparrot.com/`
 - **Redirect URL**: `https://everyparrot.com/**` (기존 `https://talk2nil.github.io/angster-day/**` 유지 가능)
-- **OAuth Callback URL (Google / Kakao 등록용)**: `https://kwcxpgykzfjeqhhtywhu.supabase.co/auth/v1/callback`
+- **OAuth Callback URL (Google / Kakao 공통)**: `https://kwcxpgykzfjeqhhtywhu.supabase.co/auth/v1/callback`
 
 ## 설치 완료된 테이블 (모두 RLS 활성화)
-1. `public.passports`
-2. `public.photos`
-3. `public.collab_requests`
-4. `public.board_posts`
-5. `public.comments`
-6. `public.likes`
+1. `public.passports` — 앵무새 패스포트 (신청 시 `status = 'pending'` → 관리자 승인/거절)
+2. `public.photos` — 사진첩 (로그인 회원이 올리면 **`status = 'approved'`로 즉시 공개**, 하루 5장)
+3. `public.collab_requests` — AI 합동 영상 신청 (신청 시 `pending` → 관리자 승인/거절)
+4. `public.board_posts` — 자유 게시판 (로그인 회원 누구나 작성, 하루 10개, 본인/관리자 삭제)
+5. `public.comments` — 30자 한 줄 댓글 (`target_type`: photo / collab / board, 본인/관리자 삭제)
+6. `public.likes` — 좋아요 (`unique(user_id, target_type, target_id)`, 본인만 추가/취소)
+7. `public.admins` — 관리자 명단 (**최대 5명**, `email` PK · `role` `owner`|`admin` · `note` · `created_at` · 트리거 `trg_max_admins`로 5명 제한)
+   - `public.is_admin()` 함수가 `public.admins`를 조회 (owner `leenamil@gmail.com` 시드)
+   - RLS: 관리자면 `SELECT` 가능, **owner만 `INSERT`/`DELETE`** (대표 owner 행은 UI에서 해제 불가)
+   - 대표 관리자가 `#panel-admin` → "관리자 명단 (N / 5명)"에서 이메일 추가/해제
+
+## RLS 정책 요약 (2026-12-27 갱신)
+- `passports`: 승인된 여권은 공개 / 본인·관리자만 대기·거절 행 조회 / INSERT는 본인 + `status='pending'` / UPDATE는 관리자(승인·거절) 또는 본인
+- `photos`: **로그인한 회원은 `status='approved'`로 INSERT 가능(즉시 공개)** / 조회는 승인행 전체 공개 / DELETE는 본인 또는 관리자 / UPDATE는 관리자
+  - 사진 삭제는 갤러리 사진 상세 `#modal`의 "이 사진 삭제하기" 버튼(본인·관리자에게만 표시)
+- `board_posts`, `comments`, `likes`: 조회 전체 공개 / 작성·좋아요는 로그인 본인 / 삭제는 본인 또는 관리자
+- `collab_requests`: `published` 또는 본인·관리자만 조회 / INSERT 본인 + `pending` / UPDATE 관리자
+- 관리자 판정은 `client.rpc('is_admin')` (실패 시 `leenamil@gmail.com` 이메일로 폴백)
+
+## Data API GRANT (Supabase 2026-10-30 기본값 변경 대응 — 1회 실행 완료)
+새 프로젝트는 `public` 테이블이 Data API에 자동 노출되지 않으므로 아래 GRANT가 필요합니다 (RLS는 별도로 그대로 유지).
+```sql
+grant usage on schema public to anon, authenticated, service_role;
+grant select on table public.passports, public.photos, public.collab_requests, public.board_posts, public.comments, public.likes to anon;
+grant select, insert, update, delete on table public.passports, public.photos, public.collab_requests, public.board_posts, public.comments, public.likes to authenticated;
+grant all on table public.passports, public.photos, public.collab_requests, public.board_posts, public.comments, public.likes to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
+-- public.admins (관리자 명단)
+grant select, insert, delete on table public.admins to authenticated;
+grant all on table public.admins to service_role;
+```
+
+## 사이트 쪽 업로드 규칙 (client.js / index.html)
+- **자동 이미지 최적화**: 여권 사진·사진첩 사진 모두 `<canvas>`로 긴 변 **≤ 1280px**(비율 유지, 업스케일 없음), `image/jpeg` 품질 **0.8**, 결과가 **300KB를 넘으면 0.68로 한 번 더** 압축 → `parrot-media` 버킷의 `<user-uuid>/<timestamp-random>.jpg` 경로로 업로드
+- **하루 한도 (KST 자정 기준, 관리자 `is_admin() === true`는 예외)**
+  - `public.photos`: **1인 하루 5장** — 초과 시 "오늘은 사진을 5장까지 다 올리셨어요! 내일 다시 올려 주세요."
+  - `public.board_posts`: **1인 하루 10개** — 초과 시 "오늘은 게시판 글을 10개까지 다 쓰셨어요! 내일 다시 올려 주세요."
+  - 클라이언트(`countMyToday`)와 서버(`createPhoto`/`createBoardPost` 내부 `count=exact` head 쿼리, `created_at >= startOfTodayKST`) 둘 다에서 검사
+  - 안내 문구: `#photoUploadModal` "하루 최대 5장까지 올릴 수 있어요. 사진은 가볍게 자동 최적화(최대 1280px)되어 저장돼요. · 오늘 N/5장 사용", `#boardWriteModal` "하루 최대 10개까지 글을 작성할 수 있어요. · 오늘 N/10개 사용", `#uploadModal` "사진은 보기 좋게 자동 최적화(최대 1280px)되어 저장돼요."
 
 ## OAuth 연결 상태
-- **Google OAuth**: **활성화 완료 (`Enabled`)**
+- **Google OAuth**: **활성화 완료 (`Enabled`) · 프로덕션 게시됨** (모든 구글 계정 로그인 가능)
   - Google Cloud 프로젝트: `everyparrot` (프로젝트 번호 `543598392485`)
   - OAuth 클라이언트: `EveryParrot Supabase Web` (`543598392485-v9l3j46lij6p11uk1g98ls42chrg30u3.apps.googleusercontent.com`)
   - Client Secret: `vault` (`EVERYPARROT_GOOGLE_CLIENT_SECRET`, `supabase.com` 전용)에 암호화 저장됨
-  - 현재 상태: **테스트 중** (테스트 사용자 `leenamil@gmail.com` 등록 완료, 최대 100명 · 추후 `everyparrot.com` 도메인/개인정보처리방침 등록 후 **앱 게시**)
-- **Kakao OAuth**: 대기 중 (추후 연결 예정)
+- **Kakao OAuth**: **활성화 완료 (`Enabled`)**
+  - Kakao Developers 앱 `EveryParrot` (앱 ID `1713112`), 카카오 로그인 ON
+  - Redirect URI: `https://kwcxpgykzfjeqhhtywhu.supabase.co/auth/v1/callback`
+  - Supabase: **Allow users without an email = ON** (이메일 없는 카카오 회원 허용)
+  - Client Secret은 `vault` (`supabase.com` 전용)에 암호화 저장됨 — 평문 기록 금지
+  - 사이트: `#loginModal`의 노란색 `#loginRealKakaoBtn` (배경 `#FEE500`, 글자 `#191919`) → `window.EP_SUPABASE.signInWithKakao()`
+  - 이메일 없는 카카오 회원 표시명: `user_metadata.name` → `full_name` → `nickname` → `preferred_username` → `'카카오 회원'` 순 폴백
 
 ## 스토리지 버킷
-- `parrot-media` (`Public`, 업로드 경로: `<user-uuid>/<filename>`, 로그인 사용자만 업로드 허용)
+- `parrot-media` (`Public`, 업로드 경로: `<user-uuid>/<filename>`, 로그인 사용자만 업로드 허용, 본인/관리자만 삭제)
+
+## 사이트 파일
+- `supabase/client.js?v=3` — Supabase 인증/데이터/저장소 클라이언트 (index.html 하단에서 로드)
+- `index.html` — 실DB 모드 + 오프라인 체험 모드(localStorage) 자동 폴백

@@ -1,11 +1,28 @@
-/* EveryParrot - Live Supabase Client (public/publishable key only, protected by RLS) */
+/* EveryParrot - Live Supabase Client (v3)
+   - Uses ONLY the publishable (browser-safe) key. Everything is protected by RLS.
+   - Auth: Google OAuth + Kakao OAuth (email optional)
+   - Data: passports / photos / collab_requests / board_posts / comments / likes
+   - Storage: public bucket `parrot-media` (upload path: <user-uuid>/<file>)
+   The page (index.html) renders everything; this file owns auth, data loading and writes,
+   and reports state changes to `window.EP_APP.onServerState(snapshot)` / `onProviders(info)`. */
 (function () {
   const SUPABASE_URL = "https://kwcxpgykzfjeqhhtywhu.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DO0TWqe3fKdCiWq70H16pw_t7pVRwHW";
   const ADMIN_EMAIL = "leenamil@gmail.com";
+  const BUCKET = "parrot-media";
+  const ROW_LIMIT = 1000;
+  const DAILY_PHOTO_LIMIT = 5; // 1인 하루 사진 업로드 한도 (KST 자정 기준, 관리자 예외)
+  const DAILY_BOARD_LIMIT = 10; // 1인 하루 게시글 작성 한도 (KST 자정 기준, 관리자 예외)
+  const DAILY_PHOTO_MSG = "오늘은 사진을 5장까지 다 올리셨어요! 내일 다시 올려 주세요.";
+  const DAILY_BOARD_MSG = "오늘은 게시판 글을 10개까지 다 쓰셨어요! 내일 다시 올려 주세요.";
 
   if (!window.supabase || typeof window.supabase.createClient !== "function") {
     console.warn("[EveryParrot] Supabase SDK failed to load.");
+    window.EP_SUPABASE = {
+      available: false,
+      signInWithGoogle: async () => ({ error: { message: "Supabase SDK를 불러오지 못했어요." } }),
+      signInWithKakao: async () => ({ error: { message: "Supabase SDK를 불러오지 못했어요." } }),
+    };
     return;
   }
 
@@ -17,94 +34,623 @@
     },
   });
 
-  window.EP_SUPABASE = {
-    url: SUPABASE_URL,
-    adminEmail: ADMIN_EMAIL,
-    client,
-    async getSession() {
-      const { data } = await client.auth.getSession();
-      return data ? data.session : null;
-    },
-    async signInWithGoogle() {
-      return client.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin + window.location.pathname },
-      });
-    },
-    async signInWithKakao() {
-      return client.auth.signInWithOAuth({
-        provider: "kakao",
-        options: { redirectTo: window.location.origin + window.location.pathname },
-      });
-    },
-    async signOut() {
-      return client.auth.signOut();
-    },
-    async ping() {
-      const { error } = await client.from("passports").select("id", { head: true, count: "exact" });
-      return !error;
-    },
-    async uploadParrotImage(file) {
-      const session = await this.getSession();
-      if (!session || !session.user) throw new Error("로그인이 필요해요.");
-      const safeExt = (file.name || "photo.jpg").split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const path = `${session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
-      const { error } = await client.storage.from("parrot-media").upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-      });
-      if (error) throw error;
-      const { data } = client.storage.from("parrot-media").getPublicUrl(path);
-      return data.publicUrl;
-    },
+  function emptyData() {
+    return { passports: [], photos: [], collabRequests: [], boardPosts: [], comments: [], likes: [], admins: [] };
+  }
+
+  const state = {
+    live: false, // Data API reachable (read check)
+    session: null,
+    user: null,
+    isAdmin: false,
+    isOwner: false, // 대표 관리자 (ADMIN_EMAIL) — 관리자 명단 추가/해제 가능
+    googleEnabled: true,
+    kakaoEnabled: true, // default visible; refreshed from /auth/v1/settings
+    data: emptyData(),
+    errors: [],
   };
 
-  function applyRealSession(session) {
-    const pill = document.getElementById("authRolePill");
-    const emailText = document.getElementById("authEmailText");
-    const actions = document.getElementById("authActions");
-    const adminTab = document.getElementById("tab-admin");
-    const mainTabs = document.getElementById("mainTabs");
-    if (!session || !session.user) return;
-    const email = (session.user.email || "").toLowerCase();
-    const isAdmin = email === ADMIN_EMAIL;
-    if (pill) {
-      pill.className = "role-pill " + (isAdmin ? "admin" : "user");
-      pill.textContent = isAdmin ? "관리자" : "회원";
+  /* ---------- error helpers ---------- */
+  function friendlyError(error) {
+    const code = error && (error.code || error.statusCode || error.status);
+    const msg = (error && error.message) || String(error || "");
+    if (/row-level security/i.test(msg)) return "권한이 없어 이 작업을 할 수 없어요. 로그인 상태를 확인해 주세요.";
+    if (String(code) === "42501" || /permission denied/i.test(msg)) {
+      return "DB 권한 설정이 필요해요. 관리자에게 알려 주세요. (Supabase GRANT)";
     }
-    if (emailText) emailText.textContent = session.user.email || "";
-    if (adminTab) adminTab.hidden = !isAdmin;
-    if (mainTabs) mainTabs.classList.toggle("has-admin", isAdmin);
-    if (actions) {
-      actions.innerHTML = '<button class="share-btn" type="button" id="realLogoutBtn">로그아웃</button>';
-      const logoutBtn = document.getElementById("realLogoutBtn");
-      if (logoutBtn) {
-        logoutBtn.addEventListener("click", async () => {
-          await client.auth.signOut();
-          window.location.reload();
-        });
+    if (String(code) === "23514" || /check constraint/i.test(msg)) return "입력한 내용이 형식과 맞지 않아요. 글자 수를 확인해 주세요.";
+    if (String(code) === "23505" || /duplicate key/i.test(msg)) return "이미 처리된 요청이에요.";
+    if (String(code) === "23503" || /foreign key/i.test(msg)) return "연결된 항목을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.";
+    if (String(code) === "PGRST116") return "항목을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.";
+    if (String(code) === "PGRST301" || /JWT/i.test(msg)) return "로그인이 만료됐어요. 다시 로그인해 주세요.";
+    if (/Failed to fetch|NetworkError|network/i.test(msg)) return "인터넷 연결을 확인하고 다시 시도해 주세요.";
+    return msg ? "저장하지 못했어요: " + msg : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+  }
+
+  /* ---------- state + notify ---------- */
+  function snapshot() {
+    return {
+      live: state.live,
+      session: state.session,
+      user: state.user,
+      isAdmin: state.isAdmin,
+      isOwner: state.isOwner,
+      googleEnabled: state.googleEnabled,
+      kakaoEnabled: state.kakaoEnabled,
+      data: state.data,
+      errors: state.errors,
+    };
+  }
+  function notifyApp() {
+    try {
+      if (window.EP_APP && typeof window.EP_APP.onServerState === "function") {
+        window.EP_APP.onServerState(snapshot());
       }
+    } catch (e) {
+      console.error("[EveryParrot] EP_APP.onServerState failed", e);
+    }
+  }
+  function notifyProviders() {
+    try {
+      if (window.EP_APP && typeof window.EP_APP.onProviders === "function") {
+        window.EP_APP.onProviders({ google: state.googleEnabled, kakao: state.kakaoEnabled });
+      }
+    } catch (e) {
+      console.error("[EveryParrot] EP_APP.onProviders failed", e);
     }
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
-    const realGoogleBtn = document.getElementById("loginRealGoogleBtn");
-    if (realGoogleBtn) {
-      realGoogleBtn.addEventListener("click", async () => {
-        realGoogleBtn.disabled = true;
-        realGoogleBtn.textContent = "Google 로그인 이동 중...";
-        const { error } = await window.EP_SUPABASE.signInWithGoogle();
-        if (error) {
-          realGoogleBtn.disabled = false;
-          realGoogleBtn.textContent = "실제 Google 계정으로 로그인";
-          alert("구글 로그인 중 문제가 생겼어요: " + error.message);
+  /* 관리자 판정: public.is_admin() RPC (public.admins 테이블 기준, 최대 5명) — 실패 시 대표 이메일로 폴백 */
+  async function setSession(session) {
+    state.session = session || null;
+    state.user = state.session && state.session.user ? state.session.user : null;
+    const email = state.user && state.user.email ? String(state.user.email).trim().toLowerCase() : "";
+    state.isOwner = !!email && email === ADMIN_EMAIL;
+    let admin = state.isOwner;
+    if (state.user) {
+      try {
+        const { data, error } = await client.rpc("is_admin");
+        if (!error && typeof data === "boolean") admin = data;
+        else if (error) console.warn("[EveryParrot] is_admin rpc failed, fallback to email:", error.message || error);
+      } catch (e) {
+        console.warn("[EveryParrot] is_admin rpc error, fallback to email:", e);
+      }
+    } else {
+      admin = false;
+    }
+    state.isAdmin = !!admin;
+  }
+
+  function requireUser() {
+    return state.session && state.user ? state.user : null;
+  }
+
+  /* ---------- URL cleanup after OAuth redirect ---------- */
+  function cleanAuthUrl() {
+    try {
+      const url = new URL(window.location.href);
+      let changed = false;
+      ["code", "state", "error", "error_code", "error_description"].forEach((p) => {
+        if (url.searchParams.has(p)) {
+          url.searchParams.delete(p);
+          changed = true;
+        }
+      });
+      const hashBody = url.hash.replace(/^#/, "");
+      if (/(^|&)(access_token|refresh_token|provider_token|provider_refresh_token|token_type|expires_in|expires_at|type)=/.test(hashBody)) {
+        url.hash = "";
+        changed = true;
+      }
+      if (changed) window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  /* ---------- reads ---------- */
+  async function fetchTable(name, orderCol, ascending) {
+    try {
+      let q = client.from(name).select("*").limit(ROW_LIMIT);
+      if (orderCol) q = q.order(orderCol, { ascending: !!ascending });
+      const { data, error } = await q;
+      if (error) {
+        state.errors.push({ table: name, code: error.code || "", message: error.message || String(error) });
+        console.warn("[EveryParrot] load failed:", name, error.message || error);
+        return [];
+      }
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      state.errors.push({ table: name, code: "", message: (e && e.message) || String(e) });
+      console.warn("[EveryParrot] load error:", name, e);
+      return [];
+    }
+  }
+
+  async function loadAll() {
+    state.errors = [];
+    const [passports, photos, collabRequests, boardPosts, comments, likes] = await Promise.all([
+      fetchTable("passports", "no_seq", true),
+      fetchTable("photos", "created_at", false),
+      fetchTable("collab_requests", "created_at", false),
+      fetchTable("board_posts", "created_at", false),
+      fetchTable("comments", "created_at", true),
+      fetchTable("likes", "created_at", false),
+    ]);
+    const admins = state.isAdmin ? await fetchTable("admins", "created_at", true) : [];
+    state.data = { passports, photos, collabRequests, boardPosts, comments, likes, admins };
+    return state.data;
+  }
+
+  async function refreshAll() {
+    try {
+      const { data } = await client.auth.getSession();
+      await setSession(data ? data.session : null);
+    } catch (e) {
+      console.warn("[EveryParrot] getSession failed", e);
+    }
+    if (state.live) await loadAll();
+    notifyApp();
+    return snapshot();
+  }
+
+  /* ---------- providers (Google / Kakao availability) ---------- */
+  async function refreshProviders() {
+    try {
+      const res = await fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const ext = (json && json.external) || {};
+      state.googleEnabled = ext.google !== false;
+      state.kakaoEnabled = !!ext.kakao;
+      notifyProviders();
+      return { google: state.googleEnabled, kakao: state.kakaoEnabled };
+    } catch (e) {
+      console.warn("[EveryParrot] auth settings failed", e);
+      return null;
+    }
+  }
+
+  /* ---------- writes ---------- */
+  async function run(query) {
+    try {
+      const { data, error } = await query;
+      if (error) {
+        console.warn("[EveryParrot] write failed:", error);
+        return { ok: false, error, message: friendlyError(error) };
+      }
+      return { ok: true, data, error: null, message: "" };
+    } catch (error) {
+      console.warn("[EveryParrot] write error:", error);
+      return { ok: false, error, message: friendlyError(error) };
+    }
+  }
+
+  async function afterWrite(res) {
+    if (res && res.ok) {
+      if (state.live) await loadAll();
+      notifyApp();
+    }
+    return res;
+  }
+
+  async function uploadParrotImage(file) {
+    const user = requireUser();
+    if (!user) throw new Error("로그인이 필요해요.");
+    const name = (file && file.name) || "photo.jpg";
+    const safeExt = String(name).split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + safeExt;
+    const { error } = await client.storage.from(BUCKET).upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: (file && file.type) || "image/jpeg",
+    });
+    if (error) {
+      console.warn("[EveryParrot] storage upload failed:", error);
+      throw new Error(friendlyError(error));
+    }
+    const { data } = client.storage.from(BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  /* ----- passports ----- */
+  async function createPassport(fields) {
+    const user = requireUser();
+    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    const row = {
+      user_id: user.id,
+      name: fields.name,
+      breed_age: fields.breed_age,
+      region: fields.region || "",
+      country: fields.country || "KR",
+      country_other: fields.country_other || "",
+      intro: fields.intro,
+      greeting: fields.greeting || "",
+      social_url: fields.social_url || "",
+      ai_consent: !!fields.ai_consent,
+      img_url: fields.img_url,
+      status: "pending",
+    };
+    const res = await run(client.from("passports").insert(row).select().single());
+    return afterWrite(res);
+  }
+
+  async function setPassportStatus(id, status) {
+    if (["pending", "approved", "rejected"].indexOf(status) < 0) return { ok: false, message: "잘못된 상태예요." };
+    const res = await run(client.from("passports").update({ status }).eq("id", id).select("id,status"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 찾을 수 없는 항목이에요." };
+    }
+    return afterWrite(res);
+  }
+
+  async function deletePassport(id) {
+    const res = await run(client.from("passports").delete().eq("id", id).select("id"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 이미 삭제된 항목이에요." };
+    }
+    return afterWrite(res);
+  }
+
+  /* ---------- daily limits (KST midnight) ---------- */
+  function startOfTodayKSTISO() {
+    const now = new Date();
+    const kstNow = new Date(now.getTime() + 9 * 3600 * 1000);
+    const utcMidnightKst = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate()) - 9 * 3600 * 1000;
+    return new Date(utcMidnightKst).toISOString();
+  }
+  async function countMyToday(table) {
+    const user = requireUser();
+    if (!user) return 0;
+    try {
+      const { count, error } = await client
+        .from(table)
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("created_at", startOfTodayKSTISO());
+      if (error) {
+        console.warn("[EveryParrot] countMyToday failed:", table, error.message || error);
+        return 0;
+      }
+      return typeof count === "number" ? count : 0;
+    } catch (e) {
+      console.warn("[EveryParrot] countMyToday error:", table, e);
+      return 0;
+    }
+  }
+
+  /* ----- photos (로그인한 회원이 올리면 바로 공개: status 'approved', 하루 5장) ----- */
+  async function createPhoto(fields) {
+    const user = requireUser();
+    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!state.isAdmin) {
+      const today = await countMyToday("photos");
+      if (today >= DAILY_PHOTO_LIMIT) return { ok: false, limitReached: true, message: DAILY_PHOTO_MSG };
+    }
+    const row = {
+      user_id: user.id,
+      passport_id: fields.passport_id,
+      title: fields.title,
+      caption: fields.caption || "",
+      img_url: fields.img_url,
+      status: fields.status === "pending" ? "pending" : "approved",
+    };
+    const res = await run(client.from("photos").insert(row).select().single());
+    return afterWrite(res);
+  }
+
+  async function setPhotoStatus(id, status) {
+    if (["pending", "approved", "rejected"].indexOf(status) < 0) return { ok: false, message: "잘못된 상태예요." };
+    const res = await run(client.from("photos").update({ status }).eq("id", id).select("id,status"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 찾을 수 없는 항목이에요." };
+    }
+    return afterWrite(res);
+  }
+
+  async function deletePhoto(id) {
+    const res = await run(client.from("photos").delete().eq("id", id).select("id"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 이미 삭제된 항목이에요." };
+    }
+    return afterWrite(res);
+  }
+
+  /* ----- board posts ----- */
+  async function createBoardPost(fields) {
+    const user = requireUser();
+    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    if (!state.isAdmin) {
+      const today = await countMyToday("board_posts");
+      if (today >= DAILY_BOARD_LIMIT) return { ok: false, limitReached: true, message: DAILY_BOARD_MSG };
+    }
+    const row = {
+      user_id: user.id,
+      author_name: fields.author_name,
+      category: fields.category || "수다",
+      title: fields.title,
+      body: fields.body,
+    };
+    const res = await run(client.from("board_posts").insert(row).select().single());
+    return afterWrite(res);
+  }
+
+  async function deleteBoardPost(id) {
+    const res = await run(client.from("board_posts").delete().eq("id", id).select("id"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 이미 삭제된 글이에요." };
+    }
+    return afterWrite(res);
+  }
+
+  /* ----- comments ----- */
+  async function createComment(fields) {
+    const user = requireUser();
+    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    const row = {
+      user_id: user.id,
+      target_type: fields.target_type,
+      target_id: String(fields.target_id),
+      author_name: fields.author_name,
+      body: String(fields.body || "").slice(0, 30),
+    };
+    const res = await run(client.from("comments").insert(row).select().single());
+    return afterWrite(res);
+  }
+
+  async function deleteComment(id) {
+    const res = await run(client.from("comments").delete().eq("id", id).select("id"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 이미 삭제된 댓글이에요." };
+    }
+    return afterWrite(res);
+  }
+
+  /* ----- likes ----- */
+  async function setLike(fields) {
+    const user = requireUser();
+    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    const targetType = fields.target_type;
+    const targetId = String(fields.target_id);
+    if (fields.like) {
+      const res = await run(
+        client.from("likes").insert({ user_id: user.id, target_type: targetType, target_id: targetId }).select("id")
+      );
+      if (!res.ok) {
+        const code = res.error && res.error.code;
+        if (code === "23505") {
+          await afterWrite({ ok: true });
+          return { ok: true, data: [], message: "" };
+        }
+        return res;
+      }
+      return afterWrite(res);
+    }
+    const res = await run(
+      client
+        .from("likes")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("target_type", targetType)
+        .eq("target_id", targetId)
+        .select("id")
+    );
+    return afterWrite(res);
+  }
+
+  /* ----- admins (최대 5명, 대표 관리자만 추가/해제) ----- */
+  async function addAdmin(email, note) {
+    if (!state.isOwner) return { ok: false, message: "대표 관리자만 관리자를 추가할 수 있어요." };
+    const e = String(email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { ok: false, message: "이메일 주소를 정확히 입력해 주세요." };
+    if (e === ADMIN_EMAIL) return { ok: false, message: "대표 관리는 이미 등록돼 있어요." };
+    const existing = (state.data.admins || []).some((a) => String(a.email || "").toLowerCase() === e);
+    if (existing) return { ok: false, message: "이미 등록된 관리자예요." };
+    if ((state.data.admins || []).length >= 5) return { ok: false, message: "최대 5명까지 등록할 수 있어요." };
+    const res = await run(
+      client.from("admins").insert({ email: e, role: "admin", note: String(note || "").slice(0, 100) }).select("email,role")
+    );
+    if (!res.ok) {
+      const code = res.error && res.error.code;
+      const msg = String((res.error && res.error.message) || "");
+      if (code === "23505") return { ok: false, message: "이미 등록된 관리자예요." };
+      if (/최대|5명|max|limit|too many|admins/i.test(msg)) return { ok: false, message: "최대 5명까지 등록할 수 있어요." };
+      return res;
+    }
+    return afterWrite(res);
+  }
+
+  async function removeAdmin(email) {
+    if (!state.isOwner) return { ok: false, message: "대표 관리자만 관리자를 해제할 수 있어요." };
+    const e = String(email || "").trim().toLowerCase();
+    if (e === ADMIN_EMAIL) return { ok: false, message: "대표 관리는 해제할 수 없어요." };
+    const res = await run(client.from("admins").delete().eq("email", e).select("email"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 찾을 수 없는 관리자예요." };
+    }
+    return afterWrite(res);
+  }
+
+  /* ----- collab requests ----- */
+  async function createCollabRequest(fields) {
+    const user = requireUser();
+    if (!user) return { ok: false, message: "로그인이 필요해요." };
+    const row = {
+      user_id: user.id,
+      my_passport_id: fields.my_passport_id,
+      target_passport_id: fields.target_passport_id,
+      dialogue: fields.dialogue || "",
+      youtube_url: fields.youtube_url || "",
+      status: "pending",
+    };
+    const res = await run(client.from("collab_requests").insert(row).select().single());
+    return afterWrite(res);
+  }
+
+  async function setCollabRequestStatus(id, status) {
+    if (["pending", "approved", "published", "rejected"].indexOf(status) < 0) return { ok: false, message: "잘못된 상태예요." };
+    const res = await run(client.from("collab_requests").update({ status }).eq("id", id).select("id,status"));
+    if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
+      return { ok: false, message: "권한이 없거나 찾을 수 없는 항목이에요." };
+    }
+    return afterWrite(res);
+  }
+
+  /* ---------- auth actions ---------- */
+  function redirectUrl() {
+    return window.location.origin + window.location.pathname;
+  }
+
+  function signInWithGoogle() {
+    return client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectUrl() } });
+  }
+  function signInWithKakao() {
+    return client.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: redirectUrl() } });
+  }
+  async function signOut() {
+    try {
+      await client.auth.signOut();
+    } catch (e) {
+      console.warn("[EveryParrot] signOut failed", e);
+    }
+    await setSession(null);
+    notifyApp();
+  }
+
+  window.EP_SUPABASE = {
+    available: true,
+    url: SUPABASE_URL,
+    adminEmail: ADMIN_EMAIL,
+    client,
+    state,
+    getSession: async () => {
+      const { data } = await client.auth.getSession();
+      return data ? data.session : null;
+    },
+    signInWithGoogle,
+    signInWithKakao,
+    signOut,
+    ping: async () => {
+      const { error } = await client.from("passports").select("id", { head: true, count: "exact" });
+      return !error;
+    },
+    refreshProviders,
+    refreshAll,
+    uploadParrotImage,
+    createPassport,
+    setPassportStatus,
+    deletePassport,
+    createPhoto,
+    setPhotoStatus,
+    deletePhoto,
+    createBoardPost,
+    deleteBoardPost,
+    createComment,
+    deleteComment,
+    setLike,
+    createCollabRequest,
+    setCollabRequestStatus,
+    addAdmin,
+    removeAdmin,
+    countMyToday,
+    friendlyError,
+  };
+
+  /* ---------- login button wiring ---------- */
+  function bindLoginButtons() {
+    const g = document.getElementById("loginRealGoogleBtn");
+    if (g && !g.dataset.epBound) {
+      g.dataset.epBound = "1";
+      g.addEventListener("click", async () => {
+        if (g.disabled) return;
+        const original = g.innerHTML;
+        g.disabled = true;
+        g.textContent = "Google 로그인 이동 중...";
+        try {
+          const { error } = await signInWithGoogle();
+          if (error) {
+            g.disabled = false;
+            g.innerHTML = original;
+            alert("구글 로그인 중 문제가 생겼어요: " + error.message);
+          }
+        } catch (e) {
+          g.disabled = false;
+          g.innerHTML = original;
+          alert("구글 로그인 중 문제가 생겼어요: " + ((e && e.message) || e));
         }
       });
     }
-    const session = await window.EP_SUPABASE.getSession();
-    if (session) applyRealSession(session);
-    client.auth.onAuthStateChange((_event, nextSession) => {
-      if (nextSession) applyRealSession(nextSession);
-    });
+    const k = document.getElementById("loginRealKakaoBtn");
+    if (k && !k.dataset.epBound) {
+      k.dataset.epBound = "1";
+      k.addEventListener("click", async () => {
+        if (k.disabled) return;
+        const original = k.innerHTML;
+        k.disabled = true;
+        k.textContent = "카카오 로그인 이동 중...";
+        try {
+          const { error } = await signInWithKakao();
+          if (error) {
+            k.disabled = false;
+            k.innerHTML = original;
+            alert("카카오 로그인 중 문제가 생겼어요: " + error.message);
+          }
+        } catch (e) {
+          k.disabled = false;
+          k.innerHTML = original;
+          alert("카카오 로그인 중 문제가 생겼어요: " + ((e && e.message) || e));
+        }
+      });
+    }
+  }
+
+  /* ---------- init ---------- */
+  let authChangeTimer = null;
+  async function handleAuthChange(session) {
+    await setSession(session);
+    cleanAuthUrl();
+    if (state.live) await loadAll();
+    notifyApp();
+  }
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") return;
+    if (authChangeTimer) clearTimeout(authChangeTimer);
+    authChangeTimer = setTimeout(() => {
+      authChangeTimer = null;
+      handleAuthChange(session).catch((e) => console.warn("[EveryParrot] auth change failed", e));
+    }, 0);
   });
+
+  async function init() {
+    try {
+      await client.auth.getSession();
+    } catch (e) {
+      console.warn("[EveryParrot] getSession failed", e);
+    }
+    cleanAuthUrl();
+    try {
+      const { error } = await client.from("passports").select("id", { head: true, count: "exact" });
+      state.live = !error;
+      if (error) console.warn("[EveryParrot] Data API ping failed:", error.message || error);
+    } catch (e) {
+      state.live = false;
+      console.warn("[EveryParrot] Data API ping error", e);
+    }
+    try {
+      await refreshProviders();
+    } catch (e) {
+      /* ignore */
+    }
+    await refreshAll();
+  }
+
+  function start() {
+    bindLoginButtons();
+    init().catch((e) => console.warn("[EveryParrot] init failed", e));
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
 })();
