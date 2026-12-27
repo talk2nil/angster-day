@@ -582,10 +582,26 @@ html, body {
 }
 .photo-open:active { opacity: 0.9; }
 .photo-wrap {
+  position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
   overflow: hidden;
   background: var(--surface-soft);
+}
+.video-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(20, 14, 9, 0.78);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+#modalVideo[hidden], #modalImg[hidden] {
+  display: none !important;
 }
 .photo-wrap img {
   width: 100%;
@@ -1475,29 +1491,13 @@ html, body {
   </section>
 
   <section class="panel" id="panel-collab" role="tabpanel" aria-labelledby="tab-collab">
-    <article class="info-card story">
+    <article class="info-card story" style="margin-bottom:14px;">
       <h2 class="info-title">AI 합동 사진 · 영상</h2>
-      <p class="info-lead">여권에 등록된 앵무새 친구들을 서로 연결해 목에 이름표를 걸고 대화하는 <strong>AI 합동 영상</strong>을 만들어 드려요. 아래는 카이큐 <strong>이큐</strong>와 썬코뉴어 <strong>썬코</strong>로 먼저 만들어 본 샘플이에요!</p>
+      <p class="info-lead">여권에 등록된 앵무새 친구들을 서로 연결해 목에 이름표를 걸고 대화하는 <strong>AI 합동 영상</strong>을 만들어 드려요!</p>
       <button class="btn-full" type="button" onclick="setTab('friends'); document.getElementById('openUploadBtn')?.scrollIntoView({behavior:'smooth', block:'center'});">내 앵무새 패스포트 만들고 출연 신청하기</button>
     </article>
 
-    <article class="info-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-        <h2 class="info-title" style="margin:0;">이큐 × 썬코 · &ldquo;강아지 밥! 큭큭큭&rdquo;</h2>
-        <span style="font-size:11px; font-weight:700; color:#B84200; background:rgba(217,78,0,0.12); padding:4px 9px; border-radius:999px;">AI 샘플 8초</span>
-      </div>
-      <video controls playsinline preload="metadata" poster="images/collab-dogfood.jpg" src="videos/collab-dogfood.mp4" style="width:100%; max-height:62vh; border-radius:16px; background:#111; display:block; margin-bottom:10px;"></video>
-      <p class="info-lead" style="margin:0; font-size:13.5px;">한쪽 발을 번쩍 들고 인사하는 카이큐 <strong>이큐</strong>에게, 오늘 뭐 먹었냐고 물었더니 썬코뉴어 <strong>썬코</strong>가 &ldquo;강아지 밥! 큭큭큭&rdquo; 하고 장난치는 버전이에요.</p>
-    </article>
-
-    <article class="info-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-        <h2 class="info-title" style="margin:0;">이큐 × 썬코 · &ldquo;해씨 먹었지! 너는?&rdquo;</h2>
-        <span style="font-size:11px; font-weight:700; color:#B84200; background:rgba(217,78,0,0.12); padding:4px 9px; border-radius:999px;">AI 샘플 8초</span>
-      </div>
-      <video controls playsinline preload="metadata" poster="images/collab-comic.jpg" src="videos/collab-comic.mp4" style="width:100%; max-height:62vh; border-radius:16px; background:#111; display:block; margin-bottom:10px;"></video>
-      <p class="info-lead" style="margin:0; font-size:13.5px;">목에 이름표 팬던트를 걸고 나란히 앉아 &ldquo;안녕! 오늘 뭐 먹었어?&rdquo; &ldquo;해씨 먹었지! 너는?&rdquo; 인사를 나누는 기본 버전이에요.</p>
-    </article>
+    <div class="grid" id="collabGrid"></div>
   </section>
 
   <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide">
@@ -1614,6 +1614,7 @@ html, body {
   <div class="modal-card">
     <div class="modal-img-wrap">
       <img id="modalImg" src="" alt="">
+      <video id="modalVideo" controls playsinline preload="metadata" hidden style="width:100%; max-height:42vh; background:#000; display:block;"></video>
       <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
     </div>
     <div class="modal-body">
@@ -1944,9 +1945,36 @@ const POSTS = [
   }
 ];
 
+const COLLAB_POSTS = [
+  {
+    id: "collab-dogfood",
+    date: "2026-12-26",
+    title: "이큐 × 썬코 · \"강아지 밥! 큭큭큭\"",
+    desc: "한쪽 발을 번쩍 들고 인사하는 카이큐 이큐에게, 오늘 뭐 먹었냐고 물었더니 썬코뉴어 썬코가 \"강아지 밥! 큭큭큭\" 하고 장난치는 AI 합동 영상 샘플이에요.",
+    img: "images/collab-dogfood.jpg",
+    video: "videos/collab-dogfood.mp4",
+    duration: "8초",
+    status: "AI 샘플",
+    isCollab: true
+  },
+  {
+    id: "collab-comic",
+    date: "2026-12-26",
+    title: "이큐 × 썬코 · \"해씨 먹었지! 너는?\"",
+    desc: "목에 이름표 팬던트를 걸고 나란히 앉아 \"안녕! 오늘 뭐 먹었어?\" \"해씨 먹었지! 너는?\" 인사를 나누는 기본 AI 합동 영상 샘플이에요.",
+    img: "images/collab-comic.jpg",
+    video: "videos/collab-comic.mp4",
+    duration: "8초",
+    status: "AI 샘플",
+    isCollab: true
+  }
+];
+
 const grid = document.getElementById("galleryGrid");
+const collabGrid = document.getElementById("collabGrid");
 const modal = document.getElementById("modal");
 const modalImg = document.getElementById("modalImg");
+const modalVideo = document.getElementById("modalVideo");
 const modalDate = document.getElementById("modalDate");
 const modalTitle = document.getElementById("modalTitle");
 const modalDesc = document.getElementById("modalDesc");
@@ -2095,10 +2123,10 @@ function updateModalLike(id) {
   modalLike.textContent = liked ? "♥ 좋아함 1" : "♡ 좋아요 0";
 }
 
-function renderGallery() {
-  grid.innerHTML = "";
-  const ordered = [...allPosts()].sort((a, b) => Number(Boolean(a.pending)) - Number(Boolean(b.pending)));
-  for (const post of ordered) {
+function renderGalleryInto(targetEl, items) {
+  if (!targetEl) return;
+  targetEl.innerHTML = "";
+  for (const post of items) {
     const liked = isLiked(post.id);
     const commentCount = getPostComments(post.id).length;
     const card = document.createElement("article");
@@ -2107,8 +2135,9 @@ function renderGallery() {
     const btnOpen = document.createElement("button");
     btnOpen.type = "button";
     btnOpen.className = "photo-open";
+    const badgeHtml = post.video ? `<span class="video-badge">▶ ${post.duration || "영상"}</span>` : "";
     btnOpen.innerHTML = `
-      <div class="photo-wrap"><img src="${post.img}" alt="${post.title}"></div>
+      <div class="photo-wrap"><img src="${post.img}" alt="${post.title}">${badgeHtml}</div>
       <div class="photo-meta">
         <div class="photo-date">${post.date}</div>
         <div class="photo-title">${post.title}</div>
@@ -2151,14 +2180,43 @@ function renderGallery() {
     foot.appendChild(actions);
     card.appendChild(btnOpen);
     card.appendChild(foot);
-    grid.appendChild(card);
+    targetEl.appendChild(card);
+  }
+}
+
+function renderGallery() {
+  const ordered = [...allPosts()].sort((a, b) => Number(Boolean(a.pending)) - Number(Boolean(b.pending)));
+  renderGalleryInto(grid, ordered);
+  renderGalleryInto(collabGrid, COLLAB_POSTS);
+}
+
+function closeDetailModal() {
+  modal.classList.remove("open");
+  activePostId = null;
+  if (modalVideo) {
+    modalVideo.pause();
   }
 }
 
 function openModal(post) {
   activePostId = post.id;
-  modalImg.src = post.img;
-  modalImg.alt = post.title;
+  if (post.video && modalVideo) {
+    modalImg.hidden = true;
+    modalVideo.hidden = false;
+    modalVideo.poster = post.img;
+    if (modalVideo.getAttribute("src") !== post.video) {
+      modalVideo.setAttribute("src", post.video);
+      modalVideo.load();
+    }
+  } else {
+    if (modalVideo) {
+      modalVideo.pause();
+      modalVideo.hidden = true;
+    }
+    modalImg.hidden = false;
+    modalImg.src = post.img;
+    modalImg.alt = post.title;
+  }
   modalDate.textContent = post.date;
   modalTitle.textContent = post.title;
   modalDesc.textContent = post.desc;
@@ -2178,15 +2236,9 @@ function openModal(post) {
   modal.classList.add("open");
 }
 
-document.getElementById("modalClose").addEventListener("click", () => {
-  modal.classList.remove("open");
-  activePostId = null;
-});
+document.getElementById("modalClose").addEventListener("click", closeDetailModal);
 modal.addEventListener("click", (e) => {
-  if (e.target === modal) {
-    modal.classList.remove("open");
-    activePostId = null;
-  }
+  if (e.target === modal) closeDetailModal();
 });
 modalLike.addEventListener("click", () => {
   if (activePostId) toggleLike(activePostId);
@@ -2225,10 +2277,11 @@ if (siteShareBtn) {
 const modalShareBtn = document.getElementById("modalShareBtn");
 if (modalShareBtn) {
   modalShareBtn.addEventListener("click", () => {
-    const post = allPosts().find((p) => p.id === activePostId);
+    const post = [...allPosts(), ...COLLAB_POSTS].find((p) => p.id === activePostId);
     const title = post ? post.title + " — 앵무새의 이야기" : "앵무새의 이야기";
+    const prefix = post && post.isCollab ? "#collab-" : "#post-";
     const url = post
-      ? "https://talk2nil.github.io/angster-day/#post-" + encodeURIComponent(post.id)
+      ? "https://talk2nil.github.io/angster-day/" + prefix + encodeURIComponent(post.id)
       : "https://talk2nil.github.io/angster-day/";
     const text = post ? post.title + "\n" + post.desc : "앵무새의 이야기";
     shareContent({ title, text, url, btn: modalShareBtn });
@@ -2270,8 +2323,7 @@ if (commentFormEl && commentInputEl) {
 }
 modalPassportBtn.addEventListener("click", () => {
   const targetId = "passport-" + (activePassportId || "NO001");
-  modal.classList.remove("open");
-  activePostId = null;
+  closeDetailModal();
   setTab("friends");
   setTimeout(() => {
     const card = document.getElementById(targetId);
@@ -2307,6 +2359,13 @@ try {
     const targetPost = allPosts().find((p) => p.id === targetId);
     if (targetPost) {
       setTab("gallery");
+      openModal(targetPost);
+    }
+  } else if (location.hash && location.hash.startsWith("#collab-")) {
+    const targetId = decodeURIComponent(location.hash.slice("#collab-".length));
+    const targetPost = COLLAB_POSTS.find((p) => p.id === targetId);
+    if (targetPost) {
+      setTab("collab");
       openModal(targetPost);
     }
   }
