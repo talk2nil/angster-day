@@ -994,6 +994,26 @@ html, body {
   font-weight: 700;
   cursor: pointer;
 }
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.share-btn:active { transform: scale(0.97); }
+.modal-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .post-link-group {
   display: grid;
   gap: 8px;
@@ -1405,8 +1425,11 @@ html, body {
       <span class="role-pill" id="authRolePill">비회원</span>
       <span id="authEmailText">둘러보는 중 (체험)</span>
     </div>
-    <div class="auth-actions" id="authActions">
-      <button class="google-btn" type="button" id="openLoginBtn"><span class="google-g">G</span>구글 로그인</button>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button class="share-btn" type="button" id="siteShareBtn" aria-label="사이트 공유">공유</button>
+      <div class="auth-actions" id="authActions">
+        <button class="google-btn" type="button" id="openLoginBtn"><span class="google-g">G</span>구글 로그인</button>
+      </div>
     </div>
   </div>
 
@@ -1590,7 +1613,10 @@ html, body {
     <div class="modal-body">
       <div class="modal-row">
         <span class="photo-date" id="modalDate"></span>
-        <button class="like-btn" id="modalLike" type="button"></button>
+        <div class="modal-row-actions">
+          <button class="share-btn" id="modalShareBtn" type="button" aria-label="이 사진 공유">공유</button>
+          <button class="like-btn" id="modalLike" type="button"></button>
+        </div>
       </div>
       <h2 class="modal-title" id="modalTitle"></h2>
       <p class="modal-desc" id="modalDesc"></p>
@@ -2159,6 +2185,47 @@ modal.addEventListener("click", (e) => {
 modalLike.addEventListener("click", () => {
   if (activePostId) toggleLike(activePostId);
 });
+async function shareContent({ title, text, url, btn }) {
+  const defaultLabel = btn ? btn.textContent : "공유";
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    if (btn) {
+      btn.textContent = "복사됨!";
+      setTimeout(() => { btn.textContent = defaultLabel; }, 1800);
+    }
+  } catch {
+    window.prompt("아래 링크를 복사해 공유하세요:", url);
+  }
+}
+const siteShareBtn = document.getElementById("siteShareBtn");
+if (siteShareBtn) {
+  siteShareBtn.addEventListener("click", () => {
+    shareContent({
+      title: "앵무새의 이야기",
+      text: "우리 집 앵무새 사진·패스포트·AI 합동 영상을 함께 즐겨 보세요!",
+      url: "https://talk2nil.github.io/angster-day/",
+      btn: siteShareBtn
+    });
+  });
+}
+const modalShareBtn = document.getElementById("modalShareBtn");
+if (modalShareBtn) {
+  modalShareBtn.addEventListener("click", () => {
+    const post = allPosts().find((p) => p.id === activePostId);
+    const title = post ? post.title + " — 앵무새의 이야기" : "앵무새의 이야기";
+    const url = (post && post.shorts) ? post.shorts : "https://talk2nil.github.io/angster-day/";
+    const text = post ? post.title + "\n" + post.desc : "앵무새의 이야기";
+    shareContent({ title, text, url, btn: modalShareBtn });
+  });
+}
 const commentFormEl = document.getElementById("commentForm");
 const commentInputEl = document.getElementById("commentInput");
 const commentCharEl = document.getElementById("commentCharCount");
