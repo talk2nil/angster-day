@@ -1285,7 +1285,7 @@ html, body {
   <div class="channel-strip" aria-label="연결된 채널">
     <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
       <strong>유튜브 쇼츠 채널</strong>
-      <span>11편 공개 · 매일 10시</span>
+      <span>12편 공개 · 매일 10시</span>
     </a>
     <a class="channel-box" href="https://essay70066.tistory.com" target="_blank" rel="noopener noreferrer">
       <strong>티스토리 블로그</strong>
@@ -1295,17 +1295,17 @@ html, body {
 
   <section class="panel active" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery">
     <div class="teaser">
-      <img src="images/2026-12-27.jpg" alt="어깨 위 앵스터와 곰돌이 크리스마스 케이크 투샷">
+      <img src="images/2026-12-28.jpg" alt="분홍 물방울 잠옷 위에 앉은 앵스터 옆모습">
       <div>
-        <h2 class="teaser-title">내일(12/27) 일요일 예고</h2>
-        <p class="teaser-desc">어깨 위 앵스터와 잠자는 곰돌이 케이크 투샷이 내일 오전 10시에 쇼츠와 홈페이지로 올라갈 예정이에요.</p>
+        <h2 class="teaser-title">내일(12/28) 월요일 예고</h2>
+        <p class="teaser-desc">분홍 물방울 잠옷 위에 포근히 앉은 앵스터 옆모습이 내일 오전 10시에 쇼츠와 홈페이지로 올라갈 예정이에요.</p>
       </div>
     </div>
 
     <div class="grid" id="galleryGrid"></div>
 
     <div class="queue-note">
-      <span><strong>2026-12-27 ~ 2027-01-27</strong> 사진·영상 32개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.</span>
+      <span><strong>2026-12-28 ~ 2027-01-27</strong> 사진·영상 31개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.</span>
     </div>
   </section>
 
@@ -1443,6 +1443,9 @@ html, body {
       <h2 class="modal-title" id="modalTitle"></h2>
       <p class="modal-desc" id="modalDesc"></p>
       <div class="modal-links" id="modalLinks">
+        <div class="post-link-group" data-post-links="2026-12-27" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/IoGRLoc0Wpc" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
+        </div>
         <div class="post-link-group" data-post-links="2026-12-26" hidden>
           <a class="btn-full" href="https://www.youtube.com/shorts/XlIchUzg0ec" target="_blank" rel="noopener noreferrer">유튜브 쇼츠 보러 가기</a>
         </div>
@@ -1620,6 +1623,17 @@ const UPLOAD_MAX_SIDE = 1200; // 클라이언트 리사이즈 최대 변 길이(
 const UPLOAD_QUALITY = 0.85;
 
 const POSTS = [
+  {
+    id: "2026-12-27",
+    date: "2026-12-27",
+    title: "곰돌이 케이크 구경하는 앵스터!",
+    desc: "분홍 파인애플 잠옷 어깨 위에 올라앉아 산타 모자 쓴 잠자는 곰돌이 크리스마스 케이크를 호기심 가득 내려다보는 앵스터예요.",
+    img: "images/2026-12-27.jpg",
+    shorts: "https://www.youtube.com/shorts/IoGRLoc0Wpc",
+    blog: "",
+    status: "블로그 보류",
+    pending: true
+  },
   {
     id: "2026-12-26",
     date: "2026-12-26",
