@@ -7,8 +7,8 @@
 - **Publishable Key (브라우저 공개용, RLS 보호)**: `sb_publishable_DO0TWqe3fKdCiWq70H16pw_t7pVRwHW`
 - **DB Password**: `vault` (`supabase.com`, 계정 `leenamil@gmail.com (everyparrot DB)`)에 암호화 저장됨 — 평문 기록 금지
 - **Admin Email (`public.is_admin()`)**: `leenamil@gmail.com`
-- **Site URL**: `https://talk2nil.github.io/angster-day/`
-- **Redirect URL**: `https://talk2nil.github.io/angster-day/**`
+- **Site URL**: `https://everyparrot.com/`
+- **Redirect URL**: `https://everyparrot.com/**` (기존 `https://talk2nil.github.io/angster-day/**` 유지 가능)
 - **OAuth Callback URL (Google / Kakao 등록용)**: `https://kwcxpgykzfjeqhhtywhu.supabase.co/auth/v1/callback`
 
 ## 설치 완료된 테이블 (모두 RLS 활성화)

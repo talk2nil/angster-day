@@ -9,12 +9,12 @@
 <meta property="og:site_name" content="앵무새의 이야기">
 <meta property="og:title" content="앵무새의 이야기">
 <meta property="og:description" content="우리 집 앵무새, 여권 있나요? 사진 한 장으로 패스포트와 AI 합동 영상을 함께 즐겨 보세요!">
-<meta property="og:url" content="https://talk2nil.github.io/angster-day/">
-<meta property="og:image" content="https://talk2nil.github.io/angster-day/images/hero.jpg">
+<meta property="og:url" content="https://everyparrot.com/">
+<meta property="og:image" content="https://everyparrot.com/images/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="앵무새의 이야기">
 <meta name="twitter:description" content="우리 집 앵무새, 여권 있나요? 사진첩·패스포트·AI 합동 영상">
-<meta name="twitter:image" content="https://talk2nil.github.io/angster-day/images/hero.jpg">
+<meta name="twitter:image" content="https://everyparrot.com/images/hero.jpg">
 <style>
 /*
   Three things this page could be:
@@ -2568,7 +2568,7 @@ if (siteShareBtn) {
     shareContent({
       title: "앵무새의 이야기",
       text: "우리 집 앵무새 사진·패스포트·AI 합동 영상을 함께 즐겨 보세요!",
-      url: "https://talk2nil.github.io/angster-day/",
+      url: "https://everyparrot.com/",
       btn: siteShareBtn
     });
   });
@@ -2580,8 +2580,8 @@ if (modalShareBtn) {
     const title = post ? post.title + " — 앵무새의 이야기" : "앵무새의 이야기";
     const prefix = post && post.isCollab ? "#collab-" : "#post-";
     const url = post
-      ? "https://talk2nil.github.io/angster-day/" + prefix + encodeURIComponent(post.id)
-      : "https://talk2nil.github.io/angster-day/";
+      ? "https://everyparrot.com/" + prefix + encodeURIComponent(post.id)
+      : "https://everyparrot.com/";
     const text = post ? post.title + "\n" + post.desc : "앵무새의 이야기";
     shareContent({ title, text, url, btn: modalShareBtn });
   });
@@ -3149,7 +3149,7 @@ async function generateAndSharePassportImage(data, btnEl) {
 
     ctx.fillStyle = "#9C8470";
     ctx.font = "600 15px sans-serif";
-    ctx.fillText("talk2nil.github.io/angster-day", 48, H - 30);
+    ctx.fillText("everyparrot.com", 48, H - 30);
 
     const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
     if (!blob) throw new Error("blob_failed");
@@ -3160,8 +3160,8 @@ async function generateAndSharePassportImage(data, btnEl) {
       await navigator.share({
         title: (data.title || "Parrot Passport") + " — 앵무새의 이야기",
         text: passportLang === "en"
-          ? "Check out this Parrot Passport! Make one for free at https://talk2nil.github.io/angster-day/"
-          : "우리 집 앵무새 패스포트예요! 무료로 만들어 보세요: https://talk2nil.github.io/angster-day/",
+          ? "Check out this Parrot Passport! Make one for free at https://everyparrot.com/"
+          : "우리 집 앵무새 패스포트예요! 무료로 만들어 보세요: https://everyparrot.com/",
         files: [file]
       });
     } else {
@@ -3886,8 +3886,8 @@ document.getElementById("bdLikeBtn").addEventListener("click", () => {
 document.getElementById("bdShareBtn").addEventListener("click", () => {
   const post = loadBoardPosts().find((p) => p.id === activeBoardId);
   const url = post
-    ? "https://talk2nil.github.io/angster-day/#board-" + encodeURIComponent(post.id)
-    : "https://talk2nil.github.io/angster-day/";
+    ? "https://everyparrot.com/#board-" + encodeURIComponent(post.id)
+    : "https://everyparrot.com/";
   shareContent({
     title: post ? post.title + " — 앵무새의 이야기 게시판" : "앵무새의 이야기",
     text: post ? post.title : "앵무새의 이야기",
