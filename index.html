@@ -3025,6 +3025,8 @@ const EP_I18N = {
   ca_label_angster: { ko: "NO. 001 앵스터 (썬코뉴어)", en: "NO. 001 Angster (Sun Conure)" },
   ca_label_angster_admin: { ko: "NO. 001 앵스터 (관리자)", en: "NO. 001 Angster (Admin)" },
   guest: { ko: "손님", en: "Guest" },
+  anonymous_member: { ko: "익명 집사", en: "Parrot Friend" },
+  notice_author: { ko: "운영진", en: "Team EveryParrot" },
   seed_admin_author: { ko: "관리자", en: "Admin" },
   comment_delete_aria: { ko: "댓글 삭제", en: "Delete comment" },
   err_notice_too_long: { ko: "본문이 너무 길어 영어 공지를 함께 저장할 수 없어요. 본문을 조금 줄여 주세요.", en: "The body is too long to include the English notice. Please shorten it a little." },
@@ -3529,6 +3531,27 @@ function realPhotoToPost(row, passportMap) {
     passportLabel: p ? T("view_passport_label", p.name, p.noLabel) : ""
   };
 }
+/* ===== 공개 표시용 작성자 이름 (실명·이메일 절대 노출 금지) =====
+   - 공지(관리자 글) → 운영진 / Team EveryParrot
+   - 패스포트가 있는 회원 → 패스포트의 앵무새 이름 (승인된 패스포트 우선, 본인의 대기 패스포트는 본인에게만)
+   - 패스포트가 없는 회원 → 익명 집사 / Parrot Friend
+   DB의 author_name(실명·이메일이 들어 있을 수 있음)은 화면에 절대 그대로 쓰지 않는다. */
+function getPublicAuthorName(userId, options) {
+  const opts = options || {};
+  if (opts.isNotice || opts.category === "공지") return T("notice_author");
+  const uid = userId ? String(userId) : "";
+  if (uid && EP_STATE.live && EP_STATE.db && Array.isArray(EP_STATE.db.passports)) {
+    const meId = EP_STATE.user ? EP_STATE.user.id : null;
+    const rows = EP_STATE.db.passports.filter((r) => r && String(r.user_id) === uid && r.status !== "rejected" && String(r.name || "").trim());
+    const approved = rows.find((r) => r.status === "approved");
+    const ownPending = meId === uid ? rows.find((r) => r.status === "pending") : null;
+    const p = approved || ownPending;
+    if (p) return String(p.name).trim().slice(0, 30);
+  }
+  if (opts.isAdmin) return T("notice_author");
+  if (uid && EP_STATE.live && EP_STATE.user && EP_STATE.user.id === uid && EP_STATE.isAdmin) return T("notice_author");
+  return T("anonymous_member");
+}
 function realBoardToPost(row) {
   return {
     id: row.id,
@@ -3537,7 +3560,7 @@ function realBoardToPost(row) {
     category: row.category || "수다",
     title: row.title || "",
     body: row.body || "",
-    author: row.author_name || T("role_member"),
+    author: getPublicAuthorName(row.user_id, { category: row.category || "수다" }),
     date: String(row.created_at || "").slice(0, 10),
     isSeed: false,
     isReal: true,
@@ -3639,16 +3662,19 @@ function getPostComments(type, id) {
   if (EP_STATE.live) {
     return EP_STATE.db.comments
       .filter((r) => r.target_type === type && String(r.target_id) === String(id))
-      .map((r) => ({ cid: r.id, realId: r.id, userId: r.user_id, author: r.author_name || T("role_member"), text: r.body || "", createdAt: r.created_at, isReal: true }));
+      .map((r) => ({ cid: r.id, realId: r.id, userId: r.user_id, author: getPublicAuthorName(r.user_id), text: r.body || "", createdAt: r.created_at, isReal: true }));
   }
   const map = loadAllComments();
   return Array.isArray(map[id]) ? map[id] : [];
 }
-function getCommentAuthorLabel() {
-  if (EP_STATE.live) return EP_STATE.user ? realUserLabel(EP_STATE.user) : T("guest");
+function getCommentAuthorLabel(options) {
+  if (EP_STATE.live) {
+    if (!EP_STATE.user) return T("guest");
+    return getPublicAuthorName(EP_STATE.user.id, options || {});
+  }
   const role = getAuthRole();
-  if (role === "admin") return T("role_admin");
-  if (role === "user") return T("role_member");
+  if (role === "admin") return T("notice_author");
+  if (role === "user") return T("anonymous_member");
   return T("guest");
 }
 function canDeleteComment(c) {
@@ -6012,6 +6038,8 @@ function boardPostView(post) {
     if (p.enTitle) title = p.enTitle;
     if (p.enBody) body = p.enBody;
   }
+  /* 실DB 글은 저장된 author_name(실명·이메일 가능)을 쓰지 않고 user_id → 패스포트 이름으로 매번 다시 계산한다 */
+  if (post.isReal) author = getPublicAuthorName(post.userId, { category: post.category });
   return { id: post.id, title, body, author, viewCategory: catLabel(post.category), raw: post };
 }
 
@@ -6298,9 +6326,10 @@ document.getElementById("boardWriteForm").addEventListener("submit", async (e) =
     const submitBtn = document.querySelector('#boardWriteForm button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
     try {
+      const effectiveCategory = EP_STATE.isAdmin ? category : (category === "공지" ? "수다" : category);
       const res = await window.EP_SUPABASE.createBoardPost({
-        author_name: getCommentAuthorLabel(),
-        category: EP_STATE.isAdmin ? category : (category === "공지" ? "수다" : category),
+        author_name: getCommentAuthorLabel({ category: effectiveCategory }),
+        category: effectiveCategory,
         title: payload.title,
         body: payload.body
       });
@@ -6324,7 +6353,7 @@ document.getElementById("boardWriteForm").addEventListener("submit", async (e) =
     category,
     title: payload.title,
     body: payload.body,
-    author: getCommentAuthorLabel(),
+    author: getCommentAuthorLabel({ category }),
     date: dateStr,
     isSeed: false
   });
@@ -6715,6 +6744,6 @@ function refreshOpenModalsLang() {
 applyLanguage();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase/client.js?v=4"></script>
+<script src="supabase/client.js?v=5"></script>
 </body>
 </html>

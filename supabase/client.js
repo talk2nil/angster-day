@@ -23,6 +23,25 @@
     try { return window.EP_LANG === "en" ? en : ko; } catch (e) { return ko; }
   }
 
+  /* 공개 작성자 이름 — 실명·이메일은 절대 저장하지 않는다.
+     - 공지(관리자 글) → 운영진 / Team EveryParrot
+     - 패스포트가 있으면 앵무새 이름 (승인 우선, 본인 대기 패스포트는 본인 것만)
+     - 없으면 익명 집사 / Parrot Friend */
+  function publicAuthorName(userId, opts) {
+    const o = opts || {};
+    const noticeLabel = L("운영진", "Team EveryParrot");
+    if (o.isNotice) return noticeLabel;
+    const uid = userId ? String(userId) : "";
+    const rows = state.data && Array.isArray(state.data.passports) ? state.data.passports : [];
+    const mine = rows.filter((r) => r && String(r.user_id) === uid && r.status !== "rejected" && String(r.name || "").trim());
+    const approved = mine.find((r) => r.status === "approved");
+    const ownPending = state.user && state.user.id === uid ? mine.find((r) => r.status === "pending") : null;
+    const p = approved || ownPending;
+    if (p) return String(p.name).trim().slice(0, 30);
+    if (state.user && state.user.id === uid && state.isAdmin) return noticeLabel;
+    return L("익명 집사", "Parrot Friend");
+  }
+
   if (!window.supabase || typeof window.supabase.createClient !== "function") {
     console.warn("[EveryParrot] Supabase SDK failed to load.");
     window.EP_SUPABASE = {
@@ -370,10 +389,12 @@
       const today = await countMyToday("board_posts");
       if (today >= DAILY_BOARD_LIMIT) return { ok: false, limitReached: true, message: L(DAILY_BOARD_MSG, DAILY_BOARD_MSG_EN) };
     }
+    const category = fields.category || "수다";
     const row = {
       user_id: user.id,
-      author_name: fields.author_name,
-      category: fields.category || "수다",
+      // 작성자 이름은 클라이언트가 넘긴 값을 믿지 않고 서버 상태(패스포트)로 다시 계산한다 (실명·이메일 저장 금지)
+      author_name: publicAuthorName(user.id, { isNotice: state.isAdmin && category === "공지" }),
+      category,
       title: fields.title,
       body: fields.body,
     };
@@ -397,7 +418,8 @@
       user_id: user.id,
       target_type: fields.target_type,
       target_id: String(fields.target_id),
-      author_name: fields.author_name,
+      // 작성자 이름은 실명·이메일이 아닌 패스포트 앵무새 이름(없으면 익명 집사)으로만 저장한다
+      author_name: publicAuthorName(user.id),
       body: String(fields.body || "").slice(0, 30),
     };
     const res = await run(client.from("comments").insert(row).select().single());
