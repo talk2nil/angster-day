@@ -1452,6 +1452,47 @@ html, body {
   .tabs.has-admin { grid-template-columns: repeat(6, 1fr); }
   .tabs.has-admin .tab { font-size: 15px; }
 }
+/* Country Stats (나라별 패스포트 현황) */
+.country-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+@media (min-width: 680px) {
+  .country-grid { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+}
+.country-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.country-pill.active {
+  background: rgba(217, 78, 0, 0.08);
+  border-color: rgba(217, 78, 0, 0.35);
+  color: var(--ink);
+  font-weight: 700;
+}
+.country-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.country-count {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.country-pill.active .country-count {
+  color: #B84200;
+}
 /* Board (자유 게시판) */
 .board-list {
   display: grid;
@@ -1665,6 +1706,14 @@ html, body {
   </section>
 
   <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends">
+    <article class="info-card" id="countryStatsCard" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <h2 class="info-title" style="margin:0; font-size:18px;">나라별 패스포트 현황</h2>
+        <span id="countryStatsSummary" style="font-size:12px; font-weight:700; color:#B84200;">총 1개국 · 1아이 등록</span>
+      </div>
+      <div class="country-grid" id="countryStatsGrid" aria-label="나라별 등록 현황"></div>
+    </article>
+
     <article class="info-card story">
       <h2 class="info-title">우리 집 앵무새 여권 발급하기</h2>
       <p class="info-lead">사진 한 장과 짧은 소개만 올려 주시면, 앵스터와 똑같은 모양의 <strong>친구 앵무새 패스포트</strong>를 발급해 순서대로 나열해 드려요!</p>
@@ -1826,6 +1875,21 @@ html, body {
       <div class="field">
         <label for="petBreed">품종 / 나이 <span class="req">*</span></label>
         <input type="text" id="petBreed" name="petBreed" maxlength="50" placeholder="예: 썬코뉴어 · 2살 8개월" required>
+      </div>
+      <div class="field">
+        <label for="petCountry">사는 나라 <span class="opt">(통계 반영)</span></label>
+        <select class="board-cat-select" id="petCountry" name="petCountry">
+          <option value="KR">🇰🇷 대한민국</option>
+          <option value="US">🇺🇸 미국</option>
+          <option value="JP">🇯🇵 일본</option>
+          <option value="PH">🇵🇭 필리핀</option>
+          <option value="GB">🇬🇧 영국</option>
+          <option value="CA">🇨🇦 캐나다</option>
+          <option value="AU">🇦🇺 호주</option>
+          <option value="TW">🇹🇼 대만</option>
+          <option value="DE">🇩🇪 독일</option>
+          <option value="BR">🇧🇷 브라질</option>
+        </select>
       </div>
       <div class="field">
         <label for="ownerNick">집사 닉네임 <span class="opt">(선택)</span></label>
@@ -2676,6 +2740,7 @@ uploadForm.addEventListener("submit", async (e) => {
         name: petName,
         breedAge: petBreed,
         region,
+        country: (document.getElementById("petCountry")?.value || "KR"),
         intro: petIntro,
         greeting: petGreeting,
         aiConsent,
@@ -2780,6 +2845,45 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 }
 
+const COUNTRY_LIST = [
+  { code: "KR", flag: "🇰🇷", name: "대한민국" },
+  { code: "US", flag: "🇺🇸", name: "미국" },
+  { code: "JP", flag: "🇯🇵", name: "일본" },
+  { code: "PH", flag: "🇵🇭", name: "필리핀" },
+  { code: "GB", flag: "🇬🇧", name: "영국" },
+  { code: "CA", flag: "🇨🇦", name: "캐나다" },
+  { code: "AU", flag: "🇦🇺", name: "호주" },
+  { code: "TW", flag: "🇹🇼", name: "대만" },
+  { code: "DE", flag: "🇩🇪", name: "독일" },
+  { code: "BR", flag: "🇧🇷", name: "브라질" }
+];
+
+function renderCountryStats(passports) {
+  const gridEl = document.getElementById("countryStatsGrid");
+  const summaryEl = document.getElementById("countryStatsSummary");
+  if (!gridEl || !summaryEl) return;
+  const counts = { KR: 1 }; // NO. 001 앵스터
+  let totalBirds = 1;
+  for (const p of passports) {
+    if (!isApprovedItem(p)) continue;
+    const code = p.country && COUNTRY_LIST.some((c) => c.code === p.country) ? p.country : "KR";
+    counts[code] = (counts[code] || 0) + 1;
+    totalBirds += 1;
+  }
+  const activeCountries = Object.values(counts).filter((n) => n > 0).length;
+  summaryEl.textContent = "총 " + activeCountries + "개국 · " + totalBirds + "아이 등록";
+  gridEl.innerHTML = "";
+  for (const c of COUNTRY_LIST) {
+    const n = counts[c.code] || 0;
+    const cell = document.createElement("div");
+    cell.className = "country-pill" + (n > 0 ? " active" : "");
+    cell.innerHTML =
+      '<span class="country-name">' + c.flag + " " + c.name + "</span>" +
+      '<span class="country-count">' + n + "</span>";
+    gridEl.appendChild(cell);
+  }
+}
+
 function renderPassports() {
   const passportGrid = document.getElementById("passportGrid");
   const emptyCard = document.getElementById("emptyPassportCard");
@@ -2788,6 +2892,7 @@ function renderPassports() {
   passportGrid.querySelectorAll(".passport-card.preview-custom").forEach((el) => el.remove());
 
   const passports = loadPreviewPassports();
+  renderCountryStats(passports);
   const photos = loadPreviewPhotos();
   const isAdmin = getAuthRole() === "admin";
   for (const p of passports) {
