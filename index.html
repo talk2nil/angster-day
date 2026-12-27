@@ -1712,6 +1712,20 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .upload-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .upload-actions .btn-full, .upload-actions .btn-ghost { width: 100%; }
 
+
+/* ===== Live passport card: subtle passport-style watermark (globe + feather) ===== */
+.passport-inner {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%231F3557%27%20stroke-opacity%3D%270.07%27%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27100%27%20r%3D%2766%27%20stroke-width%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27100%27%20r%3D%2758%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27100%27%20rx%3D%2758%27%20ry%3D%279%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%2772%27%20rx%3D%2750%27%20ry%3D%278%27%20stroke-width%3D%271.2%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27128%27%20rx%3D%2750%27%20ry%3D%278%27%20stroke-width%3D%271.2%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27100%27%20rx%3D%2722%27%20ry%3D%2758%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27100%27%20rx%3D%2742%27%20ry%3D%2758%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M100%2042%20V158%27%20stroke-width%3D%271.2%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23C87A45%27%20stroke-opacity%3D%270.10%27%3E%3Cpath%20d%3D%27M158%20160%20C140%20128%20150%2072%20184%2054%20C190%2090%20178%20136%20158%20160%20Z%27%20fill%3D%27%23C87A45%27%20fill-opacity%3D%270.06%27%20stroke-width%3D%271.5%27%2F%3E%3Cpath%20d%3D%27M160%20156%20Q172%20106%20182%2060%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px top 62px;
+  background-size: 196px 196px;
+}
+@media (prefers-color-scheme: dark) {
+  .passport-inner {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%239BB8E6%27%20stroke-opacity%3D%270.07%27%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27100%27%20r%3D%2766%27%20stroke-width%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27100%27%20r%3D%2758%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27100%27%20rx%3D%2758%27%20ry%3D%279%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%2772%27%20rx%3D%2750%27%20ry%3D%278%27%20stroke-width%3D%271.2%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27128%27%20rx%3D%2750%27%20ry%3D%278%27%20stroke-width%3D%271.2%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27100%27%20rx%3D%2722%27%20ry%3D%2758%27%20stroke-width%3D%271.4%27%2F%3E%3Cellipse%20cx%3D%27100%27%20cy%3D%27100%27%20rx%3D%2742%27%20ry%3D%2758%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M100%2042%20V158%27%20stroke-width%3D%271.2%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23F5B76C%27%20stroke-opacity%3D%270.10%27%3E%3Cpath%20d%3D%27M158%20160%20C140%20128%20150%2072%20184%2054%20C190%2090%20178%20136%20158%20160%20Z%27%20fill%3D%27%23F5B76C%27%20fill-opacity%3D%270.06%27%20stroke-width%3D%271.5%27%2F%3E%3Cpath%20d%3D%27M160%20156%20Q172%20106%20182%2060%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  }
+}
+
 /* ===== Passport card: decorative stamp stays clear of the action buttons ===== */
 .passport-stamp { z-index: 1; }
 .passport-share-row { z-index: 3; flex-wrap: wrap; padding-right: 78px; }
@@ -1825,7 +1839,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <button type="button" class="lang-btn" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
       </div>
       <div class="auth-actions" id="authActions">
-        <button class="google-btn" type="button" id="openLoginBtn"><span class="google-g">G</span>구글 로그인</button>
+        <button class="google-btn" type="button" id="openLoginBtn">로그인</button>
       </div>
     </div>
   </div>
@@ -4156,6 +4170,237 @@ function getCountryInfo(code, customName) {
   return COUNTRY_LIST.find((c) => c.code === code) || COUNTRY_LIST[0];
 }
 
+/* Crisp mini vector country flags for the PNG passport card (no emoji-font dependency) */
+function drawCountryFlag(ctx, code, x, y, w, h) {
+  const R = 5;
+  const c = String(code || "OTHER").toUpperCase();
+  const u = w / 100, v = h / 100;
+  const px = (n) => x + n * u;
+  const py = (n) => y + n * v;
+  const rect = (a, b, cw, ch, color) => { ctx.fillStyle = color; ctx.fillRect(px(a), py(b), cw * u, ch * v); };
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, R);
+  ctx.clip();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(x, y, w, h);
+
+  if (c === "KR") {
+    /* Taegeukgi: white field, red/blue taegeuk, four black trigrams */
+    const cx = px(50), cy = py(50), r = h * 0.25;
+    ctx.fillStyle = "#0047A0";
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#CD2E3A";
+    ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - r / 2, cy, r / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0047A0";
+    ctx.beginPath(); ctx.arc(cx + r / 2, cy, r / 2, 0, Math.PI * 2); ctx.fill();
+    const drawTrigram = (tx, ty, rot, pattern) => {
+      ctx.save();
+      ctx.translate(px(tx), py(ty));
+      ctx.rotate(rot);
+      const L = w * 0.30, b = Math.max(1.1, h * 0.085), g = h * 0.12;
+      ctx.fillStyle = "#1B1B1B";
+      for (let i = 0; i < 3; i++) {
+        const yy = (i - 1) * (b + g) - b / 2;
+        if (pattern[i]) {
+          ctx.fillRect(-L / 2, yy, L, b);
+        } else {
+          const sub = (L - b) / 2;
+          ctx.fillRect(-L / 2, yy, sub, b);
+          ctx.fillRect(L / 2 - sub, yy, sub, b);
+        }
+      }
+      ctx.restore();
+    };
+    drawTrigram(21, 24, -Math.PI / 4, [1, 1, 1]);   /* Geon ☰ */
+    drawTrigram(79, 24, Math.PI / 4, [0, 1, 0]);    /* Gam ☵ */
+    drawTrigram(21, 76, Math.PI / 4, [1, 0, 1]);    /* Ri ☲ */
+    drawTrigram(79, 76, -Math.PI / 4, [0, 0, 0]);   /* Gon ☷ */
+  } else if (c === "US") {
+    const sh = h / 13;
+    for (let i = 0; i < 13; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#B22234" : "#FFFFFF";
+      ctx.fillRect(x, y + i * sh, w, sh + 0.3);
+    }
+    ctx.fillStyle = "#3C3B6E";
+    ctx.fillRect(x, y, w * 0.42, sh * 7);
+    ctx.fillStyle = "#FFFFFF";
+    for (let rr = 0; rr < 3; rr++) {
+      for (let cc = 0; cc < 3; cc++) {
+        ctx.beginPath();
+        ctx.arc(x + w * (0.08 + cc * 0.12), y + sh * (0.85 + rr * 1.25), Math.max(0.8, h * 0.038), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (c === "JP") {
+    ctx.fillStyle = "#BC002D";
+    ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, h * 0.30, 0, Math.PI * 2); ctx.fill();
+  } else if (c === "PH") {
+    rect(0, 0, 100, 50, "#0038A8");
+    rect(0, 50, 100, 50, "#CE1126");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.46, y + h / 2); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#FCD116";
+    ctx.beginPath(); ctx.arc(x + w * 0.16, y + h / 2, h * 0.10, 0, Math.PI * 2); ctx.fill();
+    [[0.07, 0.11], [0.07, 0.89], [0.40, 0.5]].forEach(([a, b]) => {
+      ctx.beginPath(); ctx.arc(x + w * a, y + h * b, h * 0.05, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (c === "GB") {
+    ctx.fillStyle = "#012169"; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = h * 0.22;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y + h); ctx.moveTo(x + w, y); ctx.lineTo(x, y + h); ctx.stroke();
+    ctx.strokeStyle = "#C8102E"; ctx.lineWidth = h * 0.09;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y + h); ctx.moveTo(x + w, y); ctx.lineTo(x, y + h); ctx.stroke();
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = h * 0.36;
+    ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + h); ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2); ctx.stroke();
+    ctx.strokeStyle = "#C8102E"; ctx.lineWidth = h * 0.21;
+    ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + h); ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2); ctx.stroke();
+  } else if (c === "CA") {
+    rect(0, 0, 25, 100, "#D80621");
+    rect(75, 0, 25, 100, "#D80621");
+    ctx.fillStyle = "#D80621";
+    ctx.beginPath();
+    const leaf = [[50, 13], [55, 30], [64, 26], [60, 41], [71, 45], [59, 53], [62, 64], [52, 59], [50, 74], [48, 59], [38, 64], [41, 53], [29, 45], [40, 41], [36, 26], [45, 30]];
+    leaf.forEach(([a, b], i) => { if (i === 0) ctx.moveTo(px(a), py(b)); else ctx.lineTo(px(a), py(b)); });
+    ctx.closePath(); ctx.fill();
+  } else if (c === "AU") {
+    ctx.fillStyle = "#012169"; ctx.fillRect(x, y, w, h);
+    const qw = w * 0.5, qh = h * 0.5;
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = qh * 0.22;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + qw, y + qh); ctx.moveTo(x + qw, y); ctx.lineTo(x, y + qh); ctx.stroke();
+    ctx.strokeStyle = "#C8102E"; ctx.lineWidth = qh * 0.10;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + qw, y + qh); ctx.moveTo(x + qw, y); ctx.lineTo(x, y + qh); ctx.stroke();
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = qh * 0.32;
+    ctx.beginPath(); ctx.moveTo(x + qw / 2, y); ctx.lineTo(x + qw / 2, y + qh); ctx.moveTo(x, y + qh / 2); ctx.lineTo(x + qw, y + qh / 2); ctx.stroke();
+    ctx.strokeStyle = "#C8102E"; ctx.lineWidth = qh * 0.17;
+    ctx.beginPath(); ctx.moveTo(x + qw / 2, y); ctx.lineTo(x + qw / 2, y + qh); ctx.moveTo(x, y + qh / 2); ctx.lineTo(x + qw, y + qh / 2); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    const star = (sx, sy, rr) => { ctx.beginPath(); ctx.arc(px(sx), py(sy), rr, 0, Math.PI * 2); ctx.fill(); };
+    star(25, 80, h * 0.11);
+    star(72, 22, h * 0.05);
+    star(85, 41, h * 0.05);
+    star(68, 58, h * 0.05);
+    star(82, 76, h * 0.055);
+  } else if (c === "TW") {
+    rect(0, 0, 100, 100, "#FE0000");
+    rect(0, 0, 50, 50, "#000095");
+    const sx = px(25), sy = py(25);
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = Math.max(0.8, h * 0.04);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      ctx.beginPath();
+      ctx.moveTo(sx + Math.cos(a) * h * 0.14, sy + Math.sin(a) * h * 0.14);
+      ctx.lineTo(sx + Math.cos(a) * h * 0.23, sy + Math.sin(a) * h * 0.23);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(sx, sy, h * 0.11, 0, Math.PI * 2); ctx.fill();
+  } else if (c === "DE") {
+    rect(0, 0, 100, 33.4, "#000000");
+    rect(0, 33.3, 100, 33.4, "#DD0000");
+    rect(0, 66.6, 100, 33.4, "#FFCE00");
+  } else if (c === "BR") {
+    rect(0, 0, 100, 100, "#009C3B");
+    ctx.fillStyle = "#FFDF00";
+    ctx.beginPath(); ctx.moveTo(px(50), py(12)); ctx.lineTo(px(88), py(50)); ctx.lineTo(px(50), py(88)); ctx.lineTo(px(12), py(50)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#002776";
+    ctx.beginPath(); ctx.arc(px(50), py(50), h * 0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(0.9, h * 0.04);
+    ctx.beginPath(); ctx.moveTo(px(31), py(45)); ctx.quadraticCurveTo(px(50), py(58), px(69), py(45)); ctx.stroke();
+  } else {
+    /* OTHER: globe emblem */
+    ctx.fillStyle = "#EEF3FA"; ctx.fillRect(x, y, w, h);
+    const cx = x + w / 2, cy = y + h / 2, r = h * 0.32;
+    ctx.strokeStyle = "#1F3557"; ctx.lineWidth = Math.max(1, h * 0.06);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.45, r, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* subtle thin rounded border so white flags pop against the cream paper */
+  ctx.save();
+  ctx.strokeStyle = "#D8D0C5";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, R - 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* Faint passport-style watermark for the 900×560 PNG card (globe + feather + guilloché waves) */
+function drawPassportWatermark(ctx, W, H) {
+  ctx.save();
+
+  /* 1) Globe emblem (latitude / longitude) in the right-middle blank space */
+  const gx = 685, gy = 265, gr = 115;
+  const R = gr - 14;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(31, 53, 87, 0.065)";
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(gx, gy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "rgba(31, 53, 87, 0.045)";
+  ctx.lineWidth = 2;
+  [-60, -30, 0, 30, 60].forEach((deg) => {
+    const rad = (deg * Math.PI) / 180;
+    const y = gy + R * Math.sin(rad);
+    const rx = R * Math.cos(rad);
+    const ry = Math.max(4, rx * 0.16);
+    ctx.beginPath(); ctx.ellipse(gx, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+  });
+  [0.36, 0.68].forEach((k) => {
+    ctx.beginPath(); ctx.ellipse(gx, gy, R * k, R, 0, 0, Math.PI * 2); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.moveTo(gx, gy - R); ctx.lineTo(gx, gy + R); ctx.stroke();
+
+  /* 2) Stylized feather silhouette in warm terracotta next to the globe */
+  ctx.fillStyle = "rgba(200, 122, 69, 0.075)";
+  ctx.beginPath();
+  ctx.moveTo(792, 352);
+  ctx.bezierCurveTo(760, 290, 790, 170, 856, 138);
+  ctx.bezierCurveTo(868, 210, 842, 310, 792, 352);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "rgba(200, 122, 69, 0.10)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(796, 348);
+  ctx.quadraticCurveTo(820, 250, 852, 146);
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  [[805.9, 308.5], [816.5, 268.7], [827.7, 228.3], [839.5, 187.3]].forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x - 22, y + 8);
+    ctx.moveTo(x, y); ctx.lineTo(x + 15, y - 8);
+    ctx.stroke();
+  });
+
+  /* 3) Guilloché wave lines + concentric arcs in the bottom-right corner */
+  ctx.strokeStyle = "rgba(31, 53, 87, 0.045)";
+  ctx.lineWidth = 2;
+  for (let k = 0; k < 5; k++) {
+    ctx.beginPath();
+    for (let x = 540; x <= W - 16; x += 6) {
+      const y = 462 + k * 13 + 7 * Math.sin((x - 540) / 24 + k * 0.8);
+      if (x === 540) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(31, 53, 87, 0.06)";
+  for (let r = 0; r < 3; r++) {
+    ctx.lineWidth = r === 0 ? 3 : 2;
+    ctx.beginPath();
+    ctx.arc(W - 46, H - 14, 232 + r * 22, Math.PI, Math.PI * 1.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 async function generateAndSharePassportImage(data, btnEl) {
   const prevLabel = btnEl ? btnEl.textContent : "";
   if (btnEl) btnEl.textContent = T("generating_png");
@@ -4200,6 +4445,9 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.fillText(data.noLabel || "NO. 001", W - 56, 94);
     ctx.textAlign = "left";
 
+    /* ===== Faint passport watermark on the right half (behind the text) ===== */
+    drawPassportWatermark(ctx, W, H);
+
     const img = new Image();
     img.crossOrigin = "anonymous";
     await new Promise((resolve, reject) => {
@@ -4227,13 +4475,21 @@ async function generateAndSharePassportImage(data, btnEl) {
 
     const fx = 312;
     let fy = 166;
+    let rowIdx = -1;
+    const flagRowIdx = (typeof data.flagRow === "number") ? data.flagRow : 2;
     for (const [label, val] of (data.rows || [])) {
+      rowIdx += 1;
       ctx.fillStyle = "#8C6D52";
       ctx.font = "700 17px sans-serif";
       ctx.fillText(label, fx, fy);
+      const rowText = String(val).slice(0, 28);
       ctx.fillStyle = "#2A1F17";
       ctx.font = "800 26px sans-serif";
-      ctx.fillText(String(val).slice(0, 28), fx, fy + 32);
+      ctx.fillText(rowText, fx, fy + 32);
+      if (data.flagCode && rowIdx === flagRowIdx) {
+        const tw = ctx.measureText(rowText).width;
+        drawCountryFlag(ctx, data.flagCode, fx + tw + 12, fy + 9, 38, 26);
+      }
       fy += 72;
     }
 
@@ -4326,6 +4582,8 @@ if (shareNo001Btn) {
         ? "A mango-jelly cuddlebug and curious explorer! Daily updates at 10 AM KST."
         : "한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시 일상 공유.",
       socialUrl: "https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w",
+      flagCode: "KR",
+      flagRow: 3,
       stampTop: "SEOUL · KR",
       stampBottom: "2024.06"
     }, shareNo001Btn);
@@ -4461,6 +4719,8 @@ function renderPassports() {
           : [["이름", p.name], ["품종 / 나이", p.breedAge], ["사는 나라", cInfo.name], ["집사 / 지역", p.region]],
         bio: p.intro,
         socialUrl: p.socialUrl && /^https?:\/\//i.test(p.socialUrl) ? p.socialUrl : "",
+        flagCode: (p.country === "OTHER" || !p.country ? "OTHER" : p.country),
+        flagRow: 2,
         stampTop: isPending ? "PENDING" : (isRejected ? "REJECTED" : (cInfo.code + " · MEMBER")),
         stampBottom: dateText
       }, ev.currentTarget);
@@ -4769,7 +5029,7 @@ function renderAuthUI() {
       adminTab.hidden = true;
       mainTabs.classList.remove("has-admin");
       actions.innerHTML =
-        '<button class="google-btn" type="button" id="openLoginBtn"><span class="google-g">G</span>' + T("login_short") + '</button>';
+        '<button class="google-btn" type="button" id="openLoginBtn">' + T("login_short") + '</button>';
       const openBtn = document.getElementById("openLoginBtn");
       if (openBtn) openBtn.addEventListener("click", () => openLoginModal());
     } else {
@@ -4822,7 +5082,7 @@ function renderAuthUI() {
     adminTab.hidden = true;
     mainTabs.classList.remove("has-admin");
     actions.innerHTML =
-      '<button class="google-btn" type="button" id="openLoginBtn"><span class="google-g">G</span>' + T("login_google_short") + '</button>';
+      '<button class="google-btn" type="button" id="openLoginBtn">' + T("login_short") + '</button>';
     const openBtn = document.getElementById("openLoginBtn");
     if (openBtn) openBtn.addEventListener("click", () => openLoginModal());
   }
