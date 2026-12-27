@@ -1518,6 +1518,20 @@ html, body {
   white-space: nowrap;
 }
 .btn-passport-link:hover { background: rgba(35, 58, 94, 0.06); }
+.passport-url-line {
+  margin: 6px 0 0;
+  padding-right: 72px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #233A5E;
+  word-break: break-all;
+  line-height: 1.35;
+}
+.passport-url-line a {
+  color: #233A5E;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 /* Country Stats (나라별 패스포트 현황) */
 .country-grid {
   display: grid;
@@ -1816,6 +1830,7 @@ html, body {
             </dl>
           </div>
           <p class="passport-bio" id="no001Bio">한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시에 일상을 전하고 있어요.</p>
+          <p class="passport-url-line" id="no001UrlLine">🔗 <a href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w</a></p>
           <div class="passport-share-row">
             <button type="button" class="btn-passport-share" id="sharePassportNo001">패스포트 이미지 공유</button>
             <a class="btn-passport-link" id="linkPassportNo001" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">유튜브 채널</a>
@@ -3056,8 +3071,15 @@ async function generateAndSharePassportImage(data, btnEl) {
     ctx.fillStyle = "#5B4636";
     ctx.font = "600 20px sans-serif";
     const bioText = String(data.bio || "");
-    ctx.fillText(bioText.slice(0, 40), 48, 478);
-    if (bioText.length > 40) ctx.fillText(bioText.slice(40, 80), 48, 506);
+    ctx.fillText(bioText.slice(0, 40), 48, 474);
+    if (bioText.length > 40) ctx.fillText(bioText.slice(40, 80), 48, 500);
+
+    if (data.socialUrl) {
+      const displayUrl = String(data.socialUrl).replace(/^https?:\/\//i, "").replace(/\/$/, "");
+      ctx.fillStyle = "#233A5E";
+      ctx.font = "700 16px sans-serif";
+      ctx.fillText("LINK: " + displayUrl.slice(0, 56), 48, H - 52);
+    }
 
     ctx.save();
     ctx.translate(W - 96, H - 96);
@@ -3138,6 +3160,7 @@ if (shareNo001Btn) {
       bio: isEn
         ? "A mango-jelly cuddlebug and curious explorer! Daily updates at 10 AM KST."
         : "한 손에 쏙 감겨 눈 감는 망고 젤리이자 호기심 대장! 매일 오전 10시 일상 공유.",
+      socialUrl: "https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w",
       stampTop: "SEOUL · KR",
       stampBottom: "2024.06"
     }, shareNo001Btn);
@@ -3211,6 +3234,9 @@ function renderPassports() {
       '  </div>' +
       pendingBadge +
       '  <p class="passport-bio">' + escapeHtml(p.intro) + '</p>' +
+      (p.socialUrl && /^https?:\/\//i.test(p.socialUrl)
+        ? '  <p class="passport-url-line">🔗 <a href="' + escapeHtml(p.socialUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(p.socialUrl.replace(/^https?:\/\//i, "").replace(/\/$/, "")) + '</a></p>'
+        : '') +
       '  <div class="passport-share-row">' +
       '    <button type="button" class="btn-passport-share" data-share-passport="1">' + (isEn ? "Share Passport PNG" : "패스포트 이미지 공유") + '</button>' +
       (p.socialUrl && /^https?:\/\//i.test(p.socialUrl)
@@ -3233,6 +3259,7 @@ function renderPassports() {
           ? [["NAME", p.name], ["SPECIES / AGE", p.breedAge], ["COUNTRY", cInfo.en], ["GUARDIAN", p.region]]
           : [["이름", p.name], ["품종 / 나이", p.breedAge], ["사는 나라", cInfo.name], ["집사 / 지역", p.region]],
         bio: p.intro,
+        socialUrl: p.socialUrl && /^https?:\/\//i.test(p.socialUrl) ? p.socialUrl : "",
         stampTop: isPending ? "PENDING" : (cInfo.code + " · MEMBER"),
         stampBottom: p.date.slice(0, 7).replace("-", ".")
       }, ev.currentTarget);
