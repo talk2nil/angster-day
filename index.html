@@ -882,6 +882,7 @@ html, body {
 .comment-box {
   margin-top: 14px;
   padding-top: 12px;
+  padding-bottom: 12px;
   border-top: 1px dashed var(--line);
 }
 .comment-head {
@@ -903,31 +904,36 @@ html, body {
   display: flex;
   gap: 6px;
   margin-bottom: 8px;
+  width: 100%;
 }
 .comment-input {
   flex: 1;
   min-width: 0;
-  height: 38px;
-  padding: 0 11px;
+  height: 40px;
+  padding: 0 10px;
   border: 1.5px solid var(--line);
   border-radius: 10px;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   background: var(--bg);
   color: var(--ink);
+}
+.comment-input::placeholder {
+  font-size: 13px;
 }
 .comment-input:focus {
   outline: none;
   border-color: var(--accent);
 }
 .comment-submit {
-  height: 38px;
+  flex-shrink: 0;
+  height: 40px;
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
   background: var(--accent);
   color: #fff;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
@@ -1097,7 +1103,7 @@ html, body {
   background: var(--bg);
   color: var(--ink);
   padding: 10px 12px;
-  font-size: 15px;
+  font-size: 16px;
   font-family: inherit;
 }
 .field textarea { min-height: 72px; resize: vertical; }
@@ -2232,6 +2238,11 @@ const commentCharEl = document.getElementById("commentCharCount");
 if (commentInputEl && commentCharEl) {
   commentInputEl.addEventListener("input", () => {
     commentCharEl.textContent = commentInputEl.value.length + "/30자";
+  });
+  commentInputEl.addEventListener("focus", () => {
+    setTimeout(() => {
+      document.getElementById("commentBox")?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }, 260);
   });
 }
 if (commentFormEl && commentInputEl) {
