@@ -7185,7 +7185,7 @@ applyLanguage();
     sun: {
       body: ["#FFB62E", "#FFDA52", "#FF9A1E"],
       head: ["#FFB633", "#FF7E14"],
-      cheek: "#FF5A1E", cheekA: 0.30, cheekRx: 13, cheekRy: 8.5, cheekSpot: false,
+      cheek: "#FF4A25", cheekA: 0.44, cheekRx: 14, cheekRy: 9, cheekSpot: false,
       wing: ["#FFC83A", "#FFB02E", "#59B043", "#25873C"],
       wingLine: "rgba(110,52,8,0.22)",
       tail: ["#FF8A1E", "#E96E1A", "#3E9B45", "#2C6FB8"],
@@ -7258,6 +7258,7 @@ applyLanguage();
     }
   };
   var SPECIES_LIST = ["sun", "caique", "lovebird", "cockatiel", "cockatoo"];
+  SPECIES_LIST.forEach(function (k) { SPECIES[k].species = k; });
   var THEMES = ["room", "window", "night"];
 
   /* ---------- state ---------- */
@@ -7957,11 +7958,11 @@ applyLanguage();
       } else if (kind === "sun") {
         angRest = 0.72 + f * 0.21;
         angHappy = 0.30 + f * 0.22;
-        lenRest = 20; lenHappy = 38; w = 5.6;
+        lenRest = 26; lenHappy = 46; w = 6.2;
       } else {
         angRest = 0.52 + f * 0.24;
         angHappy = 0.16 + f * 0.24;
-        lenRest = 12; lenHappy = 24; w = 5.2;
+        lenRest = 16; lenHappy = 32; w = 5.6;
       }
       var ang = angRest + (angHappy - angRest) * c;
       var len = (lenRest + (lenHappy - lenRest) * c) * (1 - Math.abs(f) * 0.07);
