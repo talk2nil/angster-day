@@ -387,10 +387,56 @@
     return afterWrite(res);
   }
 
-  async function deletePhoto(id) {
+  /* 공개 스토리지 URL(.../storage/v1/object/public/parrot-media/<path>) → 버킷 안 상대경로.
+     다른 주소·다른 버킷·상위 경로(..)·잘못된 인코딩이면 빈 문자열을 돌려 건너뛴다. */
+  function storagePathFromPublicUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    try {
+      const u = new URL(url, window.location.origin);
+      const prefix = "/storage/v1/object/public/" + BUCKET + "/";
+      if (u.pathname.indexOf(prefix) !== 0) return "";
+      const parts = u.pathname.slice(prefix.length).split("/");
+      const decoded = [];
+      for (let i = 0; i < parts.length; i++) {
+        let seg = "";
+        try { seg = decodeURIComponent(parts[i]); } catch (e) { return ""; }
+        if (!seg || seg === "." || seg === ".." || /[\\/\u0000-\u001f]/.test(seg)) return "";
+        decoded.push(seg);
+      }
+      return decoded.join("/");
+    } catch (e) {
+      return "";
+    }
+  }
+
+  async function deletePhoto(id, imageUrl) {
+    // DB 행을 지우면 사진 주소를 다시 알 수 없으므로, 지우기 전에 img_url 을 확보한다 (호출부가 넘겨주면 그 값을 사용)
+    let imgUrl = typeof imageUrl === "string" ? imageUrl : "";
+    if (!imgUrl && id) {
+      try {
+        const { data: row, error: readErr } = await client.from("photos").select("img_url").eq("id", id).maybeSingle();
+        if (readErr) console.warn("[EveryParrot] photo read before delete failed:", readErr.message || readErr);
+        else if (row && row.img_url) imgUrl = row.img_url;
+      } catch (e) {
+        console.warn("[EveryParrot] photo read before delete error:", e);
+      }
+    }
     const res = await run(client.from("photos").delete().eq("id", id).select("id"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
       return { ok: false, message: L("권한이 없거나 이미 삭제된 항목이에요.", "You don't have permission, or it was already deleted.") };
+    }
+    // DB 삭제가 끝난 뒤 실제 저장소 파일(parrot-media/<path>)도 지운다.
+    // 이미 없거나 권한 문제로 실패해도 화면의 사진 삭제는 그대로 성공 처리한다.
+    if (res.ok) {
+      const path = storagePathFromPublicUrl(imgUrl);
+      if (path) {
+        try {
+          const { error: rmErr } = await client.storage.from(BUCKET).remove([path]);
+          if (rmErr) console.warn("[EveryParrot] storage remove skipped:", rmErr.message || rmErr);
+        } catch (e) {
+          console.warn("[EveryParrot] storage remove error:", e);
+        }
+      }
     }
     return afterWrite(res);
   }

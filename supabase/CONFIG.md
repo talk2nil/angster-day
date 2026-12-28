@@ -42,6 +42,7 @@
 ## RLS 정책 요약 (2026-12-28 보안 보강 반영 · 실DB에서 확인한 실제 정책)
 - `passports`: 승인된 여권은 공개 / 본인·관리자만 대기·거절 행 조회 / INSERT `Insert own pending passports`(본인 + `status='pending'`) / UPDATE·DELETE는 `Admin manages passports`(관리자 ALL) + `passports_delete_own_or_admin` → 회원은 UPDATE 불가, 관리자만 승인·거절·복구
   - 2026-12-28 추가: `trg_passports_protect_fields` BEFORE UPDATE 트리거로 비관리자는 `no_seq`·`user_id`·`created_at` 을 절대 못 바꿈 (아래 "보안 보강 6종" ④)
+  - 2026-12-28 추가(베타 전 마감): `passports_no_seq_key` **UNIQUE (`no_seq`)** + `trg_passports_assign_no_seq` BEFORE INSERT 트리거 — 회원 INSERT 의 `no_seq` 는 클라이언트가 보낸 값을 무시하고 항상 `nextval('public.passports_no_seq_seq')` 로 재발급 (아래 "베타 전 보안 마감 4종" ①)
 - `photos`: **로그인한 회원은 `photos_insert_own` 으로 INSERT(즉시 공개 `approved` 또는 `pending`)** / 조회는 `photos_select_approved_or_own`(승인행 전체 공개 + 본인·관리자) / DELETE는 `photos_owner_delete`(본인 또는 관리자) / UPDATE는 `Admin manages photos`(관리자만)
   - `photos_insert_own` `with check`: `auth.uid() = user_id` + `status in ('approved','pending')` + (`passport_id is null` 또는 `passport_id` 가 내 패스포트 `p.user_id = auth.uid()`, 상태 무관 — 신청 직후 `pending` 패스포트의 첫 사진도 저장됨)
   - 사진 삭제는 갤러리 사진 상세 `#modal`의 "이 사진 삭제하기" 버튼(본인·관리자에게만 표시)
@@ -50,7 +51,7 @@
 - `care_progress`: `care_progress_select_own_or_admin` 만 남김. 쓰기 정책(`care_progress_insert_own`, `care_progress_update_own`)은 2026-12-28 제거 — 점수는 RPC로만
 - 관리자 판정은 `public.is_admin()` — **실DB 확인(2026-12-28): `LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''`, `public.admins` 테이블에서 `lower(auth.jwt()->>'email') = email` 존재 여부** (`client.rpc('is_admin')`, 실패 시 `leenamil@gmail.com` 이메일로 폴백)
 - 실DB 모든 테이블 RLS 활성화. `anon` 은 SELECT 만(공개 정책이 허용하는 행만), INSERT/UPDATE/DELETE 는 401/42501
-- 라이브 실DB 활성 트리거(2026-12-28 확인): `trg_board_public_author`, `trg_comments_public_author`(작성자 이름 보호) · `trg_passports_referral_reward`(초대 +10점) · `trg_auth_users_welcome_email`(환영 메일) · `trg_max_admins`(관리자 5명) · **신규** `trg_photos_daily_limit`, `trg_board_daily_limit`, `trg_collab_daily_limit`(하루 한도) · `trg_passports_protect_fields`(패스포트 번호 보호)
+- 라이브 실DB 활성 트리거(2026-12-28 확인): `trg_board_public_author`, `trg_comments_public_author`(작성자 이름 보호) · `trg_passports_referral_reward`(초대 +10점) · `trg_auth_users_welcome_email`(환영 메일) · `trg_max_admins`(관리자 5명) · **신규** `trg_photos_daily_limit`, `trg_board_daily_limit`, `trg_collab_daily_limit`(하루 한도) · `trg_passports_protect_fields`(패스포트 번호 보호) · `trg_passports_assign_no_seq`(패스포트 번호 서버 발급, 2026-12-28)
 
 ## Data API GRANT (Supabase 2026-10-30 기본값 변경 대응 — 1회 실행 완료)
 새 프로젝트는 `public` 테이블이 Data API에 자동 노출되지 않으므로 아래 GRANT가 필요합니다 (RLS는 별도로 그대로 유지).
@@ -111,6 +112,27 @@ revoke all on function public.reward_referral_passport_approved() from public, a
   - 테스트로 소비된 `passports_no_seq_seq` 는 `setval(..., max(no_seq)+1 = 2, false)` 로 되돌려 다음 신규 패스포트는 NO. 003
 - **프론트 마이크로 보강(`index.html`, 같은 날)**: ① `showUploadResult()` 로 넘기는 `res.message`·`err.message` 를 `escapeHtml()` 로 감쌈(패스포트 신청 실패 메시지 2곳) ② 관리자 대기 카드의 `social_url` 링크에 `/^https?:\/\//i` 검사 추가 ③ 오프라인 미리보기 관리자 목록의 `p.img`·`ph.img` 를 `escapeHtml()` 처리. QuickJS 문법검사 OK · 기존 초대 UI 단위 테스트 회귀 없음(HEAD 와 동일한 사전 실패 2건 외 PASS)
 
+## 베타 전 보안 마감 4종 (2026-12-28 적용 완료 · `add-security-hardening-2.sql`)
+베타(첫 10명 모집) 전에 마감한 보안 조치 4가지. 정상 회원 흐름(Google·Kakao 로그인, NO.001·NO.002 패스포트, 사진 업로드, 환영 메일) 변경 없음.
+
+| # | 항목 | 실DB 객체 / 변경 | 내용 |
+|---|---|---|---|
+| ① | 패스포트 번호 `no_seq` INSERT 보호 + UNIQUE | 제약 `passports_no_seq_key` **UNIQUE (`no_seq`)** · 함수 `public.assign_passport_no_seq()` (SECURITY DEFINER, `search_path = public`, anon/authenticated EXECUTE 회수) + 트리거 `trg_passports_assign_no_seq` BEFORE INSERT on `passports` · `no_seq` 컬럼 기본값(`nextval`) 제거 | 관리자(`public.is_admin()`)가 아니면 클라이언트가 보낸 `no_seq`(0, 999 …)를 무시하고 **항상 `nextval('public.passports_no_seq_seq')` 발급**. 관리자는 지정한 번호를 그대로 쓸 수 있고(NO.001 시드 `no_seq=0` 등), 비우면(NULL) 자동 발급. 컬럼 기본값을 남기면 기본값과 트리거가 번호를 두 번 뽑아(003→005 …) 띄므로 기본값은 제거하고 트리거에서만 한 번 발급. `no_seq` UPDATE 보호는 기존 `trg_passports_protect_fields` 가 그대로 담당 |
+| ② | Supabase Email 가입 제공자 비활성화 | Auth 설정 `external_email_enabled = false` (Management API `PATCH /v1/projects/kwcxpgykzfjeqhhtywhu/config/auth`) | Google(`external_google_enabled=true`)·Kakao(`external_kakao_enabled=true`)는 그대로 ON 유지. 공개 `auth/v1/settings` → `external.email=false`, `google=true`, `kakao=true`. 이메일 가입 API 시도 → `400 email_provider_disabled`("Email signups are disabled"). PATCH 전후 Auth 설정 키 비교 시 바뀐 것은 `external_email_enabled` 하나뿐 (`site_url`, `uri_allow_list`, `jwt_exp`, `mailer_autoconfirm` 등 불변). Google·Kakao `authorize` → 302 정상 |
+| ③ | 사진 삭제 시 Storage 실제 파일도 삭제 | `storage.objects` DELETE 정책 `parrot_media_delete_own_or_admin` (TO authenticated): `bucket_id = 'parrot-media' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — 실DB에 이미 존재(같은 정의로 재생성) · `angster-web/supabase/client.js` `deletePhoto()` | DB 행을 지우기 전에 `img_url` 확보(호출부가 2번째 인자로 넘기면 그 값 사용) → DB 삭제 성공 후 `.../storage/v1/object/public/parrot-media/<path>` 에서 `<path>` 를 조각별 디코딩(`.`·`..`·`/`·`\`·제어문자·잘못된 인코딩은 거부)해 `client.storage.from('parrot-media').remove([path])`. 파일이 이미 없거나 오류·예외여도 화면의 사진 삭제는 성공 처리(콘솔 warn만) |
+| ④ | 개인정보처리방침 Resend 위탁 공개 | `angster-web/privacy.html` 섹션 4 (KO·EN, GA4 문단 바로 아래) | KO: `가입 환영 메일 발송을 위해 회원 이메일 주소가 Resend(도쿄 ap-northeast-1 리전)로 전달됩니다.` / EN: `Your email address is passed to Resend (Tokyo ap-northeast-1 region) solely to deliver the welcome email upon sign-up.` |
+
+- **적용 전 실DB 확인(2026-12-28)**: `passports` 2행 — 앵스터 `no_seq=0`(approved), 토실이 `no_seq=1`(approved), 중복·NULL 0건 · `passports_no_seq_seq` `last_value=2, is_called=false` → 다음 신규 번호 **NO. 003** · `no_seq` 기본값 `nextval(...)`, NOT NULL, UNIQUE 제약 없음 · 기존 트리거 `trg_passports_protect_fields`(BEFORE UPDATE)·`trg_passports_referral_reward`(AFTER INSERT/UPDATE OF status)
+- **검증(롤백 트랜잭션, `.sec4_work/test_no_seq.sql`, 잔여 행 0)**:
+  - 회원 JWT(authenticated) `no_seq=0` INSERT → **2** 배정(0 무시) · `no_seq` 생략 → **3**(번호 건너뜀 없음, nextval 1회만 소비) · `no_seq=999` → **4**
+  - 관리자 JWT `no_seq=0`·`no_seq=2` INSERT → `23505` `duplicate key value violates unique constraint "passports_no_seq_key"` · 관리자 UPDATE 로 기존 번호(0)로 변경 → `23505`
+  - 관리자 JWT `no_seq=777` → 777 그대로 · 관리자 자동 발급 → 5 · 비관리자 UPDATE `no_seq` → 기존 값 유지(OLD 보호 트리거)
+  - 저장소 삭제 정책 식: 주인(`uid` 폴더) 허용 / 다른 회원 거부 / 관리자 허용 확인
+  - 테스트 후 `setval('public.passports_no_seq_seq', 2, false)` 복구 확인(다음 신규 패스포트 NO. 003), `passports` 2행 원상태
+- **사진 삭제 프론트 검증(QuickJS, `.sec4_work/test_delete_photo.py` 16/16 PASS)**: 내 사진 삭제 → `parrot-media` 경로 `u1/1798372172841-n78ais.jpg` 로 `remove` 호출 · 2번째 인자 URL 사용(조회 생략)·쿼리 문자열 제거·%20 디코딩 · remove 오류/예외 허용 · 외부 URL·다른 버킷·`%2e%2e`·`%2F`·`%5C`·`.`·빈 경로·잘못된 인코딩 → remove 생략 · DB 삭제 0행(권한 없음/이미 삭제) → remove 안 함 · `img_url` 조회 실패/null → 삭제는 계속, remove 생략
+- **`?v=` 안내**: `index.html` 스크립트 태그는 `supabase/client.js?v=7` 그대로(같은 시각 다른 작업이 `index.html` 을 편집 중이라 미변경). GitHub Pages 캐시(보통 최대 10분) 후 새 `client.js` 적용. 즉시 반영이 필요하면 여유 있을 때 `index.html` 의 태그를 `?v=8` 로 올리면 됨
+- **검증 못 한 것**: 실제 로그인 세션으로 Storage API `.remove()` 가 파일을 지우는 엔드투엔드 확인은 실사용 세션이 없어 하지 못함. DB 정책·표현식·클라이언트 로직으로 검증함
+
 ## NO. 001 앵스터 패스포트 (2026-12-27 DB 등록)
 - `public.passports` 에 관리자(leenamil@gmail.com) 소유 `no_seq = 0` 행으로 등록 (`angster-web/supabase/add-no001-angster.sql`, `status='approved'`, `ai_consent=true`, `img_url='https://everyparrot.com/images/passport-angster-001.jpg'`). 화면 번호 = `no_seq + 1` → NO. 001
 - 화면의 NO. 001 카드는 계속 `index.html` 의 정적 카드 하나만 표시(중복 방지: `realPassportToItem().isStaticNo001` 인 행은 `renderPassports()` 카드 생성·`renderCountryStats()` 집계에서 제외). DB 행은 합동 영상 신청(`collab_requests` uuid FK), 작성자 이름, 사진 연결에 쓰임
@@ -139,12 +161,13 @@ revoke all on function public.reward_referral_passport_approved() from public, a
   - Client Secret은 `vault` (`supabase.com` 전용)에 암호화 저장됨 — 평문 기록 금지
   - 사이트: `#loginModal`의 노란색 `#loginRealKakaoBtn` (배경 `#FEE500`, 글자 `#191919`) → `window.EP_SUPABASE.signInWithKakao()`
   - 이메일 없는 카카오 회원 표시명: `user_metadata.name` → `full_name` → `nickname` → `preferred_username` → `'카카오 회원'` 순 폴백
+- **Email 가입 제공자(이메일+비밀번호)**: **비활성화 (2026-12-28 베타 전 마감)** — `external_email_enabled = false`. 공개 `auth/v1/settings` 의 `external.email = false`, 이메일 가입 API 는 `400 email_provider_disabled`. 회원은 Google·Kakao OAuth 로만 가입·로그인(Google 계정 이메일은 OAuth 로 받아 환영 메일·관리자 판정에 사용)
 
 ## 스토리지 버킷
 - `parrot-media` (`Public`) — 2026-12-28 보강:
   - `file_size_limit = 1048576` (**1MB**) · `allowed_mime_types = ['image/jpeg','image/png','image/webp']` (svg/html 등 차단)
   - 업로드 정책 `Users upload to their own parrot-media folder` (INSERT, `authenticated`): `bucket_id = 'parrot-media'` AND `(storage.foldername(name))[1] = auth.uid()::text` — **내 폴더 `<내 uuid>/<filename>` 에만** 업로드 가능
-  - 삭제 정책 `parrot_media_delete_own_or_admin`: 내 폴더 또는 관리자
+  - 삭제 정책 `parrot_media_delete_own_or_admin` (DELETE, `authenticated`): `bucket_id = 'parrot-media'` AND `((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — **내 폴더 파일 또는 관리자만 삭제** (2026-12-28 실DB 확인·같은 정의로 재생성). 사진 삭제(`client.js` `deletePhoto`)는 DB 행 삭제 후 이 정책으로 실제 Storage 파일까지 지운다
   - 1MB 근거: 실측 업로드 10장 93~270KB(최대 264KB), 앱 압축(긴 변 ≤1280px, q0.8→300KB 초과 시 q0.68)의 최악(랜덤 노이즈 1280px)도 q0.68 = 877KB → 정상 압축 사진은 1MB 아래
 
 ## 친구 초대 링크 — 2단계 리워드 (Referral, 2026-12-28 적용 · `add-referrals.sql`)
@@ -170,7 +193,8 @@ revoke all on function public.reward_referral_passport_approved() from public, a
 - 2026-12-28 하루 한도를 3명 → **100명**으로 바꾸려면: `claim_referral` 안의 `if v_today_cnt >= 100 then` 숫자, `index.html` 의 `EP_REF_DAILY_CAP = 100` 과 `mypage_invite_rules` i18n 문구(하루 100명 / up to 100/day), `client.js` 의 `REF_DAILY_CAP = 100` 을 함께 수정
 
 ## 사이트 파일
-- `supabase/client.js?v=7` — Supabase 인증/데이터/저장소/친구 초대 클라이언트 (index.html 하단에서 로드)
+- `supabase/client.js?v=7` — Supabase 인증/데이터/저장소/친구 초대 클라이언트 (index.html 하단에서 로드). 2026-12-28 `deletePhoto()` 가 사진 삭제 시 `parrot-media` 실제 파일도 지우도록 보강(같은 파일, `?v=7` 유지)
+- `privacy.html` — 개인정보처리방침(KO·EN). 2026-12-28 섹션 4 에 Resend 위탁 문구 추가
 - `index.html` — 실DB 모드 + 오프라인 체험 모드(localStorage) 자동 폴백
 
 ## 새 가입 환영 메일 자동 발송 (2026-12-28 연결)
