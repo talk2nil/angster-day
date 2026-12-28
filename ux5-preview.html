@@ -66,7 +66,7 @@
   }
 
   frame.addEventListener("load", function () {
-    if (mode === "view") { log("view ready " + frame.contentWindow.innerWidth + "x" + frame.contentWindow.innerHeight); return; }
+    if (mode === "view") { log("view ready " + frame.contentWindow.innerWidth + "x" + frame.contentWindow.innerHeight); if (q.get("top") === "1") setTimeout(function () { try { frame.contentWindow.scrollTo(0, 0); } catch (e) {} }, 1500); return; }
     var w = frame.contentWindow, d = frame.contentDocument;
     var tries = 0;
     var wait = setInterval(function () {
