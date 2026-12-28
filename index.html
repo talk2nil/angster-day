@@ -1963,7 +1963,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .pet-stage {
   position: relative;
   width: 100%;
-  height: 460px;
+  height: 420px;
   border-radius: 24px;
   overflow: hidden;
   border: 1px solid rgba(120, 70, 20, 0.16);
@@ -7281,7 +7281,7 @@ applyLanguage();
     ptr: { x: 180, y: 182 },
     lastPt: { x: 180, y: 182 },
     spawnT: 0, ringT: 0, chirpT: 0,
-    idleT: 2.4,
+    idleT: 4.2,
     pending: null,
     lastTapT: -10, lastTapX: 0, lastTapY: 0,
     suppressTap: false, downT: 0, downX: 0, downY: 0, downMoved: 0,
@@ -7535,7 +7535,7 @@ applyLanguage();
   function spawnHeart(x, y, sp) {
     var life = 1.05 + Math.random() * 0.5;
     parts.push({
-      type: "heart", x: x + (Math.random() - 0.5) * 20, y: y + (Math.random() - 0.5) * 10,
+      type: "heart", x: x + (Math.random() - 0.5) * 34, y: y + (Math.random() - 0.5) * 18,
       vx: (Math.random() - 0.5) * 26, vy: -34 - Math.random() * 32, grav: -4, sway: 20,
       seed: Math.random() * 6.28, life: life, max: life, size: 6.5 + Math.random() * 5,
       rot: (Math.random() - 0.5) * 0.5, vr: (Math.random() - 0.5) * 0.8,
@@ -7545,7 +7545,7 @@ applyLanguage();
   function spawnSparkle(x, y) {
     var life = 0.65 + Math.random() * 0.4;
     parts.push({
-      type: "sparkle", x: x + (Math.random() - 0.5) * 22, y: y + (Math.random() - 0.5) * 16,
+      type: "sparkle", x: x + (Math.random() - 0.5) * 40, y: y + (Math.random() - 0.5) * 26,
       vx: (Math.random() - 0.5) * 22, vy: -18 - Math.random() * 24, grav: 0, sway: 10,
       seed: Math.random() * 6.28, life: life, max: life, size: 4.5 + Math.random() * 4,
       rot: Math.random() * 1.2, vr: (Math.random() - 0.5) * 2.4,
@@ -7556,7 +7556,7 @@ applyLanguage();
     var life = down ? 2.1 + Math.random() * 1.0 : 1.0 + Math.random() * 0.5;
     var cols = sp ? sp.feather : ["#FFF8EC", "#FFE9C9"];
     parts.push({
-      type: "feather", x: x + (Math.random() - 0.5) * 24, y: y + (Math.random() - 0.5) * 14,
+      type: "feather", x: x + (Math.random() - 0.5) * 42, y: y + (Math.random() - 0.5) * 26,
       vx: (Math.random() - 0.5) * (down ? 34 : 46), vy: down ? 6 + Math.random() * 14 : -10 - Math.random() * 30,
       grav: down ? 14 : 10, sway: down ? 34 : 46,
       seed: Math.random() * 6.28, life: life, max: life, size: down ? 3.6 + Math.random() * 2.4 : 5 + Math.random() * 3.5,
@@ -8537,7 +8537,7 @@ applyLanguage();
     if (S.stroking && S.onBird) {
       S.spawnT -= dt;
       if (S.spawnT <= 0) {
-        S.spawnT = 0.06 + Math.random() * 0.05;
+        S.spawnT = 0.085 + Math.random() * 0.06;
         var r = Math.random();
         if (r < 0.56) spawnHeart(S.ptr.x, S.ptr.y, sp);
         else if (r < 0.84) spawnSparkle(S.ptr.x, S.ptr.y);
