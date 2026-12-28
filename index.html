@@ -7923,14 +7923,14 @@ applyLanguage();
     var sc = 1 + stretch * 0.14;
 
     ctx.save();
-    ctx.translate(-52, -138);
+    ctx.translate(-50, -136);
     ctx.rotate(ang);
     ctx.scale(sc, sc);
     drawWingShape(sp, stretch);
     ctx.restore();
 
     ctx.save();
-    ctx.translate(52, -138);
+    ctx.translate(50, -136);
     ctx.scale(-1, 1);
     ctx.rotate(-ang);
     ctx.scale(sc, sc);
@@ -7943,7 +7943,7 @@ applyLanguage();
     var c1 = sp.crest[1], c2 = sp.crest[2];
     var c = clamp(S.crest, 0, 1.15);
     var n = kind === "fan" ? (sp.species === "cockatoo" ? 5 : 4) : 3;
-    var baseY = -250;
+    var baseY = -254;
     ctx.save();
     for (var i = 0; i < n; i++) {
       var f = i - (n - 1) / 2;
@@ -7992,7 +7992,7 @@ applyLanguage();
   function drawCheeks(sp) {
     var a = Math.min(0.95, sp.cheekA + Math.max(0, S.puff) * 0.28 + S.happiness * 0.002 + S.A.crestExtra * 0.12);
     [-1, 1].forEach(function (side) {
-      var cx = side * 46, cy = HEAD_Y + 22;
+      var cx = side * 42, cy = -182;
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(side * 0.28);
@@ -8024,11 +8024,11 @@ applyLanguage();
   }
 
   function drawEyes(sp) {
-    var ey = HEAD_Y - 3;
+    var ey = -205;
     var hc = S.eyeClose;
     var bc = S.blink;
     [-1, 1].forEach(function (side) {
-      var ex = side * 29;
+      var ex = side * 27;
       if (hc > 0.5) {
         // blissful closed ∪ eyes
         ctx.strokeStyle = "#3B2517";
@@ -8059,10 +8059,10 @@ applyLanguage();
       eg.addColorStop(0.5, sp.eye);
       eg.addColorStop(1, "#0C0705");
       ctx.fillStyle = eg;
-      ctx.beginPath(); ctx.ellipse(0, 0, 12, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0, 11.2, 12.2, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,0.96)";
-      ctx.beginPath(); ctx.ellipse(-4, -4.6, 3.9, 4.5, -0.35, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(4, 4.4, 1.9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-3.6, -4.2, 3.6, 4.2, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(3.7, 4.1, 1.8, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     });
   }
@@ -8070,7 +8070,7 @@ applyLanguage();
   function drawBeak(sp) {
     var open = S.mouthOpen;
     ctx.save();
-    ctx.translate(0, HEAD_Y);
+    ctx.translate(0, -202);
     // mouth interior when happily open
     if (open > 0.05) {
       ctx.fillStyle = "#6A2B25";
@@ -8118,7 +8118,7 @@ applyLanguage();
   }
 
   function drawHead(sp, puff) {
-    var hx = 0, hy = -190, rx = 77, ry = 70;
+    var hx = 0, hy = -202, rx = 69, ry = 63;
     ctx.save();
     var hg = ctx.createRadialGradient(hx - 20, hy - 28, 6, hx, hy, rx + 30);
     hg.addColorStop(0, sp.head[0]);
