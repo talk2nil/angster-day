@@ -105,3 +105,21 @@ grant execute on function public.get_care_leaderboard(text, integer) to anon, au
 ## 사이트 파일
 - `supabase/client.js?v=3` — Supabase 인증/데이터/저장소 클라이언트 (index.html 하단에서 로드)
 - `index.html` — 실DB 모드 + 오프라인 체험 모드(localStorage) 자동 폴백
+
+## 새 가입 환영 메일 자동 발송 (2026-12-28 연결)
+- **발신 서비스**: Resend 무료 플랜(월 3,000통) · 계정 `everyparrotcom@gmail.com` · 도메인 `everyparrot.com` **verified** (region Tokyo `ap-northeast-1`, domain id `18043721-caed-4fe7-b80b-c388b468d7bf`)
+- **가비아 DNS(`dns.gabia.com`) 추가 레코드** (기존 GitHub Pages A 4줄 · `www` CNAME 유지)
+  - `TXT resend._domainkey` — Resend DKIM 공개키 (`p=MIGfMA0GCSqGS…IDAQAB`)
+  - `CNAME rsend` → `rsend-apne1.forge.rmta.net.` (SPF·Return-Path)
+  - `CNAME send` → `send.forge.rmta.net.` (SPF·Return-Path)
+  - `TXT _dmarc` → `v=DMARC1; p=none;`
+  - Receiving(MX)은 켜지 않음 — 답장은 Reply-To 로 Gmail 에 들어온다
+- **메일 내용**: `From: EveryParrot <hello@everyparrot.com>` · `Reply-To: everyparrotcom@gmail.com` · 제목 `[EveryParrot] 정말 반갑고, 가입해 주셔서 진심으로 감사합니다! 🌻 Welcome to EveryParrot!` · HTML = `angster-web/email-templates/welcome.html` (Edge Function `TEMPLATE` 상수에 동일 내용 내장 — 템플릿을 고치면 상수도 갱신 후 재배포)
+- **Resend API 키**: `EveryParrot Welcome Email (Supabase)` — Sending access · `everyparrot.com` 전용 · vault `RESEND_API_KEY` 에 저장(평문 기록 금지). (온보딩 중 자동 생성된 `Onboarding` 키 1개가 대시보드에 더 있음)
+- **Edge Function `send-welcome-email`** (`verify_jwt = false`, id `4f97f52a-a84c-456a-a68d-bebfaec3c09b`, 소스 `supabase/functions/send-welcome-email/index.ts`)
+  - 인증: 요청 헤더 `x-welcome-secret` == Edge Function Secret `WELCOME_WEBHOOK_SECRET` (없으면 401)
+  - Secrets: `RESEND_API_KEY`, `WELCOME_WEBHOOK_SECRET` (Supabase Edge Function Secrets)
+  - `record.email` 이 없거나 형식이 틀리면 `{ ok: true, skipped: "no_email" }` 로 조용히 건너뜀
+- **DB 트리거**: `pg_net` 확장 + `public.send_welcome_email_on_signup()` (security definer) + `trg_auth_users_welcome_email` AFTER INSERT ON `auth.users` → `net.http_post` 로 Edge Function 호출 (비밀은 Supabase Vault `welcome_webhook_secret` 에서 읽음). SQL 원본: `supabase/add-welcome-email.sql`. 실패해도 가입은 막지 않음(`exception` 처리)
+- **검증(2026-12-28 15:32 KST)**: 임시 테스트 회원 INSERT → 트리거 → Edge Function → Resend `delivered` 확인 (id `01a2bb59-aca8-7c71-91ec-dd68c8aa53bc`, Resend 대시보드 Emails). 이메일 없는 회원 INSERT 시 발송 없음 확인 후 테스트 회원 삭제. 시크릿 없음/틀림 → 401, GET → 405
+- **관리용 토큰**: Supabase Management API 용 7일 만료 프로젝트 스코프 토큰(이름 `EveryParrot email setup (Pickle)`)이 vault `SUPABASE_ACCESS_TOKEN` 에 있음 — 만료 후에는 대시보드에서 삭제 가능
