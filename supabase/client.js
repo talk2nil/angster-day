@@ -324,9 +324,37 @@
   }
 
   async function deletePassport(id) {
+    // 패스포트를 지우면 연결된 사진 행도 ON DELETE CASCADE 로 함께 지워진다.
+    // DB 삭제 뒤에는 주소를 되찾을 수 없으므로, 지우기 전에 패스포트와 연결 사진의 img_url·user_id 를 모아 둔다.
+    const candidates = [];
+    if (id) {
+      try {
+        const { data: row, error: readErr } = await client.from("passports").select("img_url, user_id").eq("id", id).maybeSingle();
+        if (readErr) console.warn("[EveryParrot] passport read before delete failed:", readErr.message || readErr);
+        else if (row && row.img_url && row.user_id) candidates.push({ url: row.img_url, userId: row.user_id });
+      } catch (e) {
+        console.warn("[EveryParrot] passport read before delete error:", e);
+      }
+      try {
+        const { data: linked, error: linkedErr } = await client.from("photos").select("img_url, user_id").eq("passport_id", id);
+        if (linkedErr) console.warn("[EveryParrot] linked photo read before delete failed:", linkedErr.message || linkedErr);
+        else if (Array.isArray(linked)) {
+          for (let i = 0; i < linked.length; i++) {
+            const ph = linked[i];
+            if (ph && ph.img_url && ph.user_id) candidates.push({ url: ph.img_url, userId: ph.user_id });
+          }
+        }
+      } catch (e) {
+        console.warn("[EveryParrot] linked photo read before delete error:", e);
+      }
+    }
     const res = await run(client.from("passports").delete().eq("id", id).select("id"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
       return { ok: false, message: L("권한이 없거나 이미 삭제된 항목이에요.", "You don't have permission, or it was already deleted.") };
+    }
+    // DB 삭제가 끝난 뒤, 패스포트·연결 사진의 파일 중 어디에서도 더 쓰지 않는 파일만 저장소에서 지운다.
+    if (res.ok && candidates.length) {
+      await removeDeletedImageFiles(candidates);
     }
     return afterWrite(res);
   }
@@ -388,11 +416,13 @@
   }
 
   /* 공개 스토리지 URL(.../storage/v1/object/public/parrot-media/<path>) → 버킷 안 상대경로.
-     다른 주소·다른 버킷·상위 경로(..)·잘못된 인코딩이면 빈 문자열을 돌려 건너뛴다. */
+     이 프로젝트 Supabase Storage 주소가 아니거나 다른 버킷·상위 경로(..)·잘못된 인코딩·외부 주소
+     (everyparrot.com/images/ 포함)이면 빈 문자열을 돌려 건너뛴다. */
   function storagePathFromPublicUrl(url) {
     if (!url || typeof url !== "string") return "";
     try {
       const u = new URL(url, window.location.origin);
+      if (u.protocol !== "https:" || u.origin !== SUPABASE_URL) return "";
       const prefix = "/storage/v1/object/public/" + BUCKET + "/";
       if (u.pathname.indexOf(prefix) !== 0) return "";
       const parts = u.pathname.slice(prefix.length).split("/");
@@ -409,34 +439,101 @@
     }
   }
 
-  async function deletePhoto(id, imageUrl) {
-    // DB 행을 지우면 사진 주소를 다시 알 수 없으므로, 지우기 전에 img_url 을 확보한다 (호출부가 넘겨주면 그 값을 사용)
-    let imgUrl = typeof imageUrl === "string" ? imageUrl : "";
-    if (!imgUrl && id) {
+  /* 후보 url 이 이 프로젝트 parrot-media 주소이고, 경로의 첫 폴더가 그 행의 user_id 와 같을 때만 버킷 안 경로를 돌려준다.
+     남의 폴더·외부 주소·everyparrot.com/images/ 는 절대 지우지 않는다. */
+  function ownedStoragePath(url, userId) {
+    const uid = userId ? String(userId) : "";
+    if (!uid) return "";
+    const path = storagePathFromPublicUrl(url);
+    if (!path) return "";
+    const seg = path.split("/");
+    if (seg.length < 2 || seg[0] !== uid) return "";
+    return path;
+  }
+
+  /* 삭제한 행의 img_url 이 passports·photos 두 테이블 어디에도 남아 있지 않은지 정확히 센다.
+     두 조회가 모두 성공했을 때만 합계(0 이상)를 돌려주고, 실패·예외면 null(→ 파일 유지). */
+  async function countImgUrlReferences(url) {
+    try {
+      const [pp, ph] = await Promise.all([
+        client.from("passports").select("id", { count: "exact", head: true }).eq("img_url", url),
+        client.from("photos").select("id", { count: "exact", head: true }).eq("img_url", url),
+      ]);
+      if (!pp || pp.error) {
+        console.warn("[EveryParrot] reference check failed (passports):", url, (pp && pp.error && pp.error.message) || (pp && pp.error));
+        return null;
+      }
+      if (!ph || ph.error) {
+        console.warn("[EveryParrot] reference check failed (photos):", url, (ph && ph.error && ph.error.message) || (ph && ph.error));
+        return null;
+      }
+      if (typeof pp.count !== "number" || typeof ph.count !== "number") {
+        console.warn("[EveryParrot] reference check returned no count:", url);
+        return null;
+      }
+      return pp.count + ph.count;
+    } catch (e) {
+      console.warn("[EveryParrot] reference check error:", url, e);
+      return null;
+    }
+  }
+
+  /* DB 삭제가 끝난 뒤 후보(각 행의 img_url + user_id)마다 남은 참조가 0일 때만 parrot-media 실제 파일을 지운다.
+     참조가 남았거나 조회·Storage API 가 실패해도 화면의 DB 삭제 결과(ok)는 그대로 유지한다. */
+  async function removeDeletedImageFiles(candidates) {
+    const checked = {};
+    const list = Array.isArray(candidates) ? candidates : [];
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i] || {};
+      const path = ownedStoragePath(c.url, c.userId);
+      if (!path || checked[path]) continue;
+      checked[path] = true;
+      const remaining = await countImgUrlReferences(c.url);
+      if (remaining === null) {
+        console.warn("[EveryParrot] storage remove skipped (reference check failed):", path);
+        continue;
+      }
+      if (remaining > 0) continue; // 다른 패스포트·사진 행이 아직 같은 파일을 씀 → 남겨 둔다
       try {
-        const { data: row, error: readErr } = await client.from("photos").select("img_url").eq("id", id).maybeSingle();
+        const { data: removed, error: rmErr } = await client.storage.from(BUCKET).remove([path]);
+        if (rmErr) {
+          console.warn("[EveryParrot] storage remove failed:", path, rmErr.message || rmErr);
+          continue;
+        }
+        const hit = Array.isArray(removed) && removed.some(function (r) { return r && String(r.name || "") === path; });
+        if (!hit) console.warn("[EveryParrot] storage remove returned no removed file:", path, removed);
+      } catch (e) {
+        console.warn("[EveryParrot] storage remove error:", path, e);
+      }
+    }
+  }
+
+  async function deletePhoto(id, imageUrl) {
+    // DB 행을 지우면 사진 주소·주인을 다시 알 수 없으므로, 지우기 전에 img_url 과 user_id 를 확보한다.
+    let imgUrl = "";
+    let rowUserId = "";
+    if (id) {
+      try {
+        const { data: row, error: readErr } = await client.from("photos").select("img_url, user_id").eq("id", id).maybeSingle();
         if (readErr) console.warn("[EveryParrot] photo read before delete failed:", readErr.message || readErr);
-        else if (row && row.img_url) imgUrl = row.img_url;
+        else if (row) {
+          if (row.img_url) imgUrl = row.img_url;
+          if (row.user_id) rowUserId = row.user_id;
+        }
       } catch (e) {
         console.warn("[EveryParrot] photo read before delete error:", e);
       }
     }
+    // 호출부가 넘긴 주소는 DB 행에서 img_url 을 못 읽었을 때만 대신 쓴다 (주인 user_id 는 DB 행 값만 믿는다)
+    if (!imgUrl && rowUserId && typeof imageUrl === "string") imgUrl = imageUrl;
     const res = await run(client.from("photos").delete().eq("id", id).select("id"));
     if (res.ok && Array.isArray(res.data) && res.data.length === 0) {
       return { ok: false, message: L("권한이 없거나 이미 삭제된 항목이에요.", "You don't have permission, or it was already deleted.") };
     }
-    // DB 삭제가 끝난 뒤 실제 저장소 파일(parrot-media/<path>)도 지운다.
-    // 이미 없거나 권한 문제로 실패해도 화면의 사진 삭제는 그대로 성공 처리한다.
-    if (res.ok) {
-      const path = storagePathFromPublicUrl(imgUrl);
-      if (path) {
-        try {
-          const { error: rmErr } = await client.storage.from(BUCKET).remove([path]);
-          if (rmErr) console.warn("[EveryParrot] storage remove skipped:", rmErr.message || rmErr);
-        } catch (e) {
-          console.warn("[EveryParrot] storage remove error:", e);
-        }
-      }
+    // DB 삭제가 끝난 뒤, 패스포트·사진 어디에서도 더 쓰지 않는 파일만 저장소에서 지운다.
+    // 참조가 남았거나 조회·저장소 삭제가 실패해도 화면의 사진 삭제는 그대로 성공 처리한다.
+    if (res.ok && imgUrl && rowUserId) {
+      await removeDeletedImageFiles([{ url: imgUrl, userId: rowUserId }]);
     }
     return afterWrite(res);
   }

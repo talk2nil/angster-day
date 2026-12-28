@@ -119,7 +119,7 @@ revoke all on function public.reward_referral_passport_approved() from public, a
 |---|---|---|---|
 | ① | 패스포트 번호 `no_seq` INSERT 보호 + UNIQUE | 제약 `passports_no_seq_key` **UNIQUE (`no_seq`)** · 함수 `public.assign_passport_no_seq()` (SECURITY DEFINER, `search_path = public`, anon/authenticated EXECUTE 회수) + 트리거 `trg_passports_assign_no_seq` BEFORE INSERT on `passports` · `no_seq` 컬럼 기본값(`nextval`) 제거 | 관리자(`public.is_admin()`)가 아니면 클라이언트가 보낸 `no_seq`(0, 999 …)를 무시하고 **항상 `nextval('public.passports_no_seq_seq')` 발급**. 관리자는 지정한 번호를 그대로 쓸 수 있고(NO.001 시드 `no_seq=0` 등), 비우면(NULL) 자동 발급. 컬럼 기본값을 남기면 기본값과 트리거가 번호를 두 번 뽑아(003→005 …) 띄므로 기본값은 제거하고 트리거에서만 한 번 발급. `no_seq` UPDATE 보호는 기존 `trg_passports_protect_fields` 가 그대로 담당 |
 | ② | Supabase Email 가입 제공자 비활성화 | Auth 설정 `external_email_enabled = false` (Management API `PATCH /v1/projects/kwcxpgykzfjeqhhtywhu/config/auth`) | Google(`external_google_enabled=true`)·Kakao(`external_kakao_enabled=true`)는 그대로 ON 유지. 공개 `auth/v1/settings` → `external.email=false`, `google=true`, `kakao=true`. 이메일 가입 API 시도 → `400 email_provider_disabled`("Email signups are disabled"). PATCH 전후 Auth 설정 키 비교 시 바뀐 것은 `external_email_enabled` 하나뿐 (`site_url`, `uri_allow_list`, `jwt_exp`, `mailer_autoconfirm` 등 불변). Google·Kakao `authorize` → 302 정상 |
-| ③ | 사진 삭제 시 Storage 실제 파일도 삭제 | `storage.objects` DELETE 정책 `parrot_media_delete_own_or_admin` (TO authenticated): `bucket_id = 'parrot-media' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — 실DB에 이미 존재(같은 정의로 재생성) · `angster-web/supabase/client.js` `deletePhoto()` | DB 행을 지우기 전에 `img_url` 확보(호출부가 2번째 인자로 넘기면 그 값 사용) → DB 삭제 성공 후 `.../storage/v1/object/public/parrot-media/<path>` 에서 `<path>` 를 조각별 디코딩(`.`·`..`·`/`·`\`·제어문자·잘못된 인코딩은 거부)해 `client.storage.from('parrot-media').remove([path])`. 파일이 이미 없거나 오류·예외여도 화면의 사진 삭제는 성공 처리(콘솔 warn만) |
+| ③ | 사진·패스포트 삭제 시 Storage 실제 파일도 삭제 | `storage.objects` DELETE 정책 `parrot_media_delete_own_or_admin` (TO authenticated): `bucket_id = 'parrot-media' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — 실DB 확인(2026-12-28, 같은 정의로 재생성) · `angster-web/supabase/client.js` `deletePhoto()`·`deletePassport()` | DB 삭제 전에 지워질 행들의 `img_url`·`user_id` 를 모아 두고(패스포트는 연결 사진 행까지 — `photos.passport_id` FK `ON DELETE CASCADE`), DB 삭제 성공 후 **이 프로젝트 `parrot-media` 공개 주소(`https://kwcxpgykzfjeqhhtywhu.supabase.co/storage/v1/object/public/parrot-media/…`)이고 경로 첫 폴더 = 그 행의 `user_id`** 인 후보만, `passports.img_url`·`photos.img_url` 정확 일치 참조를 두 테이블 모두 조회해 **합계 0(두 조회 모두 성공)일 때만** `client.storage.from('parrot-media').remove([path])` 호출. `remove()` 반환 `data` 에 그 `name` 이 있는지 확인해 없으면 `console.warn`(화면 삭제 결과는 성공 유지). 외부 주소·`everyparrot.com/images/`·남의 폴더·조회 실패는 절대 지우지 않음 (2026-12-28 밤 `deletePassport()`·공유 참조검사까지 확장 — 아래 '베타 전 마감 잔여 보강(C·D·B)' 참고) |
 | ④ | 개인정보처리방침 Resend 위탁 공개 | `angster-web/privacy.html` 섹션 4 (KO·EN, GA4 문단 바로 아래) | KO: `가입 환영 메일 발송을 위해 회원 이메일 주소가 Resend(도쿄 ap-northeast-1 리전)로 전달됩니다.` / EN: `Your email address is passed to Resend (Tokyo ap-northeast-1 region) solely to deliver the welcome email upon sign-up.` |
 
 - **적용 전 실DB 확인(2026-12-28)**: `passports` 2행 — 앵스터 `no_seq=0`(approved), 토실이 `no_seq=1`(approved), 중복·NULL 0건 · `passports_no_seq_seq` `last_value=2, is_called=false` → 다음 신규 번호 **NO. 003** · `no_seq` 기본값 `nextval(...)`, NOT NULL, UNIQUE 제약 없음 · 기존 트리거 `trg_passports_protect_fields`(BEFORE UPDATE)·`trg_passports_referral_reward`(AFTER INSERT/UPDATE OF status)
@@ -129,9 +129,61 @@ revoke all on function public.reward_referral_passport_approved() from public, a
   - 관리자 JWT `no_seq=777` → 777 그대로 · 관리자 자동 발급 → 5 · 비관리자 UPDATE `no_seq` → 기존 값 유지(OLD 보호 트리거)
   - 저장소 삭제 정책 식: 주인(`uid` 폴더) 허용 / 다른 회원 거부 / 관리자 허용 확인
   - 테스트 후 `setval('public.passports_no_seq_seq', 2, false)` 복구 확인(다음 신규 패스포트 NO. 003), `passports` 2행 원상태
-- **사진 삭제 프론트 검증(QuickJS, `.sec4_work/test_delete_photo.py` 16/16 PASS)**: 내 사진 삭제 → `parrot-media` 경로 `u1/1798372172841-n78ais.jpg` 로 `remove` 호출 · 2번째 인자 URL 사용(조회 생략)·쿼리 문자열 제거·%20 디코딩 · remove 오류/예외 허용 · 외부 URL·다른 버킷·`%2e%2e`·`%2F`·`%5C`·`.`·빈 경로·잘못된 인코딩 → remove 생략 · DB 삭제 0행(권한 없음/이미 삭제) → remove 안 함 · `img_url` 조회 실패/null → 삭제는 계속, remove 생략
-- **`?v=` 안내**: `index.html` 스크립트 태그는 `supabase/client.js?v=7` 그대로(같은 시각 다른 작업이 `index.html` 을 편집 중이라 미변경). GitHub Pages 캐시(보통 최대 10분) 후 새 `client.js` 적용. 즉시 반영이 필요하면 여유 있을 때 `index.html` 의 태그를 `?v=8` 로 올리면 됨
-- **검증 못 한 것**: 실제 로그인 세션으로 Storage API `.remove()` 가 파일을 지우는 엔드투엔드 확인은 실사용 세션이 없어 하지 못함. DB 정책·표현식·클라이언트 로직으로 검증함
+- **사진 삭제 프론트 검증(QuickJS)**: 1차 `.sec4_work/test_delete_photo.py`(16/16, `?v=7` 시점 — 공유 `img_url` 참조검사 없던 버전; 2026-12-28 밤 로직 변경으로 대체됨) → **`.sec4_work/test_delete_storage_cleanup.py` 29/29 PASS** 로 대체(아래 '베타 전 마감 잔여 보강(C·D·B)' 참고)
+- **`?v=` 안내**: 2026-12-28 밤 `index.html` 스크립트 태그를 `supabase/client.js?v=7` → **`supabase/client.js?v=8`** 로 올림. GitHub Pages 캐시(보통 최대 10분) 후 새 `client.js` 적용
+- **검증 못 한 것**: 실제 로그인 세션으로 Storage API `.remove()` 가 파일을 지우는 엔드투엔드 확인은 실사용 세션이 없어 하지 못함. DB 정책·표현식·클라이언트 로직(모의 Supabase 클라이언트)으로 검증함
+
+## 베타 전 마감 잔여 보강 — C·D·B (2026-12-28 밤, 커밋 7381475 뒤)
+
+### B. 이메일 전용 계정 0명 · 이메일 가입 차단 상태 재확인 (읽기 전용, 2026-12-28 19:2x KST)
+- 실DB `auth.identities` provider 별: **google 2명 · kakao 3명 · email 0명**
+- `auth.users` 중 email provider 만 쓰는 계정: **0명** (이메일 가입을 끄지 말아야 할 계정 없음)
+- 공개 `GET https://kwcxpgykzfjeqhhtywhu.supabase.co/auth/v1/settings`: `external.email = false`, `google = true`, `kakao = true`, `disable_signup = false`(Allow new users to sign up 유지) → 이메일 가입은 꺼져 있고 Google·Kakao 신규 가입 경로는 열려 있음
+- `passports` 최종 상태 재확인(읽기 전용): `no_seq` 컬럼 기본값 없음(NOT NULL) · 제약 `passports_no_seq_key` **UNIQUE (`no_seq`)** · 트리거 `trg_passports_assign_no_seq` BEFORE INSERT(`assign_passport_no_seq()`, SECURITY DEFINER, `search_path=public`, proacl `{postgres=X/postgres}` → anon/authenticated EXECUTE 없음) · `trg_passports_protect_fields` BEFORE UPDATE · `trg_passports_referral_reward` AFTER INSERT OR UPDATE OF status → `passports_no_seq_seq` `last_value=2, is_called=false` (다음 신규 번호 NO. 003)
+
+### C. 사진·패스포트 삭제 시 저장소 파일 정리 (`angster-web/supabase/client.js`, `?v=8`)
+- 공용 헬퍼:
+  - `storagePathFromPublicUrl(url)` — **이 프로젝트 Supabase origin(`https://kwcxpgykzfjeqhhtywhu.supabase.co`) + `/storage/v1/object/public/parrot-media/`** 일 때만 경로 조각을 디코딩(`.`·`..`·`/`·`\`·제어문자·잘못된 인코딩 거부). 외부 주소·`everyparrot.com/images/`·다른 호스트·다른 버킷은 빈 문자열
+  - `ownedStoragePath(url, userId)` — 위 경로의 **첫 폴더 === 그 행의 `user_id`** 일 때만 버킷 경로 반환 (남의 폴더 파일은 절대 삭제 안 함)
+  - `countImgUrlReferences(url)` — `passports` 와 `photos` 에 각각 `select("id", { count: "exact", head: true }).eq("img_url", url)`; **두 조회가 모두 성공하고 count 가 숫자일 때만 합계**, 오류·예외·count 없음이면 `null`
+  - `removeDeletedImageFiles(candidates)` — 후보(각 행의 `img_url` + `user_id`)마다 경로 중복을 제거하고 남은 참조가 0 일 때만 `client.storage.from('parrot-media').remove([path])` → 반환 `data` 배열에 `name === path` 가 있는지 확인하고 없으면 `console.warn("[EveryParrot] storage remove returned no removed file:", …)`. 오류·예외는 `console.warn` 만 하고 화면의 DB 삭제 결과(`ok`)는 유지
+- `deletePhoto(id, imageUrl?)` — 삭제 전 `photos.select("img_url, user_id").eq("id", id).maybeSingle()` 로 주소·주인 확보(**2번째 인자 URL 은 행에 `img_url` 이 없을 때만 대체용**, `user_id` 는 DB 행 값만 신뢰) → DB 삭제 성공 → 참조검사 → `remove()`
+- `deletePassport(id)` — 삭제 전 `passports.select("img_url, user_id").eq("id", id).maybeSingle()` + `photos.select("img_url, user_id").eq("passport_id", id)` 로 **패스포트 자체 `img_url` 과 연결 사진 행들의 `img_url`·`user_id`** 를 함께 수집(패스포트를 지우면 연결 사진 행은 FK `ON DELETE CASCADE` 로 함께 지워짐 — 실DB 제약 `photos_passport_id_fkey … ON DELETE CASCADE` 확인) → DB 삭제 성공 → 후보마다 참조검사 → `remove()`
+- `index.html` 스크립트 태그: `supabase/client.js?v=7` → **`supabase/client.js?v=8`**
+- **`storage.objects` 정책 실DB 확인(2026-12-28, `parrot-media` 관련 전부)**:
+  | 정책 | cmd | 역할 | 식 |
+  |---|---|---|---|
+  | `parrot_media_delete_own_or_admin` | DELETE | authenticated | `bucket_id = 'parrot-media' AND ((storage.foldername(name))[1] = auth.uid()::text OR is_admin())` |
+  | `Users upload to their own parrot-media folder` | INSERT | authenticated | `bucket_id = 'parrot-media' AND (storage.foldername(name))[1] = auth.uid()::text` |
+  - **SELECT 정책은 `storage.objects` 전체에 0개** (공개 버킷이라 공개 URL 다운로드·`getPublicUrl` 은 정책 없이 동작하고 앱은 `storage.from().list()` 를 쓰지 않음). Storage API `remove()` 가 내부적으로 `DELETE … RETURNING` 을 쓰면 SELECT 정책이 없을 때 실제로는 지워졌어도 반환 `data` 가 빈 배열로 올 수 있어, 클라이언트는 그때 `console.warn` 만 남기고 삭제는 성공 처리한다
+- **parrot-media 고아 파일 목록·개수 (2026-12-28 19:2x KST, 읽기 전용 조회 — 하나도 지우지 않음, 승인 전 삭제 금지)**:
+  - 버킷 객체 **10개** 중 `passports.img_url`·`photos.img_url` 어디서도 참조하지 않는 고아 **8개** (합계 **1,270,185 bytes**):
+
+  | 파일 (`parrot-media/` 이후 경로) | 크기(bytes) | 업로드 시각(UTC) |
+  |---|---:|---|
+  | `f28f450e-4366-497e-aee0-8e5458930d83/1798372172841-n78ais.jpg` | 162,924 | 2026-12-27 11:49:34 |
+  | `f28f450e-4366-497e-aee0-8e5458930d83/1798372272313-y2lxqg.jpg` | 92,896 | 2026-12-27 11:51:13 |
+  | `53702287-8383-4a91-bd59-ac12e936844b/1798373561607-ms8yfr.jpg` | 123,792 | 2026-12-27 12:12:43 |
+  | `53702287-8383-4a91-bd59-ac12e936844b/1798373667154-2nm53m.jpg` | 123,792 | 2026-12-27 12:14:28 |
+  | `53702287-8383-4a91-bd59-ac12e936844b/1798373871366-qdl04u.jpg` | 123,792 | 2026-12-27 12:17:52 |
+  | `53702287-8383-4a91-bd59-ac12e936844b/1798373874924-z5uelo.jpg` | 123,792 | 2026-12-27 12:17:55 |
+  | `53702287-8383-4a91-bd59-ac12e936844b/1798376065562-ftxk2g.jpg` | 270,437 | 2026-12-27 12:54:26 |
+  | `53702287-8383-4a91-bd59-ac12e936844b/1798377105309-hqzojt.jpg` | 248,760 | 2026-12-27 13:11:46 |
+
+  - 참조 중(건드리지 않음) 2개: `53702287-8383-4a91-bd59-ac12e936844b/1798373950328-qim6k8.jpg`(123,792 bytes, 패스포트 NO.002 토실이 + 사진 행 공용), `53702287-8383-4a91-bd59-ac12e936844b/1798426272010-iega5u.jpg`(259,735 bytes, 사진 행 1건)
+  - 고아 판정 기준: `storage.objects where bucket_id = 'parrot-media'` 의 `name` 이 `passports.img_url`·`photos.img_url` 어느 값에도 `%/parrot-media/<name>` 로 포함되지 않는 객체 (`public` 에서 `img_url` 을 가진 컬럼은 이 두 테이블뿐임을 `information_schema.columns` 로 확인)
+- **검증(QuickJS + 모의 Supabase 클라이언트, `.sec4_work/test_delete_storage_cleanup.py` 29/29 PASS)**:
+  - `deletePhoto`: 참조 0 → 두 테이블 count 후 `remove([path])`·warn 없음 · 패스포트와 공유(참조 1) → remove 안 함 · 다른 사진과 공유 → remove 안 함 · passports/photos count 오류 → remove 안 함 · count null → remove 안 함 · `remove()` 빈 배열/다른 이름/null → warn + 삭제 성공 유지 · `remove()` 오류/예외 → warn + 성공 유지 · `everyparrot.com/images/` → count·remove 모두 생략 · 다른 호스트 같은 경로 → 생략 · 폴더 ≠ 행 `user_id` → 생략 · 다른 버킷/`%2e%2e`/`%2F`/잘못된 인코딩 → 생략 · DB 삭제 0행 → `ok:false`, count·remove 없음 · 사전 조회 오류 → 삭제는 진행, remove 없음 · 2번째 인자 URL 은 행 `img_url` 이 null 일 때만 쓰고 DB 값이 있으면 DB 값 우선 · 쿼리 문자열 제거·`%20` 디코딩
+  - `deletePassport`: 패스포트 자체 + 연결 사진 2장 → 3개 경로 remove, 다른 패스포트 사진은 유지(캐스케이드) · 같은 URL 중복 후보 → 참조 2회 조회 후 1회만 remove · 연결 사진이 다른 패스포트와 공유 → 그 파일은 유지하고 자기 파일만 remove · `everyparrot.com/images/` 정적 패스포트 이미지 → 건드리지 않고 연결 사진만 remove · 연결 사진 조회 오류 → 자기 파일만 remove + warn · DB 삭제 0행 → `ok:false`, remove 없음 · 연결 사진이 남의 폴더 → 생략 · count 오류 → 전부 유지 + warn · `remove()` 빈 배열 3건 → warn 3건 + 성공 유지
+  - QuickJS `new Function()` 문법검사 `client.js` OK · `privacy.html` HTML 파서 오류 0
+- **검증 못 한 것**: 실제 로그인 세션으로 `deletePhoto`/`deletePassport` → Storage `.remove()` 가 파일을 정말 지우는 엔드투엔드 확인(실사용 세션 없음). 또 RLS 상 `count` 는 내가 볼 수 있는 행만 세므로, 남의 비공개(pending) 행이 같은 `img_url` 을 참조하는 교차 소유 상황은 클라이언트가 못 볼 수 있음(앱 정상 흐름에서는 생기지 않고, 폴더 ≠ `user_id` 인 파일은 애초에 삭제 대상에서 제외하므로 남의 파일이 지워지는 일은 없음)
+
+### D. 개인정보처리방침 (`angster-web/privacy.html`, 시행일 2026-12-27 유지)
+- KO 1번: `소셜 로그인(Google 등)` → **`소셜 로그인(Google, 카카오)`**
+- KO 2번: `<li>가입 환영 메일 발송</li>` 추가
+- EN 2번: `<li>Sending a welcome email when you sign up</li>` 추가
+- KO 머리말: `시행일: 2026-12-27 · 최종 수정일: 2026-12-28 · 문의: …` / EN 머리말: `Effective Date: December 27, 2026 · Last updated: 2026-12-28 · Contact: …`
+- 기존 섹션 4 Resend 문장(KO `가입 환영 메일 발송을 위해 회원 이메일 주소가 Resend(도쿄 ap-northeast-1 리전)로 전달됩니다.` / EN `Your email address is passed to Resend (Tokyo ap-northeast-1 region) solely to deliver the welcome email upon sign-up.`)와 GA4 문단은 그대로 유지
 
 ## NO. 001 앵스터 패스포트 (2026-12-27 DB 등록)
 - `public.passports` 에 관리자(leenamil@gmail.com) 소유 `no_seq = 0` 행으로 등록 (`angster-web/supabase/add-no001-angster.sql`, `status='approved'`, `ai_consent=true`, `img_url='https://everyparrot.com/images/passport-angster-001.jpg'`). 화면 번호 = `no_seq + 1` → NO. 001
@@ -167,7 +219,9 @@ revoke all on function public.reward_referral_passport_approved() from public, a
 - `parrot-media` (`Public`) — 2026-12-28 보강:
   - `file_size_limit = 1048576` (**1MB**) · `allowed_mime_types = ['image/jpeg','image/png','image/webp']` (svg/html 등 차단)
   - 업로드 정책 `Users upload to their own parrot-media folder` (INSERT, `authenticated`): `bucket_id = 'parrot-media'` AND `(storage.foldername(name))[1] = auth.uid()::text` — **내 폴더 `<내 uuid>/<filename>` 에만** 업로드 가능
-  - 삭제 정책 `parrot_media_delete_own_or_admin` (DELETE, `authenticated`): `bucket_id = 'parrot-media'` AND `((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — **내 폴더 파일 또는 관리자만 삭제** (2026-12-28 실DB 확인·같은 정의로 재생성). 사진 삭제(`client.js` `deletePhoto`)는 DB 행 삭제 후 이 정책으로 실제 Storage 파일까지 지운다
+  - 삭제 정책 `parrot_media_delete_own_or_admin` (DELETE, `authenticated`): `bucket_id = 'parrot-media'` AND `((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — **내 폴더 파일 또는 관리자만 삭제** (2026-12-28 실DB 확인·같은 정의로 재생성). 사진·패스포트 삭제(`client.js` `deletePhoto`·`deletePassport`)는 DB 행 삭제 후 공유 참조 0을 확인하고 이 정책으로 실제 Storage 파일까지 지운다
+  - **SELECT 정책 없음** (2026-12-28 실DB 확인: `storage.objects` 에 SELECT 정책 0개) — `parrot-media` 는 Public 버킷이라 공개 URL 조회는 정책 없이 동작
+  - 고아 파일 8개(1,270,185 bytes)는 목록만 기록하고 **삭제하지 않음** — 위 '베타 전 마감 잔여 보강(C·D·B)' 참고
   - 1MB 근거: 실측 업로드 10장 93~270KB(최대 264KB), 앱 압축(긴 변 ≤1280px, q0.8→300KB 초과 시 q0.68)의 최악(랜덤 노이즈 1280px)도 q0.68 = 877KB → 정상 압축 사진은 1MB 아래
 
 ## 친구 초대 링크 — 2단계 리워드 (Referral, 2026-12-28 적용 · `add-referrals.sql`)
@@ -193,8 +247,8 @@ revoke all on function public.reward_referral_passport_approved() from public, a
 - 2026-12-28 하루 한도를 3명 → **100명**으로 바꾸려면: `claim_referral` 안의 `if v_today_cnt >= 100 then` 숫자, `index.html` 의 `EP_REF_DAILY_CAP = 100` 과 `mypage_invite_rules` i18n 문구(하루 100명 / up to 100/day), `client.js` 의 `REF_DAILY_CAP = 100` 을 함께 수정
 
 ## 사이트 파일
-- `supabase/client.js?v=7` — Supabase 인증/데이터/저장소/친구 초대 클라이언트 (index.html 하단에서 로드). 2026-12-28 `deletePhoto()` 가 사진 삭제 시 `parrot-media` 실제 파일도 지우도록 보강(같은 파일, `?v=7` 유지)
-- `privacy.html` — 개인정보처리방침(KO·EN). 2026-12-28 섹션 4 에 Resend 위탁 문구 추가
+- `supabase/client.js?v=8` — Supabase 인증/데이터/저장소/친구 초대 클라이언트 (index.html 하단에서 로드). 2026-12-28 밤 `deletePhoto()`·`deletePassport()` 가 DB 삭제 후 `parrot-media` 실제 파일을 **공유 참조 0 확인 뒤에만** 지우도록 보강, `index.html` 태그를 `?v=8` 로 올림
+- `privacy.html` — 개인정보처리방침(KO·EN). 2026-12-28 섹션 4 Resend 위탁 문구 추가 → 같은 날 밤 KO 1번 `(Google, 카카오)`, KO·EN 2번 가입 환영 메일 발송 항목, 머리말 최종 수정일(`최종 수정일: 2026-12-28` / `Last updated: 2026-12-28`) 추가
 - `index.html` — 실DB 모드 + 오프라인 체험 모드(localStorage) 자동 폴백
 
 ## 새 가입 환영 메일 자동 발송 (2026-12-28 연결)
