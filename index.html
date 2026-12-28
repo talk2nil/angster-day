@@ -1249,6 +1249,40 @@ html, body {
   cursor: pointer;
   white-space: nowrap;
 }
+/* 🔒 비로그인(게스트) 댓글 잠금: 입력칸·등록 버튼 비활성 + 흐린 스타일, 입력칸 바로 아래 안내 */
+.comment-input:disabled {
+  background: var(--bg);
+  color: var(--muted);
+  border-color: var(--line);
+  opacity: 0.72;
+  -webkit-text-fill-color: var(--muted);
+  cursor: not-allowed;
+}
+.comment-submit:disabled {
+  background: rgba(42, 30, 18, 0.16);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.9;
+  box-shadow: none;
+}
+.comment-login-note {
+  margin: -2px 0 8px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(217, 78, 0, 0.4);
+  border-radius: 10px;
+  background: rgba(217, 78, 0, 0.07);
+  color: #9A4208;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.comment-login-note[hidden] { display: none; }
+@media (prefers-color-scheme: dark) {
+  .comment-submit:disabled { background: rgba(255, 243, 224, 0.14); color: var(--muted); }
+  .comment-login-note { background: rgba(255, 159, 28, 0.08); border-color: rgba(255, 159, 28, 0.4); color: #FFC46B; }
+}
 .comment-list {
   list-style: none;
   margin: 0;
@@ -3859,9 +3893,10 @@ html[lang="en"] .tab { letter-spacing: 0; }
           <span class="comment-count-meta" id="commentCharCount">0/30자</span>
         </div>
         <form class="comment-form" id="commentForm" novalidate>
-          <input class="comment-input" id="commentInput" type="text" maxlength="30" placeholder="따뜻한 한 줄을 남겨 보세요 (30자)" data-i18n-placeholder="comment_placeholder" autocomplete="off">
-          <button class="comment-submit" type="submit" data-i18n="comment_submit">등록</button>
+          <input class="comment-input" id="commentInput" type="text" maxlength="30" placeholder="따뜻한 한 줄을 남겨 보세요 (30자)" data-i18n-placeholder="comment_placeholder" autocomplete="off" disabled>
+          <button class="comment-submit" id="commentSubmitBtn" type="submit" data-i18n="comment_submit" disabled>등록</button>
         </form>
+        <p class="comment-login-note" id="commentLoginNote" role="note" data-i18n="comment_login_note">로그인한 후에 댓글을 쓸 수 있어요.</p>
         <ul class="comment-list" id="commentList"></ul>
       </div>
     </div>
@@ -4260,6 +4295,7 @@ const EP_I18N = {
   comment_head: { ko: "한 줄 댓글 {0}", en: "Comments {0}" },
   comment_placeholder: { ko: "따뜻한 한 줄을 남겨 보세요 (30자)", en: "Leave a warm one-liner (30 chars)" },
   comment_submit: { ko: "등록", en: "Post" },
+  comment_login_note: { ko: "로그인한 후에 댓글을 쓸 수 있어요.", en: "Sign in to post a comment." },
   char_count: { ko: "{0}/30자", en: "{0}/30" },
   upload_title: { ko: "내 앵무새 패스포트 만들기", en: "Create Parrot Passport" },
   upload_sub: { ko: "사진과 소개를 올리면 패스포트는 관리자 승인 뒤 공개되고, 첫 사진은 사진첩에 바로 공개돼요.", en: "Add a photo and short intro — your passport appears after admin approval, and your first photo goes live in the gallery right away." },
@@ -4861,6 +4897,7 @@ function applyLanguage() {
   updateDailyNotices();
   refreshOpenModalsLang();
   applyPhotoStatusLang();
+  if (typeof syncCommentAuthUI === "function") syncCommentAuthUI();
 }
 
 function setSiteLang(lang, opts) {
@@ -5265,6 +5302,7 @@ function setAuthRole(role) {
   renderGallery();
   renderAdminPanel();
   renderMyPage();
+  if (typeof syncCommentAuthUI === "function") syncCommentAuthUI();
   if (role !== "admin" && document.getElementById("panel-admin").classList.contains("active")) {
     setTab("gallery");
   }
@@ -5761,6 +5799,7 @@ function openModal(post) {
   updateModalPhotoLink(post);
   updateModalLike();
   renderModalComments(activePostType, activePostTargetId);
+  syncCommentAuthUI();
   const cInput = document.getElementById("commentInput");
   const cCount = document.getElementById("commentCharCount");
   if (cInput) cInput.value = "";
@@ -5845,6 +5884,23 @@ if (modalShareBtn) {
 const commentFormEl = document.getElementById("commentForm");
 const commentInputEl = document.getElementById("commentInput");
 const commentCharEl = document.getElementById("commentCharCount");
+function canPostComment() {
+  return getAuthRole() !== "guest";
+}
+/* 로그인 상태·언어 변경 때 댓글 입력칸/등록 버튼 disabled와 안내 문구 표시를 한 번에 맞춘다 */
+function syncCommentAuthUI() {
+  const form = document.getElementById("commentForm");
+  if (!form) return;
+  const input = document.getElementById("commentInput");
+  const submit = document.getElementById("commentSubmitBtn") || form.querySelector(".comment-submit");
+  const note = document.getElementById("commentLoginNote");
+  const allowed = canPostComment();
+  const busy = !!(submit && submit.dataset && submit.dataset.busy === "1");
+  if (input) input.disabled = !allowed;
+  if (submit) submit.disabled = !allowed || busy;
+  if (note) note.hidden = allowed;
+}
+syncCommentAuthUI();
 if (commentInputEl && commentCharEl) {
   commentInputEl.addEventListener("input", () => {
     commentCharEl.textContent = T("char_count", commentInputEl.value.length);
@@ -5861,12 +5917,13 @@ if (commentFormEl && commentInputEl) {
     if (!activePostId) return;
     const text = commentInputEl.value.trim().slice(0, 30);
     if (!text) return;
+    if (!canPostComment()) { syncCommentAuthUI(); promptLogin(T("msg_login_comment")); return; }
     if (EP_STATE.live) {
-      if (!EP_STATE.session) { promptLogin(T("msg_login_comment")); return; }
       const submitBtn = commentFormEl.querySelector(".comment-submit");
-      if (submitBtn) submitBtn.disabled = true;
+      if (submitBtn) { submitBtn.dataset.busy = "1"; submitBtn.disabled = true; }
       const res = await window.EP_SUPABASE.createComment({ target_type: activePostType, target_id: String(activePostTargetId), author_name: getCommentAuthorLabel(), body: text });
-      if (submitBtn) submitBtn.disabled = false;
+      if (submitBtn) { delete submitBtn.dataset.busy; }
+      syncCommentAuthUI();
       if (!res || !res.ok) { alert((res && res.message) || T("msg_comment_fail")); return; }
       commentInputEl.value = "";
       if (commentCharEl) commentCharEl.textContent = T("char_count", 0);
@@ -8540,6 +8597,7 @@ function refreshAllViews() {
   renderBoard();
   renderMyPage();
   updateDailyNotices();
+  if (typeof syncCommentAuthUI === "function") syncCommentAuthUI();
   if (modal.classList.contains("open") && activePostId) {
     updateModalLike();
     renderModalComments(activePostType, activePostTargetId);

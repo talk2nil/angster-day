@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>EP comment 390 check harness (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #2b2b2b; }
+  #wrap { width: 390px; height: 812px; margin: 0 auto; }
+  iframe { width: 390px; height: 812px; border: 0; background: #fff; display: block; }
+</style></head>
+<body>
+<div id="wrap"><iframe id="f" src="/index.html?tab=gallery"></iframe></div>
+<script>
+  window.__errs = [];
+  window.__install = function () {
+    var f = document.getElementById("f");
+    try {
+      var w = f.contentWindow;
+      w.addEventListener("error", function (e) { window.__errs.push("error: " + (e.message || e.type) + " @" + (e.filename || "") + ":" + (e.lineno || "")); });
+      w.addEventListener("unhandledrejection", function (e) { window.__errs.push("unhandledrejection: " + String((e.reason && e.reason.message) || e.reason)); });
+      var ce = w.console.error.bind(w.console);
+      w.console.error = function () { window.__errs.push("console.error: " + Array.prototype.map.call(arguments, String).join(" ")); ce.apply(null, arguments); };
+      window.__installed = true;
+    } catch (err) { window.__errs.push("install failed: " + err); }
+  };
+  document.getElementById("f").addEventListener("load", function () { window.__install(); });
+</script>
+</body></html>
