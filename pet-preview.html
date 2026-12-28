@@ -14,6 +14,7 @@ iframe{width:390px;height:844px;border:0;border-radius:28px;background:#FFF6E6;b
   var src = "/?tab=pet";
   if (q.get("lang")) src += "&lang=" + encodeURIComponent(q.get("lang"));
   if (q.get("pet")) src += "&pet=" + encodeURIComponent(q.get("pet"));
+  src += "&v=" + Date.now();
   fr.src = src;
   var scrollY = parseInt(q.get("y") || "430", 10);
   var demo = q.get("demo") || "";
