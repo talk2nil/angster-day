@@ -4150,6 +4150,7 @@ function statusLabel(status) {
   if (s === "회원 사진") return "Member Photo";
   if (s === "승인 대기") return "Pending approval";
   if (s === "AI 샘플") return "AI sample";
+  if (s === "회원 합동 영상") return "Member collab";
   return s;
 }
 function postTitle(post) { return siteLang === "en" && post.titleEn ? post.titleEn : (post.title || ""); }
@@ -4400,6 +4401,20 @@ const POSTS = [
 ];
 
 const COLLAB_POSTS = [
+  {
+    id: "collab-tosili-angster",
+    date: "2026-12-28",
+    title: "NO. 002 토실이 × NO. 001 앵스터 · \"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\"",
+    desc: "우리 사이트 첫 회원 신청 합동 영상! 카이큐 토실이(NO. 002)가 썬코뉴어 앵스터(NO. 001)에게 \"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\" 하고 장난스럽게 말하며 머리를 갸웃하는 귀여운 AI 합동 영상이에요.",
+    titleEn: "NO. 002 Tosili × NO. 001 Angster · \"You're really pretty, just not as pretty as me~ lol\"",
+    descEn: "Our first member-requested collab video! Tosili the Caique (NO. 002) tilts her head and playfully tells Angster the Sun Conure (NO. 001), \"You're really pretty, just not as pretty as me~ lol\" in this cute AI collab video.",
+    img: "images/collab-tosili-angster-2026-12-28.jpg",
+    video: "videos/collab-tosili-angster-2026-12-28.mp4",
+    duration: "8초",
+    durationEn: "8s",
+    status: "회원 합동 영상",
+    isCollab: true
+  },
   {
     id: "collab-dogfood",
     date: "2026-12-26",
