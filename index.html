@@ -4566,6 +4566,8 @@ const EP_I18N = {
   mypage_invite_title: { ko: "친구 초대하기", en: "Invite Friends" },
   mypage_invite_copy: { ko: "복사", en: "Copy" },
   mypage_invite_copied: { ko: "복사됐어요!", en: "Copied!" },
+  mypage_invite_message: { ko: "🦜 EveryParrot에 초대해요! 우리 집 앵무새 패스포트 만들고, AI 영상 친구·돌보기 게임도 같이 놀아요 😊", en: "🦜 You're invited to EveryParrot! Create your parrot's passport, make AI video friends, and play together 😊" },
+  mypage_invite_msg_copied: { ko: "초대 메시지가 복사됐어요!", en: "Invite message copied!" },
   mypage_invite_copy_fail: { ko: "링크를 길게 눌러 복사해 주세요.", en: "Press and hold the link to copy it." },
   mypage_invite_rules: { ko: "가입 완료 +5점 (하루 100명) · 패스포트 승인 +10점!", en: "Signup +5 pts (up to 100/day) · Passport approved +10 pts!" },
   mypage_invite_stat_signups: { ko: "가입", en: "Joined" },
@@ -7969,9 +7971,11 @@ function copyInviteLink(btn) {
     if (el) url = (el.textContent || "").trim();
   }
   if (!url) return;
+  // 링크만이 아니라 초대 메시지 + 링크를 함께 복사해요
+  var text = T("mypage_invite_message") + "\n" + url;
   function done(ok) {
     if (!ok) { showMpToast(T("mypage_invite_copy_fail")); return; }
-    showMpToast(T("mypage_invite_copied"));
+    showMpToast(T("mypage_invite_msg_copied"));
     if (btn) {
       var label = btn.querySelector(".mp-invite-copy-label");
       btn.classList.add("is-copied");
@@ -7986,8 +7990,8 @@ function copyInviteLink(btn) {
     var ok = false;
     try {
       var ta = document.createElement("textarea");
-      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
       ok = document.execCommand("copy");
       document.body.removeChild(ta);
     } catch (e) {}
@@ -7995,7 +7999,7 @@ function copyInviteLink(btn) {
   }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { legacyCopy(); });
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacyCopy(); });
       return;
     }
   } catch (e) {}
