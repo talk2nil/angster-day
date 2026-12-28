@@ -4700,6 +4700,7 @@ function realPhotoToPost(row, passportMap) {
     realId: row.id,
     userId: row.user_id,
     date: String(row.created_at || "").slice(0, 10),
+    createdAt: row.created_at || "",
     title: row.title || "",
     desc: cap.desc,
     photoLink: cap.link,
@@ -4785,9 +4786,29 @@ function loadPreviewPhotos() {
 function savePreviewPhotos(list) {
   localStorage.setItem(LOCAL_PHOTOS_KEY, JSON.stringify(list));
 }
+/* ===== 사진첩 정렬: 항상 최신순 =====
+   공개(대기 아님) 항목 먼저 → 날짜(date) 내림차순 → 같은 날은 생성 시각(createdAt/created_at) 내림차순.
+   날짜가 같은 정적 글과 회원 사진은 시각이 늦은 쪽이 위로 오고, 완전히 같으면 원래 순서 유지. */
+function galleryStamp(post) {
+  if (!post) return 0;
+  const raw = post.createdAt || post.created_at || post.date || "";
+  if (!raw) return 0;
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(String(raw)) ? String(raw) + "T00:00:00Z" : String(raw);
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
+}
+function compareGalleryPosts(a, b) {
+  const pa = a && a.pending ? 1 : 0;
+  const pb = b && b.pending ? 1 : 0;
+  if (pa !== pb) return pa - pb;
+  const da = String((a && a.date) || "");
+  const db = String((b && b.date) || "");
+  if (da !== db) return db.localeCompare(da);
+  return galleryStamp(b) - galleryStamp(a);
+}
 function allPosts() {
   const custom = getAllPhotoPosts();
-  return [...custom, ...POSTS];
+  return [...custom, ...POSTS].sort(compareGalleryPosts);
 }
 function nextPassportNumber() {
   return getAllPassports().length + 2;
@@ -5047,8 +5068,8 @@ function renderGalleryInto(targetEl, items) {
 }
 
 function renderGallery() {
-  const ordered = [...allPosts()].sort((a, b) => Number(Boolean(a.pending)) - Number(Boolean(b.pending)));
-  renderGalleryInto(grid, ordered);
+  /* allPosts()가 이미 최신순 정렬(날짜 desc → created_at desc) */
+  renderGalleryInto(grid, allPosts());
   renderGalleryInto(collabGrid, COLLAB_POSTS);
 }
 
@@ -5568,6 +5589,7 @@ uploadForm.addEventListener("submit", async (e) => {
     photos.unshift({
       id: "preview-" + Date.now(),
       date: today,
+      createdAt: new Date().toISOString(),
       title: T("photo_first_greeting_no", petName, noLabel),
       desc: petIntro,
       img: dataUrl,
@@ -6689,6 +6711,7 @@ photoUploadForm.addEventListener("submit", async (e) => {
     photos.unshift({
       id: "preview-" + Date.now(),
       date: new Date().toISOString().slice(0, 10),
+      createdAt: new Date().toISOString(),
       title: titleRaw,
       desc: desc || T("photo_default_desc", passport.name),
       photoLink: previewCap.link,
