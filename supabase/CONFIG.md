@@ -150,28 +150,20 @@ revoke all on function public.reward_referral_passport_approved() from public, a
 - `deletePhoto(id, imageUrl?)` — 삭제 전 `photos.select("img_url, user_id").eq("id", id).maybeSingle()` 로 주소·주인 확보(**2번째 인자 URL 은 행에 `img_url` 이 없을 때만 대체용**, `user_id` 는 DB 행 값만 신뢰) → DB 삭제 성공 → 참조검사 → `remove()`
 - `deletePassport(id)` — 삭제 전 `passports.select("img_url, user_id").eq("id", id).maybeSingle()` + `photos.select("img_url, user_id").eq("passport_id", id)` 로 **패스포트 자체 `img_url` 과 연결 사진 행들의 `img_url`·`user_id`** 를 함께 수집(패스포트를 지우면 연결 사진 행은 FK `ON DELETE CASCADE` 로 함께 지워짐 — 실DB 제약 `photos_passport_id_fkey … ON DELETE CASCADE` 확인) → DB 삭제 성공 → 후보마다 참조검사 → `remove()`
 - `index.html` 스크립트 태그: `supabase/client.js?v=7` → **`supabase/client.js?v=8`**
-- **`storage.objects` 정책 실DB 확인(2026-12-28, `parrot-media` 관련 전부)**:
+- **`storage.objects` 정책 실DB 확인(2026-12-28, `parrot-media` 관련 전부 — `add-storage-select-policy.sql` 적용 후)**:
   | 정책 | cmd | 역할 | 식 |
   |---|---|---|---|
+  | `parrot_media_select_own_or_admin` | SELECT | authenticated | `bucket_id = 'parrot-media' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` |
   | `parrot_media_delete_own_or_admin` | DELETE | authenticated | `bucket_id = 'parrot-media' AND ((storage.foldername(name))[1] = auth.uid()::text OR is_admin())` |
   | `Users upload to their own parrot-media folder` | INSERT | authenticated | `bucket_id = 'parrot-media' AND (storage.foldername(name))[1] = auth.uid()::text` |
-  - **SELECT 정책은 `storage.objects` 전체에 0개** (공개 버킷이라 공개 URL 다운로드·`getPublicUrl` 은 정책 없이 동작하고 앱은 `storage.from().list()` 를 쓰지 않음). Storage API `remove()` 가 내부적으로 `DELETE … RETURNING` 을 쓰면 SELECT 정책이 없을 때 실제로는 지워졌어도 반환 `data` 가 빈 배열로 올 수 있어, 클라이언트는 그때 `console.warn` 만 남기고 삭제는 성공 처리한다
-- **parrot-media 고아 파일 목록·개수 (2026-12-28 19:2x KST, 읽기 전용 조회 — 하나도 지우지 않음, 승인 전 삭제 금지)**:
-  - 버킷 객체 **10개** 중 `passports.img_url`·`photos.img_url` 어디서도 참조하지 않는 고아 **8개** (합계 **1,270,185 bytes**):
-
-  | 파일 (`parrot-media/` 이후 경로) | 크기(bytes) | 업로드 시각(UTC) |
-  |---|---:|---|
-  | `f28f450e-4366-497e-aee0-8e5458930d83/1798372172841-n78ais.jpg` | 162,924 | 2026-12-27 11:49:34 |
-  | `f28f450e-4366-497e-aee0-8e5458930d83/1798372272313-y2lxqg.jpg` | 92,896 | 2026-12-27 11:51:13 |
-  | `53702287-8383-4a91-bd59-ac12e936844b/1798373561607-ms8yfr.jpg` | 123,792 | 2026-12-27 12:12:43 |
-  | `53702287-8383-4a91-bd59-ac12e936844b/1798373667154-2nm53m.jpg` | 123,792 | 2026-12-27 12:14:28 |
-  | `53702287-8383-4a91-bd59-ac12e936844b/1798373871366-qdl04u.jpg` | 123,792 | 2026-12-27 12:17:52 |
-  | `53702287-8383-4a91-bd59-ac12e936844b/1798373874924-z5uelo.jpg` | 123,792 | 2026-12-27 12:17:55 |
-  | `53702287-8383-4a91-bd59-ac12e936844b/1798376065562-ftxk2g.jpg` | 270,437 | 2026-12-27 12:54:26 |
-  | `53702287-8383-4a91-bd59-ac12e936844b/1798377105309-hqzojt.jpg` | 248,760 | 2026-12-27 13:11:46 |
-
-  - 참조 중(건드리지 않음) 2개: `53702287-8383-4a91-bd59-ac12e936844b/1798373950328-qim6k8.jpg`(123,792 bytes, 패스포트 NO.002 토실이 + 사진 행 공용), `53702287-8383-4a91-bd59-ac12e936844b/1798426272010-iega5u.jpg`(259,735 bytes, 사진 행 1건)
+  - **SELECT 정책 `parrot_media_select_own_or_admin` 추가(2026-12-28, `angster-web/supabase/add-storage-select-policy.sql` — 멱등 `drop policy if exists` + `create policy`)**: 내 폴더(첫 폴더 = `auth.uid()::text`) 또는 관리자(`public.is_admin()`)만 `parrot-media` 객체를 조회(목록·메타데이터)할 수 있다. 공개 버킷이라 공개 URL 다운로드·`getPublicUrl` 은 이 정책과 무관하게 그대로 동작하고, 앱은 `storage.from().list()` 를 쓰지 않는다. Storage API `remove()` 는 내부적으로 `DELETE … RETURNING` 을 쓰므로 **이 SELECT 정책이 있어야 지워진 객체가 반환 `data` 에 제대로 들어온다** — 정책이 없으면 실제로는 지워졌어도 반환 `data` 가 빈 배열로 올 수 있어 클라이언트는 `console.warn` 만 남기고 삭제를 성공 처리한다(이전 판에 적은 'SELECT 정책 없어도 지워짐' 설명은 반환값 확인이 안 된다는 점에서 부정확했다). 실DB `pg_policies` 확인: SELECT 정책 1개(`parrot_media_select_own_or_admin`, authenticated, `bucket_id = 'parrot-media'::text AND ((storage.foldername(name))[1] = (auth.uid())::text OR is_admin())`)
+- **parrot-media 고아 파일 정리 (2026-12-28 밤 KST, 남일님 승인 후 삭제 완료)**:
+  - 삭제 전 실DB 재확인(읽기 전용): 버킷 객체 **10개** 중 `passports.img_url`·`photos.img_url` 참조가 모두 **0** 인 고아 **8개**(합계 **1,270,185 bytes**), 참조 중 2개(패스포트·사진 공용 1개, 사진 1개)
+  - 고아 8개는 **Supabase Storage REST API**(`DELETE /storage/v1/object/parrot-media` + `{"prefixes":[…]}`)로 삭제 — `storage.objects` 에 직접 SQL `DELETE` 하지 않음(실제 파일 blob 까지 지워지도록). 응답 200 · 삭제된 객체 8개 반환
+  - 삭제 후 실DB 확인: `storage.objects` (`bucket_id = 'parrot-media'`) **2개** (10 → 2), 고아 **0개**
+  - 삭제 후 HTTP 확인: NO. 001 앵스터 패스포트 이미지(`everyparrot.com/images/passport-angster-001.jpg`) **200** · NO. 002 토실이 패스포트 이미지 **200** · 참조 중 사진 2건 **200** · 삭제한 고아 표본 공개 URL **400**(Storage 에서 찾을 수 없음)
   - 고아 판정 기준: `storage.objects where bucket_id = 'parrot-media'` 의 `name` 이 `passports.img_url`·`photos.img_url` 어느 값에도 `%/parrot-media/<name>` 로 포함되지 않는 객체 (`public` 에서 `img_url` 을 가진 컬럼은 이 두 테이블뿐임을 `information_schema.columns` 로 확인)
+  - **개별 파일 경로·회원 UUID는 공개 저장소(CONFIG.md 등)에 기록하지 않는다.** (2026-12-28 이전 판에 적혀 있던 고아 8개·참조 2개의 파일 경로와 회원 UUID 는 이 문서에서 삭제함)
 - **검증(QuickJS + 모의 Supabase 클라이언트, `.sec4_work/test_delete_storage_cleanup.py` 29/29 PASS)**:
   - `deletePhoto`: 참조 0 → 두 테이블 count 후 `remove([path])`·warn 없음 · 패스포트와 공유(참조 1) → remove 안 함 · 다른 사진과 공유 → remove 안 함 · passports/photos count 오류 → remove 안 함 · count null → remove 안 함 · `remove()` 빈 배열/다른 이름/null → warn + 삭제 성공 유지 · `remove()` 오류/예외 → warn + 성공 유지 · `everyparrot.com/images/` → count·remove 모두 생략 · 다른 호스트 같은 경로 → 생략 · 폴더 ≠ 행 `user_id` → 생략 · 다른 버킷/`%2e%2e`/`%2F`/잘못된 인코딩 → 생략 · DB 삭제 0행 → `ok:false`, count·remove 없음 · 사전 조회 오류 → 삭제는 진행, remove 없음 · 2번째 인자 URL 은 행 `img_url` 이 null 일 때만 쓰고 DB 값이 있으면 DB 값 우선 · 쿼리 문자열 제거·`%20` 디코딩
   - `deletePassport`: 패스포트 자체 + 연결 사진 2장 → 3개 경로 remove, 다른 패스포트 사진은 유지(캐스케이드) · 같은 URL 중복 후보 → 참조 2회 조회 후 1회만 remove · 연결 사진이 다른 패스포트와 공유 → 그 파일은 유지하고 자기 파일만 remove · `everyparrot.com/images/` 정적 패스포트 이미지 → 건드리지 않고 연결 사진만 remove · 연결 사진 조회 오류 → 자기 파일만 remove + warn · DB 삭제 0행 → `ok:false`, remove 없음 · 연결 사진이 남의 폴더 → 생략 · count 오류 → 전부 유지 + warn · `remove()` 빈 배열 3건 → warn 3건 + 성공 유지
@@ -220,8 +212,8 @@ revoke all on function public.reward_referral_passport_approved() from public, a
   - `file_size_limit = 1048576` (**1MB**) · `allowed_mime_types = ['image/jpeg','image/png','image/webp']` (svg/html 등 차단)
   - 업로드 정책 `Users upload to their own parrot-media folder` (INSERT, `authenticated`): `bucket_id = 'parrot-media'` AND `(storage.foldername(name))[1] = auth.uid()::text` — **내 폴더 `<내 uuid>/<filename>` 에만** 업로드 가능
   - 삭제 정책 `parrot_media_delete_own_or_admin` (DELETE, `authenticated`): `bucket_id = 'parrot-media'` AND `((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — **내 폴더 파일 또는 관리자만 삭제** (2026-12-28 실DB 확인·같은 정의로 재생성). 사진·패스포트 삭제(`client.js` `deletePhoto`·`deletePassport`)는 DB 행 삭제 후 공유 참조 0을 확인하고 이 정책으로 실제 Storage 파일까지 지운다
-  - **SELECT 정책 없음** (2026-12-28 실DB 확인: `storage.objects` 에 SELECT 정책 0개) — `parrot-media` 는 Public 버킷이라 공개 URL 조회는 정책 없이 동작
-  - 고아 파일 8개(1,270,185 bytes)는 목록만 기록하고 **삭제하지 않음** — 위 '베타 전 마감 잔여 보강(C·D·B)' 참고
+  - 조회 정책 `parrot_media_select_own_or_admin` (SELECT, `authenticated`): `bucket_id = 'parrot-media'` AND `((storage.foldername(name))[1] = auth.uid()::text OR public.is_admin())` — **내 폴더 파일 또는 관리자만 조회** (2026-12-28 `add-storage-select-policy.sql` 적용·실DB 확인). `parrot-media` 는 Public 버킷이라 공개 URL 다운로드·`getPublicUrl` 은 이 정책과 무관하게 동작하며, Storage API `remove()` 의 `DELETE … RETURNING` 반환값도 이 정책으로 확인된다
+  - 고아 파일 정리 완료(2026-12-28 승인 후 Storage REST API 로 삭제): 버킷 객체 **2개** · 고아 **0개** — 개별 파일 경로·회원 UUID는 기록하지 않음 (위 '베타 전 마감 잔여 보강(C·D·B)' 참고)
   - 1MB 근거: 실측 업로드 10장 93~270KB(최대 264KB), 앱 압축(긴 변 ≤1280px, q0.8→300KB 초과 시 q0.68)의 최악(랜덤 노이즈 1280px)도 q0.68 = 877KB → 정상 압축 사진은 1MB 아래
 
 ## 친구 초대 링크 — 2단계 리워드 (Referral, 2026-12-28 적용 · `add-referrals.sql`)
