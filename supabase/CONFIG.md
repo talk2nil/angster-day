@@ -22,6 +22,13 @@
    - `public.is_admin()` 함수가 `public.admins`를 조회 (owner `leenamil@gmail.com` 시드)
    - RLS: 관리자면 `SELECT` 가능, **owner만 `INSERT`/`DELETE`** (대표 owner 행은 UI에서 해제 불가)
    - 대표 관리자가 `#panel-admin` → "관리자 명단 (N / 5명)"에서 이메일 추가/해제
+8. `public.care_progress` — 돌봐주기 게임 진행 상황 (2026-12-28 설치, `angster-web/supabase/add-care-game.sql`)
+   - 컬럼: `user_id`(PK, auth.users FK) · `points` · `monthly_points` · `points_month`('YYYY-MM') · `streak` · `last_mission_date` · `today_date` · `today_actions`(jsonb 배열: `feed`/`water`/`bath`/`clean`/`pet_head`/`kiss`/`toy`/`sleep` 8종) · `updated_at`
+   - RLS: 본인 행(또는 관리자)만 `SELECT`. **authenticated 에게는 SELECT 권한만 부여** — INSERT/UPDATE 테이블 권한 없음(직접 REST 쓰기 401). 포인트 적립은 아래 RPC로만 가능
+   - RPC `public.record_care_action(p_action text)` (security definer, **authenticated 전용**, anon REVOKE): KST(`Asia/Seoul`) 날짜 기준으로 오늘 행동 기록 → 8가지 모두 완료 && 오늘 첫 완료면 `+1점`(하루 최대 1점, 누적 점수는 안 줄어듦, 월 바뀌면 `monthly_points` 리셋, 연속일 `streak` = 어제 완료면 +1 아니면 1). 반환 JSON = `care_progress` 행 + `mission_just_completed`
+   - RPC `public.get_care_leaderboard(p_scope text default 'monthly', p_limit integer default 10)` (security definer, **anon + authenticated**): 공개 랭킹. **`user_id`·이메일·실명 미반환**. 반환 `rank, display_name(앵무새 이름/익명 집사), display_name_en(.../Parrot Friend), no_seq, country_code, points, monthly_points, streak(끊겼으면 0으로 계산), is_founder(no_seq 0~9), is_collab_star(collab_requests approved/published 출연), top_badge, badges[]`
+     - `'monthly'` = 이번 KST 달 `points_month` 일치 && `monthly_points > 0`, 정렬 `monthly_points desc, streak desc, updated_at asc`; `'all'` = `points > 0`, 정렬 `points desc, streak desc, updated_at asc`; `p_limit` 1~100 (기본 10)
+   - 배지 키: `egg`(1) 🥚 · `chick`(3) 🐣 · `feather`(7) 🪶 · `sunflower`(30) 🌻 · `crown`(100) 👑 · `rainbow`(365) 🌈 · 특별 `founder`(NO.001~010) 🛂 · `collab_star`(합동 영상 출연) 🎬
 
 ## RLS 정책 요약 (2026-12-27 갱신)
 - `passports`: 승인된 여권은 공개 / 본인·관리자만 대기·거절 행 조회 / INSERT는 본인 + `status='pending'` / UPDATE는 관리자(승인·거절) 또는 본인
@@ -43,6 +50,14 @@ grant execute on function public.is_admin() to anon, authenticated, service_role
 -- public.admins (관리자 명단)
 grant select, insert, delete on table public.admins to authenticated;
 grant all on table public.admins to service_role;
+-- public.care_progress (돌봐주기 게임, 2026-12-28 — add-care-game.sql 에 포함)
+revoke all on table public.care_progress from public, anon, authenticated;
+grant select on table public.care_progress to authenticated;   -- INSERT/UPDATE 는 일부러 안 줌 (포인트 조작 방지)
+grant all on table public.care_progress to service_role;
+revoke all on function public.record_care_action(text) from public, anon, authenticated;
+grant execute on function public.record_care_action(text) to authenticated, service_role;
+revoke all on function public.get_care_leaderboard(text, integer) from public, anon, authenticated;
+grant execute on function public.get_care_leaderboard(text, integer) to anon, authenticated, service_role;
 ```
 
 ## 작성자 이름 보호 트리거 (2026-12-27 적용)
