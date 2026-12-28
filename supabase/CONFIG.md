@@ -39,13 +39,18 @@
    - CHECK `referrals_no_self` (`inviter_id <> invitee_id`) — 본인 초대 차단
    - RLS 활성 + 정책 없음(전부 거부) + anon/authenticated 테이블 권한 회수 → REST 직접 읽기/쓰기 불가. 오직 아래 SECURITY DEFINER RPC/트리거만 변경
 
-## RLS 정책 요약 (2026-12-27 갱신)
-- `passports`: 승인된 여권은 공개 / 본인·관리자만 대기·거절 행 조회 / INSERT는 본인 + `status='pending'` / UPDATE는 관리자(승인·거절) 또는 본인
-- `photos`: **로그인한 회원은 `status='approved'`로 INSERT 가능(즉시 공개)** / 조회는 승인행 전체 공개 / DELETE는 본인 또는 관리자 / UPDATE는 관리자
+## RLS 정책 요약 (2026-12-28 보안 보강 반영 · 실DB에서 확인한 실제 정책)
+- `passports`: 승인된 여권은 공개 / 본인·관리자만 대기·거절 행 조회 / INSERT `Insert own pending passports`(본인 + `status='pending'`) / UPDATE·DELETE는 `Admin manages passports`(관리자 ALL) + `passports_delete_own_or_admin` → 회원은 UPDATE 불가, 관리자만 승인·거절·복구
+  - 2026-12-28 추가: `trg_passports_protect_fields` BEFORE UPDATE 트리거로 비관리자는 `no_seq`·`user_id`·`created_at` 을 절대 못 바꿈 (아래 "보안 보강 6종" ④)
+- `photos`: **로그인한 회원은 `photos_insert_own` 으로 INSERT(즉시 공개 `approved` 또는 `pending`)** / 조회는 `photos_select_approved_or_own`(승인행 전체 공개 + 본인·관리자) / DELETE는 `photos_owner_delete`(본인 또는 관리자) / UPDATE는 `Admin manages photos`(관리자만)
+  - `photos_insert_own` `with check`: `auth.uid() = user_id` + `status in ('approved','pending')` + (`passport_id is null` 또는 `passport_id` 가 내 패스포트 `p.user_id = auth.uid()`, 상태 무관 — 신청 직후 `pending` 패스포트의 첫 사진도 저장됨)
   - 사진 삭제는 갤러리 사진 상세 `#modal`의 "이 사진 삭제하기" 버튼(본인·관리자에게만 표시)
-- `board_posts`, `comments`, `likes`: 조회 전체 공개 / 작성·좋아요는 로그인 본인 / 삭제는 본인 또는 관리자
-- `collab_requests`: `published` 또는 본인·관리자만 조회 / INSERT 본인 + `pending` / UPDATE 관리자
-- 관리자 판정은 `client.rpc('is_admin')` (실패 시 `leenamil@gmail.com` 이메일로 폴백)
+- `board_posts`, `comments`, `likes`: 조회 전체 공개 / 작성·좋아요는 로그인 본인 / 삭제는 본인 또는 관리자 / 관리자 `Admin manages ...` ALL
+- `collab_requests`: `collab_select_public_or_own`(`approved`·`published` 또는 본인·관리자) / INSERT `collab_insert_own`(`auth.uid() = user_id` + `status='pending'` + 내 패스포트가 `approved` + 상대 패스포트가 `approved`·`ai_consent = true`·`user_id <> auth.uid()`) / UPDATE·DELETE 관리자 + `collab_delete_own_or_admin`
+- `care_progress`: `care_progress_select_own_or_admin` 만 남김. 쓰기 정책(`care_progress_insert_own`, `care_progress_update_own`)은 2026-12-28 제거 — 점수는 RPC로만
+- 관리자 판정은 `public.is_admin()` — **실DB 확인(2026-12-28): `LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''`, `public.admins` 테이블에서 `lower(auth.jwt()->>'email') = email` 존재 여부** (`client.rpc('is_admin')`, 실패 시 `leenamil@gmail.com` 이메일로 폴백)
+- 실DB 모든 테이블 RLS 활성화. `anon` 은 SELECT 만(공개 정책이 허용하는 행만), INSERT/UPDATE/DELETE 는 401/42501
+- 라이브 실DB 활성 트리거(2026-12-28 확인): `trg_board_public_author`, `trg_comments_public_author`(작성자 이름 보호) · `trg_passports_referral_reward`(초대 +10점) · `trg_auth_users_welcome_email`(환영 메일) · `trg_max_admins`(관리자 5명) · **신규** `trg_photos_daily_limit`, `trg_board_daily_limit`, `trg_collab_daily_limit`(하루 한도) · `trg_passports_protect_fields`(패스포트 번호 보호)
 
 ## Data API GRANT (Supabase 2026-10-30 기본값 변경 대응 — 1회 실행 완료)
 새 프로젝트는 `public` 테이블이 Data API에 자동 노출되지 않으므로 아래 GRANT가 필요합니다 (RLS는 별도로 그대로 유지).
@@ -86,6 +91,26 @@ revoke all on function public.reward_referral_passport_approved() from public, a
 - 어떤 경로로 저장하든 `author_name`을 서버에서 다시 계산: 공지/관리자 댓글 → `운영진`, 그 외 → 승인 패스포트 이름(없으면 대기 패스포트 이름, 없으면 `익명 집사`)
 - 기존 행 정리 UPDATE 포함 (`angster-web/supabase/fix-public-author-name.sql`). 해당 파일의 함수는 comments 테이블에 category 컬럼이 없는 문제를 피하도록 중첩 IF로 수정된 버전(2026-12-27)
 
+## 보안 보강 6종 (2026-12-28 적용 완료 · `add-security-hardening.sql`)
+시큐어코딩 점검(`🛡️-everyparrot-시큐어코딩-보안-점검`, 2026-12-28)의 권장 SQL 6가지를 실DB(`kwcxpgykzfjeqhhtywhu`)에 적용. 정상 회원 흐름 변경 없음.
+
+| # | 항목 | 실DB 객체 | 내용 |
+|---|---|---|---|
+| ① | 하루 한도 서버 강제 | `public.enforce_daily_post_limits()` (SECURITY DEFINER, `set search_path = public`, anon/authenticated EXECUTE 회수) + `trg_photos_daily_limit`(photos) · `trg_board_daily_limit`(board_posts) · `trg_collab_daily_limit`(collab_requests) `BEFORE INSERT` | 사진 5 / 글 10 / 합동 신청 3 (KST `Asia/Seoul` 자정 기준, `public.is_admin()` 예외). 회원 JWT 요청은 `created_at := now()` 로 고정해 날짜 위조 우회 차단. 같은 회원 동시 요청은 `pg_advisory_xact_lock`으로 직렬화 |
+| ② | 합동 신청 서버 검증 | 정책 `collab_insert_own` (INSERT, authenticated) — 옛 `Insert own pending collab requests` 제거 | `auth.uid() = user_id`, `status='pending'`, 내 패스포트가 내 것+`approved`, 상대 패스포트가 `approved`+`ai_consent=true`+`user_id <> auth.uid()` |
+| ③ | 저장소 버킷 강화 | `storage.buckets` parrot-media: `file_size_limit = 1048576`(1MB), `allowed_mime_types = ['image/jpeg','image/png','image/webp']` + 정책 `Users upload to their own parrot-media folder`(INSERT authenticated: `bucket_id='parrot-media'` AND `(storage.foldername(name))[1] = auth.uid()::text`) | 형식·용량·내 폴더 검사. 기존 업로드 정책과 같은 정의(이름 유지) |
+| ④ | 패스포트 고정 필드 보호 | `public.protect_passport_fields()` + `trg_passports_protect_fields` BEFORE UPDATE on `passports` | 비관리자는 `no_seq`·`user_id`·`created_at` 변경 불가(트리거가 OLD 값으로 되돌림). 관리자는 가능 |
+| ⑤ | 사진 연결 패스포트 검증 | 정책 `photos_insert_own` (INSERT, authenticated) — 옛 `photos_auth_insert_approved` 제거 | `auth.uid() = user_id`, `status in ('approved','pending')`, `passport_id is null OR exists(passports p where p.id=passport_id and p.user_id=auth.uid())` (상태 무관 → 대기 패스포트 첫 사진 OK) |
+| ⑥ | `care_progress` 쓰기 정책 제거 | `care_progress_insert_own`, `care_progress_update_own` DROP | 쓰기 권한도 이미 없음(auth SELECT 전용) — 점수는 RPC(`record_care_action`/`record_pet_strokes`)·트리거로만 |
+
+- **적용 전 실DB 확인**: `is_admin()` = `SECURITY DEFINER`, `search_path TO ''`, `public.admins` 이메일 조회 · 기존 정책 이름 `photos_auth_insert_approved` / `Insert own pending collab requests` / `Users upload to their own parrot-media folder` / `care_progress_insert_own`·`care_progress_update_own` · 기존 트리거 5종(`trg_board_public_author`, `trg_comments_public_author`, `trg_passports_referral_reward`, `trg_auth_users_welcome_email`, `trg_max_admins`) — 모두 위 SQL ②·⑤·⑥에서 옛 정책을 이름으로 지우고 새로 만든 뒤 재확인함
+- **검증(2026-12-28, 전부 단일 DO 블록 롤백 트랜잭션 — 잔여 행 0 확인)**:
+  - 정상: 신규 회원 `pending` 패스포트 신청 → 첫 사진(`approved`)·`pending` 사진 저장 OK · 사진 5장까지 OK · 게시판 10개까지 OK(작성자 이름은 앵무새 이름으로 서버 계산) · 합동 신청 3건까지 OK · 관리자 JWT는 사진 5장 초과 후에도 OK · `record_care_action('feed')` RPC OK
+  - 차단: 사진 6번째 → `P0001`("오늘은 사진을 5장까지…"), `created_at` 과거로 위조해도 `P0001` · 게시판 11번째 → `P0001` · 합동 4번째 → `P0001` · 남의 패스포트/대기 패스포트로 합동 신청, 동의 안 한 상대(`ai_consent=false`), 대기 상대, 자기 자신, `my_passport_id=null`, `status='approved'`, 남의 `user_id` → 모두 `42501` · 남의 패스포트를 붙인 사진, `status='rejected'` 사진, 남의 `user_id` 사진 → `42501` · `care_progress` 직접 INSERT/UPSERT → `42501` · 비관리자 패스포트 `no_seq=0`·`user_id`·`created_at` 변경 → OLD 값 유지(이름 변경은 가능), 관리자 JWT는 `no_seq=777` 변경 가능
+  - anon REST 확인: 승인 사진 2건·`published` 합동 신청만 조회, `anon` INSERT 401(`42501 permission denied`)
+  - 테스트로 소비된 `passports_no_seq_seq` 는 `setval(..., max(no_seq)+1 = 2, false)` 로 되돌려 다음 신규 패스포트는 NO. 003
+- **프론트 마이크로 보강(`index.html`, 같은 날)**: ① `showUploadResult()` 로 넘기는 `res.message`·`err.message` 를 `escapeHtml()` 로 감쌈(패스포트 신청 실패 메시지 2곳) ② 관리자 대기 카드의 `social_url` 링크에 `/^https?:\/\//i` 검사 추가 ③ 오프라인 미리보기 관리자 목록의 `p.img`·`ph.img` 를 `escapeHtml()` 처리. QuickJS 문법검사 OK · 기존 초대 UI 단위 테스트 회귀 없음(HEAD 와 동일한 사전 실패 2건 외 PASS)
+
 ## NO. 001 앵스터 패스포트 (2026-12-27 DB 등록)
 - `public.passports` 에 관리자(leenamil@gmail.com) 소유 `no_seq = 0` 행으로 등록 (`angster-web/supabase/add-no001-angster.sql`, `status='approved'`, `ai_consent=true`, `img_url='https://everyparrot.com/images/passport-angster-001.jpg'`). 화면 번호 = `no_seq + 1` → NO. 001
 - 화면의 NO. 001 카드는 계속 `index.html` 의 정적 카드 하나만 표시(중복 방지: `realPassportToItem().isStaticNo001` 인 행은 `renderPassports()` 카드 생성·`renderCountryStats()` 집계에서 제외). DB 행은 합동 영상 신청(`collab_requests` uuid FK), 작성자 이름, 사진 연결에 쓰임
@@ -98,7 +123,8 @@ revoke all on function public.reward_referral_passport_approved() from public, a
   - `public.photos`: **1인 하루 5장** — 초과 시 "오늘은 사진을 5장까지 다 올리셨어요! 내일 다시 올려 주세요."
   - `public.board_posts`: **1인 하루 10개** — 초과 시 "오늘은 게시판 글을 10개까지 다 쓰셨어요! 내일 다시 올려 주세요."
   - `public.collab_requests`: **1인 하루 3건** (2026-12-28 추가) — 초과 시 "오늘 신청 한도(3건)를 모두 사용했어요! 내일 다시 신청해 주세요." · 같은 `(my_passport_id, target_passport_id, 정규화한 dialogue)`가 이미 대기 중이거나 최근 10분 안에 신청됐으면 "이미 같은 내용으로 신청하셨어요! 관리자 탭에서 확인해 주세요."로 차단
-  - 클라이언트(`countMyToday`)와 서버(`createPhoto`/`createBoardPost`/`createCollabRequest` 내부 `count=exact` head 쿼리, `created_at >= startOfTodayKST`) 둘 다에서 검사
+  - 클라이언트(`countMyToday`)와 서버(client.js `createPhoto`/`createBoardPost`/`createCollabRequest` 내부 `count=exact` head 쿼리, `created_at >= startOfTodayKST`), 그리고 **DB 트리거 `enforce_daily_post_limits()`**(2026-12-28 추가 — 직접 REST 요청도 차단, `created_at` 위조 불가, 관리자 예외) 세 겹으로 검사
+  - DB 트리거 초과 시 오류: `P0001` + 화면과 같은 안내 문구("오늘은 사진을 5장까지 다 올리셨어요! 내일 다시 올려 주세요." / "오늘은 게시판 글을 10개까지 다 쓰셨어요! …" / "오늘 신청 한도(3건)를 모두 사용했어요! …")
   - 안내 문구: `#photoUploadModal` "하루 최대 5장까지 올릴 수 있어요. 사진은 가볍게 자동 최적화(최대 1280px)되어 저장돼요. · 오늘 N/5장 사용", `#boardWriteModal` "하루 최대 10개까지 글을 작성할 수 있어요. · 오늘 N/10개 사용", `#uploadModal` "사진은 보기 좋게 자동 최적화(최대 1280px)되어 저장돼요.", `#collabApplyModal` "하루에 3번까지 신청할 수 있어요. (오늘 N / 3건)" + 신청 성공 시 `#collabDoneView` 완료 카드(큰 ✓ · 두 앵무새 이름 · 대사 · 오늘 N / 3건 사용 · 닫기 / 다른 영상 신청하기)
 
 ## OAuth 연결 상태
@@ -115,7 +141,11 @@ revoke all on function public.reward_referral_passport_approved() from public, a
   - 이메일 없는 카카오 회원 표시명: `user_metadata.name` → `full_name` → `nickname` → `preferred_username` → `'카카오 회원'` 순 폴백
 
 ## 스토리지 버킷
-- `parrot-media` (`Public`, 업로드 경로: `<user-uuid>/<filename>`, 로그인 사용자만 업로드 허용, 본인/관리자만 삭제)
+- `parrot-media` (`Public`) — 2026-12-28 보강:
+  - `file_size_limit = 1048576` (**1MB**) · `allowed_mime_types = ['image/jpeg','image/png','image/webp']` (svg/html 등 차단)
+  - 업로드 정책 `Users upload to their own parrot-media folder` (INSERT, `authenticated`): `bucket_id = 'parrot-media'` AND `(storage.foldername(name))[1] = auth.uid()::text` — **내 폴더 `<내 uuid>/<filename>` 에만** 업로드 가능
+  - 삭제 정책 `parrot_media_delete_own_or_admin`: 내 폴더 또는 관리자
+  - 1MB 근거: 실측 업로드 10장 93~270KB(최대 264KB), 앱 압축(긴 변 ≤1280px, q0.8→300KB 초과 시 q0.68)의 최악(랜덤 노이즈 1280px)도 q0.68 = 877KB → 정상 압축 사진은 1MB 아래
 
 ## 친구 초대 링크 — 2단계 리워드 (Referral, 2026-12-28 적용 · `add-referrals.sql`)
 - **초대 링크**: `https://everyparrot.com/?ref=<8자리 코드>` (회원마다 1개, `public.referral_codes`)

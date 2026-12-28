@@ -5965,7 +5965,7 @@ uploadForm.addEventListener("submit", async (e) => {
         img_url: imgUrl
       });
       if (!res || !res.ok) {
-        showUploadResult("error", (res && res.message) || T("err_passport_save"));
+        showUploadResult("error", escapeHtml((res && res.message) || T("err_passport_save")));
         return;
       }
       const row = res.data || {};
@@ -6002,7 +6002,7 @@ uploadForm.addEventListener("submit", async (e) => {
         }
       }, 260);
     } catch (err) {
-      showUploadResult("error", T("err_upload_fail", (err && err.message) ? "(" + err.message + ") " : ""));
+      showUploadResult("error", escapeHtml(T("err_upload_fail", (err && err.message) ? "(" + err.message + ") " : "")));
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = T("upload_submit");
@@ -7528,7 +7528,7 @@ function renderAdminPanelLive(listEl, summaryEl, badge) {
       '<div class="admin-meta">' +
       '  <h3>' + escapeHtml(T("admin_tag_passport")) + ' ' + escapeHtml(p.noLabel + " · " + p.name) + '</h3>' +
       '  <p>' + escapeHtml(p.breedAge + (p.region ? " / " + p.region : "") + " / " + cInfo.flag + " " + cInfo.name) + '<br>' + escapeHtml(p.intro) + aiLine +
-      (p.socialUrl ? '<br><a href="' + escapeHtml(p.socialUrl) + '" target="_blank" rel="noopener noreferrer" style="word-break:break-all;">' + escapeHtml(p.socialUrl) + '</a>' : '') + '</p>' +
+      ((p.socialUrl && /^https?:\/\//i.test(p.socialUrl)) ? '<br><a href="' + escapeHtml(p.socialUrl) + '" target="_blank" rel="noopener noreferrer" style="word-break:break-all;">' + escapeHtml(p.socialUrl) + '</a>' : '') + '</p>' +
       '  <div class="admin-item-actions">' +
       '    <button class="btn-approve" type="button">' + T("btn_approve") + '</button>' +
       '    <button class="btn-reject" type="button">' + T("btn_reject") + '</button>' +
@@ -7621,7 +7621,7 @@ function renderAdminPanel() {
       ? '<br>' + T("admin_ai_consent") + (p.greeting ? ' · "' + escapeHtml(p.greeting) + '"' : '')
       : '<br>' + T("admin_ai_no_consent");
     row.innerHTML =
-      '<img class="admin-thumb" src="' + p.img + '" alt="">' +
+      '<img class="admin-thumb" src="' + escapeHtml(p.img) + '" alt="">' +
       '<div class="admin-meta">' +
       '  <h3>' + escapeHtml(T("admin_tag_passport")) + ' ' + escapeHtml(p.noLabel + " · " + p.name) + '</h3>' +
       '  <p>' + escapeHtml(p.breedAge + " / " + p.region) + '<br>' + escapeHtml(p.intro) + aiLine + '</p>' +
@@ -7651,7 +7651,7 @@ function renderAdminPanel() {
     const row = document.createElement("div");
     row.className = "admin-item";
     row.innerHTML =
-      '<img class="admin-thumb" src="' + ph.img + '" alt="">' +
+      '<img class="admin-thumb" src="' + escapeHtml(ph.img) + '" alt="">' +
       '<div class="admin-meta">' +
       '  <h3>' + escapeHtml(T("admin_tag_photo")) + ' ' + escapeHtml(ph.title) + '</h3>' +
       '  <p>' + escapeHtml(parsePhotoCaption(ph.desc).desc) + '<br>' + escapeHtml(ph.date) + '</p>' +
