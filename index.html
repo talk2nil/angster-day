@@ -1835,6 +1835,52 @@ html, body {
   border: 1px dashed var(--line);
   border-radius: 12px;
 }
+/* 거절 내역 보기 — 접힌 details 슬림 토글 (관리자 승인 대기함 아래) */
+.admin-rejected-details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  user-select: none;
+}
+.admin-rejected-details > summary::-webkit-details-marker { display: none; }
+.admin-rejected-details > summary::after {
+  content: "▾";
+  font-size: 12px;
+  transition: transform 0.15s ease;
+}
+.admin-rejected-details[open] > summary::after { transform: rotate(180deg); }
+.admin-rejected-details > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+.admin-type-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.btn-restore {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #1565C0;
+  background: transparent;
+  color: #1565C0;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
 .tabs.has-admin {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -3491,6 +3537,12 @@ html[lang="en"] .tab { letter-spacing: 0; }
       </div>
       <p id="adminManagerMsg" style="display:none; margin:8px 0 0; font-size:13px;"></p>
     </article>
+    <article class="info-card" id="adminRejectedCard" style="margin-top:12px;" hidden>
+      <details id="adminRejectedDetails" class="admin-rejected-details">
+        <summary><span id="adminRejectedToggle">거절 내역 보기 (0건)</span></summary>
+        <div class="admin-list" id="adminRejectedList"></div>
+      </details>
+    </article>
   </section>
 
   <!-- 👤 마이페이지 (My Page) — opened from the slim auth-bar pill (not a 7th main tab) -->
@@ -4207,6 +4259,13 @@ const EP_I18N = {
   confirm_reject_collab: { ko: "이 AI 영상 친구 신청을 거절할까요?", en: "Reject this AI Video Friend request?" },
   confirm_reject_any: { ko: "정말 거절하시겠습니까? 거절하면 목록에서 숨겨집니다.", en: "Are you sure you want to reject this request?" },
   admin_summary_live: { ko: "공개 중인 패스포트 {0}개 · 사진첩 사진 {1}장 · AI 영상 친구 승인 {2}건 (승인 대기 {3}건)", en: "{0} passports live · {1} gallery photos · {2} AI Video Friends approved ({3} pending)" },
+  admin_rejected_toggle: { ko: "거절 내역 보기 ({0}건)", en: "Rejected items ({0})" },
+  admin_rejected_empty: { ko: "거절된 내역이 없어요.", en: "No rejected items." },
+  admin_rejected_chip_passport: { ko: "패스포트", en: "Passport" },
+  admin_rejected_chip_collab: { ko: "AI 영상 친구", en: "AI Video Friend" },
+  btn_restore_pending: { ko: "복구(대기)", en: "Restore" },
+  confirm_restore_pending: { ko: "이 항목을 승인 대기 상태로 되돌릴까요?", en: "Move this item back to the pending queue?" },
+  err_restore_pending: { ko: "복구하지 못했어요.", en: "Couldn't restore it." },
   admin_empty_preview: { ko: "현재 승인 대기 중인 패스포트나 사진이 없어요!", en: "No passports or photos are waiting for approval right now!" },
   admin_summary_preview: { ko: "공개 중인 패스포트 {0}개 · 사진 {1}장 (기존 앵스터 콘텐츠 별도)", en: "{0} passports live · {1} photos live (Angster's content separate)" },
   usage_photo: { ko: "· 오늘 {0}/{1}장 사용", en: "· {0}/{1} today" },
@@ -7312,18 +7371,88 @@ function adminErrNote() {
   return '<div class="admin-empty" style="background:var(--danger-bg); color:var(--danger);">' + escapeHtml(T("admin_load_error", names)) + '</div>';
 }
 
+/* 거절된 패스포트·AI 영상 친구 신청 — #adminRejectedDetails 안에 그려요.
+   접힌 <details>는 그대로 두므로 다시 그려도 펼침 상태가 유지되고,
+   복구 버튼은 confirm 후 status를 pending으로 되돌려 승인 대기함으로 옮겨요. */
+function renderAdminRejected() {
+  const card = document.getElementById("adminRejectedCard");
+  const toggleEl = document.getElementById("adminRejectedToggle");
+  const listEl = document.getElementById("adminRejectedList");
+  if (!card || !toggleEl || !listEl) return;
+  const db = EP_STATE.db || {};
+  const allPassports = Array.isArray(db.passports) ? db.passports : [];
+  const allCollabs = Array.isArray(db.collabRequests) ? db.collabRequests : [];
+  const rejectedPassports = allPassports.filter((r) => r && r.status === "rejected");
+  const rejectedCollab = allCollabs.filter((r) => r && r.status === "rejected");
+  const total = rejectedPassports.length + rejectedCollab.length;
+  toggleEl.textContent = T("admin_rejected_toggle", total);
+  listEl.innerHTML = "";
+  if (total === 0) {
+    listEl.innerHTML = '<div class="admin-empty">' + escapeHtml(T("admin_rejected_empty")) + '</div>';
+    return;
+  }
+  const pmap = new Map(allPassports.map((r) => [r.id, realPassportToItem(r)]));
+  for (const r of rejectedPassports) {
+    const p = realPassportToItem(r);
+    const row = document.createElement("div");
+    row.className = "admin-item";
+    row.innerHTML =
+      '<div class="admin-meta">' +
+      '  <h3><span class="admin-type-chip">' + escapeHtml(T("admin_rejected_chip_passport")) + '</span> ' + escapeHtml(p.noLabel + " · " + p.name) + '</h3>' +
+      '  <p>' + escapeHtml(p.date) + '</p>' +
+      '  <div class="admin-item-actions">' +
+      '    <button class="btn-restore" type="button">' + escapeHtml(T("btn_restore_pending")) + '</button>' +
+      '  </div>' +
+      '</div>';
+    const rb = row.querySelector(".btn-restore");
+    rb.addEventListener("click", async () => {
+      if (!confirm(T("confirm_restore_pending"))) return;
+      rb.disabled = true;
+      const res = await window.EP_SUPABASE.setPassportStatus(r.id, "pending");
+      if (!res || !res.ok) { alert((res && res.message) || T("err_restore_pending")); rb.disabled = false; }
+    });
+    listEl.appendChild(row);
+  }
+  for (const r of rejectedCollab) {
+    const mine = pmap.get(r.my_passport_id);
+    const target = pmap.get(r.target_passport_id);
+    const pair = (mine ? mine.noLabel + " " + mine.name : T("tab_friends")) + " × " + (target ? target.noLabel + " " + target.name : T("tab_friends"));
+    const row = document.createElement("div");
+    row.className = "admin-item";
+    row.innerHTML =
+      '<div class="admin-meta">' +
+      '  <h3><span class="admin-type-chip">' + escapeHtml(T("admin_rejected_chip_collab")) + '</span> ' + escapeHtml(pair) + '</h3>' +
+      '  <p>"' + escapeHtml(r.dialogue || "") + '" · ' + escapeHtml(String(r.created_at || "").slice(0, 10)) + '</p>' +
+      '  <div class="admin-item-actions">' +
+      '    <button class="btn-restore" type="button">' + escapeHtml(T("btn_restore_pending")) + '</button>' +
+      '  </div>' +
+      '</div>';
+    const rb = row.querySelector(".btn-restore");
+    rb.addEventListener("click", async () => {
+      if (!confirm(T("confirm_restore_pending"))) return;
+      rb.disabled = true;
+      const res = await window.EP_SUPABASE.setCollabRequestStatus(r.id, "pending");
+      if (!res || !res.ok) { alert((res && res.message) || T("err_restore_pending")); rb.disabled = false; }
+    });
+    listEl.appendChild(row);
+  }
+}
+
 function renderAdminPanelLive(listEl, summaryEl, badge) {
   const managersCard = document.getElementById("adminManagersCard");
+  const rejectedCard = document.getElementById("adminRejectedCard");
   if (!EP_STATE.isAdmin) {
     listEl.innerHTML = "";
     badge.hidden = true;
     if (managersCard) managersCard.hidden = true;
+    if (rejectedCard) rejectedCard.hidden = true;
     summaryEl.textContent = EP_STATE.session
       ? T("admin_summary_admin_needed")
       : T("admin_summary_session");
     return;
   }
   if (managersCard) managersCard.hidden = false;
+  if (rejectedCard) rejectedCard.hidden = false;
   const pendingPassports = EP_STATE.db.passports.filter((r) => r.status === "pending");
   const pendingCollab = EP_STATE.db.collabRequests.filter((r) => r.status === "pending");
   const totalPending = pendingPassports.length + pendingCollab.length;
@@ -7406,6 +7535,7 @@ function renderAdminPanelLive(listEl, summaryEl, badge) {
   const handledCollab = EP_STATE.db.collabRequests.filter((r) => r.status === "approved" || r.status === "published").length;
   summaryEl.textContent = T("admin_summary_live", approvedP, approvedPh, handledCollab, totalPending);
   renderAdminManagers();
+  renderAdminRejected();
 }
 
 function renderAdminPanel() {
@@ -7417,6 +7547,8 @@ function renderAdminPanel() {
 
   const managersCard = document.getElementById("adminManagersCard");
   if (managersCard) managersCard.hidden = true;
+  const rejectedCard = document.getElementById("adminRejectedCard");
+  if (rejectedCard) rejectedCard.hidden = true;
 
   const passports = loadPreviewPassports();
   const photos = loadPreviewPhotos();
