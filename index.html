@@ -7957,7 +7957,10 @@ function showMpToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(mpToastTimer);
-  mpToastTimer = setTimeout(function () { el.classList.remove("show"); }, 2000);
+  mpToastTimer = setTimeout(function () {
+    el.classList.remove("show");
+    setTimeout(function () { if (!el.classList.contains("show")) el.textContent = ""; }, 220);
+  }, 2000);
 }
 function copyInviteLink(btn) {
   var url = (btn && btn.getAttribute("data-invite-url")) || "";
