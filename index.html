@@ -3448,7 +3448,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
             <div class="pet-count" id="petCount">쓰다듬기 0 / 75회</div>
           </div>
           <div class="pet-tools">
-            <button type="button" class="pet-tool" id="petSoundBtn" aria-pressed="false" aria-label="소리 켜기" data-i18n-aria-label="pet_sound_off" title="소리">🔇</button>
+            <button type="button" class="pet-tool on" id="petSoundBtn" aria-pressed="true" aria-label="소리 끄기" data-i18n-aria-label="pet_sound_on" title="소리 끄기">🔊</button>
             <button type="button" class="pet-tool" id="petBgBtn" aria-label="배경 바꾸기" data-i18n-aria-label="pet_bg_label" title="배경">🏠</button>
             <button type="button" class="pet-tool" id="petShareBtn" aria-label="이 앵무새 링크 공유" data-i18n-aria-label="pet_share_label" title="공유">🔗</button>
           </div>
@@ -9654,7 +9654,7 @@ applyLanguage();
   var S = {
     species: "sun",
     theme: "room",
-    sound: false,
+    sound: true,
     t: 0,
     happiness: 0,
     blush: 0, dim: 0,
@@ -11247,7 +11247,7 @@ applyLanguage();
   if (soundBtn) soundBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     S.sound = !S.sound;
-    try { localStorage.setItem("ep_pet_sound", S.sound ? "1" : "0"); } catch (err) {}
+    try { localStorage.setItem("ep_pet_sound_v2", S.sound ? "1" : "0"); } catch (err) {}
     if (S.sound) { ensureAudio(); playVoice(1, 0.85); }
     updateSoundUI();
     showToast(T(S.sound ? "pet_toast_sound_on" : "pet_toast_sound_off"));
@@ -12553,12 +12553,12 @@ applyLanguage();
     });
   })();
 
-  /* 🔊 소리 기본 OFF — 사용자가 직접 켠 경우(ep_pet_sound = "1")만 ON 유지 */
+  /* 🔊 소리 기본 ON — 사용자가 직접 끈 경우(ep_pet_sound_v2 = "0")만 OFF 유지
+     (저장 키를 v2로 올려, 예전 "기본 OFF" 시절 값과 상관없이 새 기본값 ON이 모든 기기에 적용됨) */
   (function initSoundPref() {
     try {
-      var svSnd = localStorage.getItem("ep_pet_sound");
+      var svSnd = localStorage.getItem("ep_pet_sound_v2");
       if (svSnd === "0") S.sound = false;
-      else if (svSnd === "1") S.sound = true;
     } catch (err) {}
   })();
 
@@ -12570,7 +12570,9 @@ applyLanguage();
       if (a && a.state === "suspended") { try { a.resume(); } catch (err) {} }
     }
     var chipsWrap = document.querySelector(".pet-chips");
-    [stage, careGrid, chipsWrap].forEach(function (el) {
+    /* panel(#panel-pet) 캡처로 게임 1 무대·재주 버튼·게임 2 무대(#careStage)·돌봄 버튼·서브탭까지
+       게임 영역의 첫 터치/클릭/키에서 한 번에 AudioContext 잠금 해제 */
+    [panel, stage, careGrid, chipsWrap].forEach(function (el) {
       if (!el) return;
       ["pointerdown", "touchstart", "click", "keydown"].forEach(function (evt) {
         try { el.addEventListener(evt, unlock, { capture: true, passive: true }); }
