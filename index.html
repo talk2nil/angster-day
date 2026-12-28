@@ -4650,7 +4650,7 @@ const EP_I18N = {
   mg_idle: { ko: "미션을 골라 직접 놀아 보세요!", en: "Pick a mission and play!" },
   mg_idle_done: { ko: "오늘 미션 완료! 자유롭게 놀아요 🎉", en: "Today's mission done — free playtime! 🎉" },
   mg_hint_feed: { ko: "화면을 누르거나 쓸어서 해바라기 씨를 뿌려요!", en: "Tap or drag to drop sunflower seeds!" },
-  mg_hint_water: { ko: "물통을 그릇 위로 끌어 물을 채워요!", en: "Drag water over the bowl to fill it!" },
+  mg_hint_water: { ko: "꾹 누르고 있으면 물통이 그릇에 물을 채워요!", en: "Press and hold to pour water into the bowl!" },
   mg_hint_bath: { ko: "손가락을 움직여 앵무새에게 물을 뿌려요!", en: "Move your finger to spray water on the parrot!" },
   mg_hint_clean: { ko: "떨어진 똥을 톡톡 눌러 치워요!", en: "Tap the droppings to clean them up!" },
   mg_hint_pet_head: { ko: "앵무새 머리를 살살 문질러요!", en: "Gently rub the parrot's head!" },
@@ -12990,6 +12990,7 @@ applyLanguage();
       mgGuideSet(T("mg_hint_feed"));
     } else if (kind === "water") {
       MG.bowl.x = mgClamp(W * 0.68, 70, W - 64);
+      MG.pourX = MG.bowl.x;
       b.x = mgClamp(W * 0.3, 26, W - 26); b.dir = 1;
       mgGuideSet(T("mg_hint_water"));
     } else if (kind === "bath") {
@@ -13172,7 +13173,7 @@ applyLanguage();
     var b = MG.bird;
     if (MG.phase === "play") {
       if (MG.kind === "feed") mgDropSeed(p.x, p.y);
-      else if (MG.kind === "water") { MG.pourX = mgClamp(p.x, 16, mgW - 16); }
+      else if (MG.kind === "water") { MG.pourX = MG.bowl.x; }
       else if (MG.kind === "bath") { MG.sprayOn = true; }
       else if (MG.kind === "clean") { if (!mgTryClean(p.x, p.y)) { mgRing(p.x, p.y, "#FFFFFF", 18); } }
       else if (MG.kind === "pet_head") { /* rubbing counted in update */ }
@@ -13204,7 +13205,7 @@ applyLanguage();
         MG.dragAcc += dd;
         if (MG.dragAcc >= 58) { MG.dragAcc = 0; mgDropSeed(p.x, p.y); }
       } else if (MG.phase === "play" && MG.kind === "water") {
-        MG.pourX = mgClamp(p.x, 16, mgW - 16);
+        MG.pourX = MG.bowl.x;
       }
     } else if (e.pointerType === "mouse") {
       MG.ptr.mouse = true;
@@ -13258,23 +13259,21 @@ applyLanguage();
     } else if (MG.kind === "water") {
       var bowlX = MG.bowl.x;
       var pouring = MG.ptr.down && !MG.sipStarted;
+      MG.pourX = bowlX;   // 물통은 언제나 그릇 바로 위에 — 화면 아무 곳이나 꾹 누르면 물이 차올라요
       if (pouring) {
         MG.sprayOn = true;
-        MG.pourX = mgClamp(MG.ptr.x, 16, W - 16);
         MG.pourAcc += dt;
         var emit = 0;
         while (MG.pourAcc >= 0.03 && emit < 4) {
           MG.pourAcc -= 0.03; emit++;
-          mgDrop(MG.pourX + (Math.random() - 0.5) * 8, 46, (Math.random() - 0.5) * 26, 190 + Math.random() * 80, { grav: 560, life: 1.1, size: 2.4 + Math.random() * 1.8 });
+          mgDrop(bowlX - 19 + (Math.random() - 0.5) * 6, MG_GY - 46, 16 + Math.random() * 26, 26 + Math.random() * 34, { grav: 520, life: 0.9, size: 2.3 + Math.random() * 1.7 });
         }
-        if (Math.abs(MG.pourX - bowlX) < 40) {
-          MG.level = Math.min(1, MG.level + dt / 0.95);
-          MG.prog = MG.level;
-          mgRefreshProg();
-          MG.pourSnd -= dt;
-          if (MG.pourSnd <= 0) { MG.pourSnd = 0.19; mgSfx("pour"); }
-          if (Math.random() < 0.5) mgSparkleBurst(bowlX + (Math.random() - 0.5) * 46, MG_GY + 4 + Math.random() * 8, 1);
-        }
+        MG.level = Math.min(1, MG.level + dt / 1.05);
+        MG.prog = MG.level;
+        mgRefreshProg();
+        MG.pourSnd -= dt;
+        if (MG.pourSnd <= 0) { MG.pourSnd = 0.19; mgSfx("pour"); }
+        if (Math.random() < 0.5) mgSparkleBurst(bowlX + (Math.random() - 0.5) * 46, MG_GY + 4 + Math.random() * 8, 1);
       } else { MG.sprayOn = false; }
       if (MG.level >= 1 && !MG.sipStarted) {
         MG.sipStarted = true; MG.sprayOn = false;
@@ -13507,7 +13506,10 @@ applyLanguage();
       if (p.vr) p.rot += p.vr * dt;
       if (p.type === "drop") {
         if (MG.kind === "water" && p.y >= MG_GY + 6 + Math.random() * 10) {
-          if (Math.abs(p.x - MG.bowl.x) < 34 && MG.level > 0.02) { mgFx.splice(i, 1); continue; }
+          if (Math.abs(p.x - MG.bowl.x) < 34) {
+            if (Math.random() < 0.4) mgBubble(MG.bowl.x + (Math.random() - 0.5) * 22, MG_GY + 4, 1);
+            MG.fx.splice(i, 1); continue;
+          }
         }
         if (p.y > MG_H - 2) { MG.fx.splice(i, 1); continue; }
       } else if (p.type === "spray") {
@@ -13913,27 +13915,51 @@ applyLanguage();
     }
   }
   function mgDrawCan(c) {
-    if (!MG.sprayOn || MG.sipStarted) return;
-    var x = MG.pourX;
+    if (MG.sipStarted) return;
+    var bx = MG.bowl.x;
+    if (!MG.sprayOn) {
+      // 💧 아직 붓기 전: 그릇 위에 통통 튀는 물방울 + 아래 화살표로 "여기로 물을!" 힌트
+      if (MG.phase === "play" && MG.level < 0.05) {
+        var bob = Math.sin(MG.t * 4.5) * 3;
+        c.save();
+        c.translate(bx, MG_GY - 54 + bob);
+        c.globalAlpha = 0.95;
+        c.font = "26px " + mgEmojiFnt;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText("💧", 0, 0);
+        c.fillStyle = "rgba(62,159,232,0.9)";
+        c.beginPath(); c.moveTo(0, 22); c.lineTo(-6.5, 13); c.lineTo(6.5, 13); c.closePath(); c.fill();
+        c.restore();
+      }
+      return;
+    }
+    // 쏟아붓는 중: 그릇 왼쪽 위에 물통이 기울어져 나타나 그릇 속으로 물을 부음
+    var cx = bx - 46, cy = MG_GY - 58 + Math.sin(MG.t * 8) * 1.2;
     c.save();
-    c.translate(x - 16, 16);
+    c.translate(cx, cy);
     c.rotate(0.52);
-    c.fillStyle = "#59B7F0"; rr(c, -14, -10, 30, 24, 7); c.fill();
-    c.fillStyle = "rgba(255,255,255,0.38)"; rr(c, -10, -7, 7, 17, 3.5); c.fill();
-    c.strokeStyle = "#3D97D4"; c.lineWidth = 4; c.lineCap = "round";
-    c.beginPath(); c.arc(-17, 2, 8, 1.0, 5.0); c.stroke();
-    c.strokeStyle = "#59B7F0"; c.lineWidth = 6;
-    c.beginPath(); c.moveTo(13, 4); c.lineTo(28, -4); c.stroke();
-    c.fillStyle = "#8AD0FF"; c.beginPath(); c.arc(29, -4, 5, 0, 6.283); c.fill();
+    c.fillStyle = "#59B7F0"; rr(c, -16, -12, 34, 26, 8); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.38)"; rr(c, -11, -8, 8, 19, 4); c.fill();
+    c.strokeStyle = "#3D97D4"; c.lineWidth = 4.5; c.lineCap = "round";
+    c.beginPath(); c.arc(-19, 0, 8.5, 1.0, 5.0); c.stroke();
+    c.strokeStyle = "#59B7F0"; c.lineWidth = 6.5;
+    c.beginPath(); c.moveTo(15, 4); c.lineTo(31, -5); c.stroke();
+    c.fillStyle = "#8AD0FF"; c.beginPath(); c.arc(32, -5, 5.5, 0, 6.283); c.fill();
     c.restore();
-    // continuous water stream sheen
+    // 물줄기: 주둥이에서 그릇 속으로 부드럽게 떨어지는 물줄기
+    var sx = cx + 27, sy = cy + 12;
     c.save();
-    var sg = c.createLinearGradient(0, 34, 0, MG_GY + 20);
-    sg.addColorStop(0, "rgba(160,220,255,0.75)"); sg.addColorStop(1, "rgba(160,220,255,0.15)");
-    c.strokeStyle = sg; c.lineWidth = 4.5; c.lineCap = "round";
+    var sg = c.createLinearGradient(sx, sy, bx, MG_GY + 6);
+    sg.addColorStop(0, "rgba(150,215,255,0.85)"); sg.addColorStop(1, "rgba(90,180,240,0.95)");
+    c.strokeStyle = sg; c.lineWidth = 5.5; c.lineCap = "round";
     c.beginPath();
-    c.moveTo(x, 36);
-    c.quadraticCurveTo(x + Math.sin(MG.t * 11) * 2.5, (36 + MG_GY + 16) / 2, x + Math.sin(MG.t * 8) * 1.5, MG_GY + 16);
+    c.moveTo(sx, sy);
+    c.quadraticCurveTo(bx - 20 + Math.sin(MG.t * 12) * 1.5, MG_GY - 20, bx - 3, MG_GY + 2);
+    c.stroke();
+    c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 1.8;
+    c.beginPath();
+    c.moveTo(sx + 1.5, sy + 1);
+    c.quadraticCurveTo(bx - 18 + Math.sin(MG.t * 12) * 1.5, MG_GY - 21, bx - 2, MG_GY + 1);
     c.stroke();
     c.restore();
   }
