@@ -2959,6 +2959,11 @@ html[lang="en"] .tab { letter-spacing: 0; }
 @media (min-width: 680px) { .care-guide { font-size: 14px; padding: 6px 16px; } }
 .care-prog { padding: 3px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border: 1.5px solid rgba(217, 78, 0, 0.3); box-shadow: 0 2px 8px rgba(70, 35, 0, 0.14); color: #7A2E00; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
 .care-prog[hidden] { display: none; }
+/* 🔊 돌보기 무대 안 작은 소리 토글 — 게임 1 스피커 버튼과 같은 S.sound 상태를 공유 */
+.care-sound-btn { position: absolute; top: 6px; right: 6px; z-index: 4; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #3C2A18; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 8px rgba(70, 35, 0, 0.22); transition: transform 0.12s ease, background 0.15s ease; }
+.care-sound-btn:active { transform: scale(0.9); }
+.care-sound-btn.on { background: #e86f2c; box-shadow: 0 2px 10px rgba(217, 78, 0, 0.4); }
+.care-sound-btn svg { display: block; width: 18px; height: 18px; pointer-events: none; }
 .care-done-pop { position: absolute; left: 50%; top: 34%; z-index: 4; width: max-content; transform: translate(-50%, -50%) scale(0.6); opacity: 0; max-width: calc(100% - 16px); padding: 8px 18px; border-radius: 999px; background: linear-gradient(135deg, #4CAF6D, #2F9E63); color: #FFFFFF; font-family: Jua, Pretendard, sans-serif; font-size: 18px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 8px 22px rgba(20, 90, 50, 0.35); border: 2.5px solid rgba(255, 255, 255, 0.9); pointer-events: none; transition: opacity 0.18s ease, transform 0.28s cubic-bezier(.2, 1.7, .4, 1); }
 .care-done-pop.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 @media (min-width: 680px) { .care-done-pop { font-size: 21px; padding: 9px 22px; } }
@@ -2984,6 +2989,9 @@ html[lang="en"] .tab { letter-spacing: 0; }
   .care-count { font-size: 11px; }
   .care-score-note { margin-top: 2px; font-size: 10px; line-height: 1.25; }
   .care-stage { margin-top: 5px; height: 240px; }
+  /* 우상단 소리 버튼(32px) 자리를 비워 안내 알약이 겹치지 않게 — 가장 긴 물 갈기 안내도 한 줄에 다 보이도록 살짝 압축 */
+  .care-top { top: 6px; left: 4px; right: 42px; width: auto; transform: none; }
+  .care-guide { padding: 5px 9px; font-size: 11.5px; }
   .care-grid { gap: 5px; margin-top: 6px; }
   .care-btn { min-height: 52px; padding: 5px 2px; border-radius: 14px; gap: 1px; }
   .care-emoji { font-size: 19px; }
@@ -3548,6 +3556,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
             <div class="care-guide" id="careGuide" role="status" aria-live="polite">미션을 골라 직접 놀아 보세요!</div>
             <div class="care-prog" id="careProg" hidden>0 / 3</div>
           </div>
+          <button type="button" class="care-sound-btn on" id="careSoundBtn" aria-pressed="true" aria-label="소리 끄기" data-i18n-aria-label="pet_sound_on" title="소리 끄기">🔊</button>
           <div class="care-done-pop" id="careDonePop" aria-hidden="true">✓ 완료!</div>
           <div class="care-win-bubble" id="careWinBubble" role="status" aria-live="polite"></div>
         </div>
@@ -9757,6 +9766,7 @@ applyLanguage();
   var speciesRow = document.getElementById("petSpeciesRow");
   var spButtons = speciesRow ? Array.prototype.slice.call(speciesRow.querySelectorAll(".pet-sp")) : [];
   var soundBtn = document.getElementById("petSoundBtn");
+  var careSoundBtn = document.getElementById("careSoundBtn");
   var bgBtn = document.getElementById("petBgBtn");
   var shareBtn = document.getElementById("petShareBtn");
   var soundLine = document.getElementById("petSoundLine");
@@ -11288,14 +11298,18 @@ applyLanguage();
   }
   var SOUND_SVG_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.9L12 5.1v13.8l-5.1-4.1H3z" fill="#3a2e22" stroke="#3a2e22" stroke-width="2.3" stroke-linejoin="round"/><path d="M15.2 9l5.8 6M21 9l-5.8 6" fill="none" stroke="#d9483b" stroke-width="2.3" stroke-linecap="round"/></svg>';
   var SOUND_SVG_ON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.9L12 5.1v13.8l-5.1-4.1H3z" fill="#ffffff" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/><path d="M14.4 8.6a5.2 5.2 0 010 6.8" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/><path d="M17.6 5.9a8.8 8.8 0 010 12.2" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/></svg>';
+  function paintSoundBtn(btn) {
+    if (!btn) return;
+    btn.innerHTML = S.sound ? SOUND_SVG_ON : SOUND_SVG_OFF;
+    btn.classList.toggle("on", S.sound);
+    btn.setAttribute("aria-pressed", S.sound ? "true" : "false");
+    btn.setAttribute("aria-label", T(S.sound ? "pet_sound_on" : "pet_sound_off"));
+    btn.setAttribute("title", T(S.sound ? "pet_sound_on" : "pet_sound_off"));
+  }
   function updateSoundUI() {
-    if (soundBtn) {
-      soundBtn.innerHTML = S.sound ? SOUND_SVG_ON : SOUND_SVG_OFF;
-      soundBtn.classList.toggle("on", S.sound);
-      soundBtn.setAttribute("aria-pressed", S.sound ? "true" : "false");
-      soundBtn.setAttribute("aria-label", T(S.sound ? "pet_sound_on" : "pet_sound_off"));
-      soundBtn.setAttribute("title", T(S.sound ? "pet_sound_on" : "pet_sound_off"));
-    }
+    /* 게임 1(#petStage)과 게임 2(#careStage)의 스피커 버튼을 항상 같이 갱신 */
+    paintSoundBtn(soundBtn);
+    paintSoundBtn(careSoundBtn);
     if (soundLine) soundLine.classList.toggle("show", !!S.sound);
     if (soundText) soundText.textContent = T("pet_voice_" + S.species);
   }
@@ -11311,14 +11325,25 @@ applyLanguage();
     return u;
   }
 
-  if (soundBtn) soundBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
+  function toggleSound() {
     S.sound = !S.sound;
     try { localStorage.setItem("ep_pet_sound_v2", S.sound ? "1" : "0"); } catch (err) {}
     if (S.sound) { ensureAudio(); playVoice(1, 0.85); }
     updateSoundUI();
     showToast(T(S.sound ? "pet_toast_sound_on" : "pet_toast_sound_off"));
+  }
+  if (soundBtn) soundBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    toggleSound();
   });
+  if (careSoundBtn) {
+    /* 무대(#careStage)의 pointerdown 은 미니게임 입력이므로 버튼 누름은 무대에 전달하지 않음 */
+    careSoundBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    careSoundBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      toggleSound();
+    });
+  }
   if (bgBtn) bgBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     var i = THEMES.indexOf(S.theme);
