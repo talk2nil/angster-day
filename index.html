@@ -2685,6 +2685,116 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .care-score-note { margin: 7px 0 0; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1.4; word-break: keep-all; }
 .pet-count.is-done { background: linear-gradient(135deg, #FFE08A, #FFB25C); color: #7A2E00; }
 .pet-count.pulse { animation: careWinPop 0.7s cubic-bezier(.2,1.6,.4,1) 1; }
+
+/* ===== 👤 마이페이지 (My Page) — auth-bar pill + warm home panels ===== */
+/* Slim single-line auth bar even when logged in (Guest | email | My Page | Sign out) */
+.auth-bar { flex-wrap: nowrap; }
+.auth-status { overflow: hidden; flex: 1 1 auto; min-width: 0; }
+#authEmailText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.auth-bar-right { flex: 0 0 auto; flex-wrap: nowrap; }
+.auth-bar-right .auth-actions { flex-wrap: nowrap; }
+.auth-mypage-btn { font-weight: 800; border-color: rgba(217, 78, 0, 0.32); color: var(--accent); background: var(--surface); }
+.auth-mypage-btn.is-active { background: linear-gradient(135deg, #FF9F1C, #E8580C); border-color: transparent; color: #FFFFFF; box-shadow: 0 3px 9px rgba(217, 78, 0, 0.28); }
+@media (max-width: 420px) {
+  .auth-bar { gap: 5px; padding: 4px 8px; }
+  .auth-actions { gap: 5px; }
+  .auth-mini-btn { padding: 4px 9px; }
+}
+.mypage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 12px; flex-wrap: wrap; }
+.mypage-back { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.mypage-back:active { transform: scale(0.97); }
+.mypage-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 23px; font-weight: 400; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+.mypage-body { display: grid; gap: 12px; min-width: 0; }
+.mp-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; min-width: 0; }
+.mp-card.mp-account { background: var(--surface-soft); border-color: rgba(217, 78, 0, 0.22); }
+.mp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.mp-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 19px; font-weight: 400; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+.mp-count { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.mp-account-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mp-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; background: linear-gradient(135deg, #FFE08A, #FFC46B); box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.7), 0 3px 10px rgba(138, 66, 0, 0.18); overflow: hidden; flex: 0 0 auto; }
+.mp-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp-account-info { min-width: 0; flex: 1 1 auto; }
+.mp-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.mp-email { font-size: 16px; font-weight: 800; color: var(--ink); word-break: break-all; line-height: 1.3; }
+.mp-meta { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 700; line-height: 1.4; }
+.mp-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); color: var(--ink); line-height: 1.45; }
+.mp-badge.google { background: #EAF2FF; border-color: #BBD3FF; color: #1A4FA3; }
+.mp-badge.google .mp-g { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: #4285F4; color: #FFFFFF; font-size: 9px; font-weight: 900; }
+.mp-badge.kakao { background: #FEE500; border-color: #E6CF00; color: #191919; }
+.mp-badge.admin { background: rgba(217, 78, 0, 0.12); border-color: rgba(217, 78, 0, 0.3); color: var(--accent); }
+.mp-badge.ok { background: var(--green-soft); border-color: rgba(34, 84, 61, 0.25); color: var(--green); }
+.mp-badge.pending { background: rgba(217, 78, 0, 0.10); border-color: rgba(217, 78, 0, 0.3); color: var(--accent); }
+.mp-badge.info { background: rgba(35, 58, 94, 0.10); border-color: rgba(35, 58, 94, 0.25); color: #233A5E; }
+.mp-badge.rejected { background: var(--danger-bg); border-color: rgba(201, 28, 28, 0.25); color: var(--danger); }
+@media (prefers-color-scheme: dark) {
+  .mp-badge.info { background: rgba(107, 142, 194, 0.18); border-color: rgba(107, 142, 194, 0.4); color: #D6E6FF; }
+  .mp-badge.google { background: #1F2C42; border-color: #34507A; color: #BFD6FF; }
+}
+.mp-account-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(217, 78, 0, 0.22); }
+.mp-mini-btn { min-height: 34px; padding: 4px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.mp-mini-btn:active { transform: scale(0.97); }
+.mp-mini-btn:disabled { opacity: 0.55; }
+.mp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .mp-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mp-stat { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.mp-stat-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+.mp-stat-value { font-family: Jua, Pretendard, sans-serif; font-size: 20px; color: var(--ink); margin-top: 2px; line-height: 1.2; white-space: nowrap; }
+.mp-stat-sub { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.mp-prog { margin-top: 10px; display: grid; gap: 8px; }
+.mp-prog-row { display: grid; gap: 4px; }
+.mp-prog-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 800; color: var(--ink); flex-wrap: wrap; }
+.mp-prog-top span:last-child { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.mp-prog-top span.is-done { color: var(--accent); }
+.mp-prog-bar { height: 10px; border-radius: 999px; background: rgba(217, 78, 0, 0.13); overflow: hidden; }
+.mp-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFB02E, #FF7E14 60%, #4CAF6D); }
+.mp-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; flex-wrap: wrap; }
+.mp-subtitle { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 15.5px; font-weight: 400; color: var(--ink); display: flex; align-items: center; gap: 5px; }
+.mp-badges-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 0; flex-wrap: wrap; }
+.mp-badges-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 15.5px; font-weight: 400; color: var(--ink); }
+.mp-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mp-badge-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--surface-soft); border: 1px solid rgba(217, 78, 0, 0.18); color: var(--ink); line-height: 1.3; }
+.mp-badge-chip.special { background: rgba(35, 58, 94, 0.08); border-color: rgba(35, 58, 94, 0.22); }
+.mp-badge-chip.locked { background: var(--bg); border-color: var(--line); color: var(--muted); opacity: 0.6; font-weight: 700; }
+.mp-badge-chip .mp-badge-ico { font-size: 14px; line-height: 1; }
+@media (prefers-color-scheme: dark) { .mp-badge-chip.special { background: rgba(107, 142, 194, 0.14); border-color: rgba(107, 142, 194, 0.3); } }
+.mp-cta { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px; margin-top: 12px; padding: 8px 14px; border-radius: 14px; border: 0; background: var(--accent); color: #FFFFFF; font-size: 14.5px; font-weight: 800; font-family: inherit; cursor: pointer; text-decoration: none; }
+.mp-cta.ghost { background: var(--surface); color: var(--accent); border: 1.5px dashed var(--accent); }
+.mp-cta:active { transform: scale(0.98); }
+.mp-list { display: grid; gap: 8px; }
+.mp-passport { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); min-width: 0; width: 100%; text-align: left; font-family: inherit; color: var(--ink); cursor: pointer; }
+.mp-passport:active { transform: scale(0.99); }
+.mp-passport img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: 0 0 auto; background: var(--surface-soft); border: 1px solid var(--line); display: block; }
+.mp-passport-info { min-width: 0; flex: 1 1 auto; }
+.mp-passport-no { font-size: 11.5px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; }
+.mp-passport-name { font-family: Jua, Pretendard, sans-serif; font-size: 17px; line-height: 1.25; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-passport-sub { font-size: 12px; color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-sub { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.mp-sub:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.mp-collab { padding: 11px 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 6px; min-width: 0; }
+.mp-collab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mp-collab-pair { font-family: Jua, Pretendard, sans-serif; font-size: 15px; color: var(--ink); line-height: 1.3; }
+.mp-collab-dialogue { font-size: 13.5px; color: var(--ink); font-weight: 700; background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 7px 10px; word-break: keep-all; line-height: 1.45; }
+.mp-collab-dialogue::before { content: "💬 "; }
+.mp-collab-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mp-collab-date { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.mp-video-link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; padding: 4px 13px; border-radius: 999px; background: #E02020; color: #FFFFFF; font-weight: 800; font-size: 12px; text-decoration: none; }
+.mp-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 560px) { .mp-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.mp-thumb { position: relative; aspect-ratio: 1 / 1; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-soft); cursor: pointer; }
+.mp-thumb:active { transform: scale(0.97); }
+.mp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp-thumb-flag { position: absolute; left: 4px; top: 4px; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #7A2E00; line-height: 1.5; }
+.mp-thumb-flag.rejected { color: #B91C1C; }
+.mp-post { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); width: 100%; text-align: left; font-family: inherit; color: var(--ink); cursor: pointer; min-width: 0; }
+.mp-post:active { transform: scale(0.99); }
+.mp-post-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mp-post-title { font-size: 14px; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-post-date { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.mp-empty { text-align: center; font-size: 13px; color: var(--muted); font-weight: 700; padding: 16px 10px; background: var(--bg); border: 1px dashed var(--line); border-radius: 14px; line-height: 1.5; word-break: keep-all; }
+.mp-gate { text-align: center; padding: 26px 18px; }
+.mp-gate-icon { font-size: 46px; line-height: 1; margin-bottom: 10px; }
+.mp-gate-title { margin: 0 0 6px; font-family: Jua, Pretendard, sans-serif; font-size: 20px; font-weight: 400; color: var(--accent); word-break: keep-all; }
+.mp-gate-desc { margin: 0 0 6px; font-size: 13.5px; color: var(--muted); font-weight: 700; line-height: 1.55; word-break: keep-all; }
 </style>
 </head>
 <body>
@@ -3301,6 +3411,15 @@ html[lang="en"] .tab { letter-spacing: 0; }
       </div>
       <p id="adminManagerMsg" style="display:none; margin:8px 0 0; font-size:13px;"></p>
     </article>
+  </section>
+
+  <!-- 👤 마이페이지 (My Page) — opened from the slim auth-bar pill (not a 7th main tab) -->
+  <section class="panel" id="panel-mypage" role="tabpanel" aria-labelledby="mypageHeading" data-i18n-aria-label="mypage_title">
+    <div class="mypage-head">
+      <button class="mypage-back" type="button" id="mypageBackBtn"><span aria-hidden="true">←</span> <span data-i18n="mypage_back">돌아가기</span></button>
+      <h2 class="mypage-title" id="mypageHeading"><span aria-hidden="true">👤</span> <span data-i18n="mypage_title">마이페이지</span></h2>
+    </div>
+    <div class="mypage-body" id="mypageBody"></div>
   </section>
 
   <div class="channel-strip" aria-label="연결된 채널" data-i18n-aria-label="channels_label">
@@ -4218,6 +4337,69 @@ const EP_I18N = {
   mg_f_boing: { ko: "통통!", en: "Boing!" },
   mg_f_click: { ko: "딸깍!", en: "Click!" },
   mg_f_night: { ko: "잘 자요~", en: "Good night~" },
+  /* 👤 마이페이지 (My Page) */
+  mypage_btn: { ko: "마이페이지", en: "My Page" },
+  mypage_title: { ko: "마이페이지", en: "My Page" },
+  mypage_back: { ko: "돌아가기", en: "Back" },
+  mypage_gate_title: { ko: "로그인하면 내 마이페이지를 볼 수 있어요", en: "Sign in to see your My Page" },
+  mypage_gate_desc: { ko: "내 앵무새 패스포트, 게임 점수와 배지, 올린 사진과 게시판 글을 한곳에서 확인해 보세요.", en: "Check your parrot passports, game score and badges, photos, and board posts all in one place." },
+  mypage_gate_login: { ko: "로그인하기", en: "Sign in" },
+  mypage_account_title: { ko: "내 계정", en: "My Account" },
+  mypage_provider_google: { ko: "Google 계정", en: "Google account" },
+  mypage_provider_kakao: { ko: "카카오 계정", en: "Kakao account" },
+  mypage_role_admin: { ko: "관리자", en: "Admin" },
+  mypage_role_member: { ko: "회원", en: "Member" },
+  mypage_joined: { ko: "가입일 {0}", en: "Joined {0}" },
+  mypage_private_note: { ko: "🔒 계정 정보는 나에게만 보여요", en: "🔒 Only you can see your account info" },
+  mypage_no_handle: { ko: "회원", en: "Member" },
+  mypage_preview_handle: { ko: "미리보기 회원", en: "Preview member" },
+  mypage_preview_note: { ko: "미리보기 모드예요 (오프라인 저장).", en: "Preview mode (saved on this device only)." },
+  mypage_game_title: { ko: "내 게임 점수 & 배지", en: "My Game Score & Badges" },
+  mypage_points: { ko: "총 포인트", en: "Total points" },
+  mypage_points_val: { ko: "{0}점", en: "{0} pts" },
+  mypage_monthly_sub: { ko: "이번 달 {0}점", en: "{0} pts this month" },
+  mypage_streak: { ko: "연속 참여", en: "Streak" },
+  mypage_streak_val: { ko: "{0}일", en: "{0} days" },
+  mypage_streak_sub: { ko: "🔥 오늘도 이어가는 중", en: "🔥 Keep it going" },
+  mypage_streak_sub_none: { ko: "오늘 첫 점수를 모아 보세요", en: "Earn your first point today" },
+  mypage_care_today: { ko: "오늘 돌봄", en: "Today's care" },
+  mypage_pet_today: { ko: "오늘 쓰다듬기", en: "Today's petting" },
+  mypage_care_prog: { ko: "🌻 오늘의 돌봄 미션 {0} / {1}", en: "🌻 Today's care mission {0} / {1}" },
+  mypage_pet_prog: { ko: "🤲 오늘의 쓰다듬기 미션 {0} / {1}", en: "🤲 Today's petting mission {0} / {1}" },
+  mypage_care_done: { ko: "완료! +3점", en: "Done! +3 pts" },
+  mypage_pet_done: { ko: "완료! +1점", en: "Done! +1 pt" },
+  mypage_care_left: { ko: "{0}가지 남음", en: "{0} left" },
+  mypage_pet_left: { ko: "{0}회 남음", en: "{0} more" },
+  mypage_badges_title: { ko: "내 배지", en: "My Badges" },
+  mypage_badges_count: { ko: "{0} / {1}개 획득", en: "{0} / {1} earned" },
+  mypage_badge_locked: { ko: "아직 못 얻었어요", en: "Not earned yet" },
+  mypage_loading: { ko: "게임 점수를 불러오는 중…", en: "Loading your game score…" },
+  mypage_go_game: { ko: "게임 하러 가기 →", en: "Play the Game →" },
+  mypage_passports_title: { ko: "내 앵무새 패스포트", en: "My Parrot Passports" },
+  mypage_passport_new: { ko: "+ 새 패스포트 만들기", en: "+ New Passport" },
+  mypage_passport_count: { ko: "패스포트 {0}개", en: "{0} passport(s)" },
+  mypage_passport_empty: { ko: "아직 내 패스포트가 없어요. 우리 앵무새의 첫 패스포트를 만들어 보세요!", en: "You don't have a passport yet. Create your parrot's first passport!" },
+  mypage_st_approved: { ko: "공개 중", en: "Live" },
+  mypage_st_pending: { ko: "승인 대기", en: "Pending" },
+  mypage_st_rejected: { ko: "반려됨", en: "Not approved" },
+  mypage_activity_title: { ko: "내 활동 현황", en: "My Activity" },
+  mypage_collab_title: { ko: "내가 신청한 AI 영상 친구", en: "My AI Video Friend Requests" },
+  mypage_collab_count: { ko: "{0}건", en: "{0}" },
+  mypage_collab_empty: { ko: "아직 신청한 AI 영상 친구가 없어요.", en: "You haven't requested an AI Video Friend yet." },
+  mypage_collab_pending: { ko: "대기 중", en: "Waiting" },
+  mypage_collab_approved: { ko: "승인됨", en: "Approved" },
+  mypage_collab_published: { ko: "제작 완료", en: "Completed" },
+  mypage_collab_rejected: { ko: "거절됨", en: "Declined" },
+  mypage_collab_watch: { ko: "▶ 완성 영상 보기", en: "▶ Watch the Video" },
+  mypage_unknown_parrot: { ko: "내 앵무새", en: "My Parrot" },
+  mypage_photos_title: { ko: "내가 올린 사진", en: "My Photos" },
+  mypage_photos_count: { ko: "{0}장", en: "{0}" },
+  mypage_photos_empty: { ko: "아직 올린 사진이 없어요.", en: "You haven't uploaded any photos yet." },
+  mypage_photo_pending: { ko: "대기", en: "Pending" },
+  mypage_photo_rejected: { ko: "반려", en: "Declined" },
+  mypage_posts_title: { ko: "내가 쓴 게시판 글", en: "My Board Posts" },
+  mypage_posts_count: { ko: "{0}개", en: "{0}" },
+  mypage_posts_empty: { ko: "아직 작성한 게시판 글이 없어요.", en: "You haven't written any board posts yet." },
 };
 
 let passportLang = siteLang;
@@ -4285,6 +4467,7 @@ function applyLanguage() {
   applyMetaLang();
   applyStaticLang();
   updateLangToggles();
+  renderMyPage();
   const fp = document.getElementById("footerPrivacyLink");
   if (fp) fp.setAttribute("href", siteLang === "en" ? "/privacy.html?lang=en" : "/privacy.html");
   const ft = document.getElementById("footerTermsLink");
@@ -4643,6 +4826,7 @@ function setAuthRole(role) {
   renderPassports();
   renderGallery();
   renderAdminPanel();
+  renderMyPage();
   if (role !== "admin" && document.getElementById("panel-admin").classList.contains("active")) {
     setTab("gallery");
   }
@@ -5252,9 +5436,13 @@ const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
 function setTab(name) {
   if (name === "games") name = "pet";   // 게임 탭 = 기존 #panel-pet (호환 유지)
+  if (name !== "mypage") lastMainTab = name;
   tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.panel === name ? "true" : "false"));
   panels.forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
-  try { sessionStorage.setItem("active_tab", name); } catch {}
+  try { if (name !== "mypage") sessionStorage.setItem("active_tab", name); } catch {}
+  updateMypagePill();
+  syncMyPageUrl(name);
+  if (name === "mypage" && myPageReady) renderMyPage();
 }
 tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
 
@@ -5280,7 +5468,8 @@ try {
   const qTabName = qTabInit.get("tab");
   const qPetName = qTabInit.get("pet");
   const saved = sessionStorage.getItem("active_tab");
-  if (qTabName === "pet" || qTabName === "games" || qPetName || qTabInit.get("game")) initialTab = "pet";
+  if (qTabName === "mypage") initialTab = "mypage";
+  else if (qTabName === "pet" || qTabName === "games" || qPetName || qTabInit.get("game")) initialTab = "pet";
   else if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "board" || saved === "friends" || saved === "pet") initialTab = saved;
 } catch {}
 setTab(initialTab);
@@ -6800,7 +6989,11 @@ function renderAuthUI() {
       emailText.textContent = user.email || realUserLabel(user);
       adminTab.hidden = !isAdmin;
       mainTabs.classList.toggle("has-admin", isAdmin);
-      actions.innerHTML = '<button class="auth-mini-btn" type="button" id="realLogoutBtn">' + T("logout") + '</button>';
+      actions.innerHTML =
+        '<button class="auth-mini-btn auth-mypage-btn" type="button" id="realMypageBtn">' + T("mypage_btn") + '</button>' +
+        '<button class="auth-mini-btn" type="button" id="realLogoutBtn">' + T("logout") + '</button>';
+      const mypageBtn = document.getElementById("realMypageBtn");
+      if (mypageBtn) mypageBtn.addEventListener("click", () => openMyPage({ scroll: true }));
       const logoutBtn = document.getElementById("realLogoutBtn");
       if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
@@ -6809,6 +7002,7 @@ function renderAuthUI() {
           window.location.reload();
         });
       }
+      updateMypagePill();
     }
     return;
   }
@@ -6822,8 +7016,10 @@ function renderAuthUI() {
     adminTab.hidden = false;
     mainTabs.classList.add("has-admin");
     actions.innerHTML =
+      '<button class="auth-mini-btn auth-mypage-btn" type="button" id="realMypageBtn">' + T("mypage_btn") + '</button>' +
       '<button class="auth-mini-btn" type="button" id="switchRoleBtn">' + T("switch_role") + '</button>' +
       '<button class="auth-mini-btn" type="button" id="logoutBtn">' + T("logout") + '</button>';
+    document.getElementById("realMypageBtn").addEventListener("click", () => openMyPage({ scroll: true }));
     document.getElementById("switchRoleBtn").addEventListener("click", () => openLoginModal());
     document.getElementById("logoutBtn").addEventListener("click", () => setAuthRole("guest"));
   } else if (role === "user") {
@@ -6833,8 +7029,10 @@ function renderAuthUI() {
     adminTab.hidden = true;
     mainTabs.classList.remove("has-admin");
     actions.innerHTML =
+      '<button class="auth-mini-btn auth-mypage-btn" type="button" id="realMypageBtn">' + T("mypage_btn") + '</button>' +
       '<button class="auth-mini-btn" type="button" id="switchRoleBtn">' + T("switch_role") + '</button>' +
       '<button class="auth-mini-btn" type="button" id="logoutBtn">' + T("logout") + '</button>';
+    document.getElementById("realMypageBtn").addEventListener("click", () => openMyPage({ scroll: true }));
     document.getElementById("switchRoleBtn").addEventListener("click", () => openLoginModal());
     document.getElementById("logoutBtn").addEventListener("click", () => setAuthRole("guest"));
   } else {
@@ -6848,6 +7046,7 @@ function renderAuthUI() {
     const openBtn = document.getElementById("openLoginBtn");
     if (openBtn) openBtn.addEventListener("click", () => openLoginModal());
   }
+  updateMypagePill();
 }
 
 function showAdminManagerMsg(text, isError) {
@@ -7153,6 +7352,473 @@ function updateDailyNotices() {
   }
 }
 
+/* ===== 👤 마이페이지 (My Page) — 내 계정 · 게임 점수/배지 · 내 패스포트 · 내 활동 =====
+   - 로그인 상태일 때만 보이는 auth-bar의 '마이페이지' pill로 열려요 (7번째 메인 탭 아님).
+   - 이메일·계정 정보는 이 패널(본인 화면)에만 보이고 공개 영역에는 절대 노출하지 않아요.
+   - ?tab=mypage 딥링크와 ← 돌아가기, ?tab=games&game=care 바로가기를 지원해요. */
+var lastMainTab = "gallery";
+var myPageReady = false;
+
+function myBadgeDefs() {
+  return [
+    { key: "egg", icon: "🥚", nameKey: "care_bname_egg", need: 1 },
+    { key: "chick", icon: "🐣", nameKey: "care_bname_chick", need: 3 },
+    { key: "feather", icon: "🪶", nameKey: "care_bname_feather", need: 7 },
+    { key: "sunflower", icon: "🌻", nameKey: "care_bname_sunflower", need: 30 },
+    { key: "crown", icon: "👑", nameKey: "care_bname_crown", need: 100 },
+    { key: "rainbow", icon: "🌈", nameKey: "care_bname_rainbow", need: 365 },
+    { key: "founder", icon: "🛂", nameKey: "care_bname_founder", special: true },
+    { key: "collab_star", icon: "🎬", nameKey: "care_bname_collab_star", special: true }
+  ];
+}
+function myBadgeEarned(def, model, care) {
+  if (def.key === "founder") return !!model.founder;
+  if (def.key === "collab_star") return !!model.collabStar;
+  return !!care && (Number(care.points) || 0) >= def.need;
+}
+function mypageFormatDate(raw) {
+  const s = String(raw || "");
+  if (!s) return "";
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[1] + "-" + m[2] + "-" + m[3] : s.slice(0, 10);
+}
+function mypageProvider(user) {
+  const am = (user && user.app_metadata) || {};
+  const prov = String(am.provider || "").toLowerCase();
+  const list = Array.isArray(am.providers) ? am.providers.map((x) => String(x).toLowerCase()) : [];
+  if (prov === "kakao" || list.indexOf("kakao") !== -1) return "kakao";
+  return "google";
+}
+
+/* ---------- auth-bar pill 활성 표시 & URL(?tab=mypage) 동기화 ---------- */
+function updateMypagePill() {
+  const btn = document.getElementById("realMypageBtn");
+  const panelEl = document.getElementById("panel-mypage");
+  const active = !!(panelEl && panelEl.classList.contains("active"));
+  if (!btn) return;
+  btn.classList.toggle("is-active", active);
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+}
+function syncMyPageUrl(name) {
+  try {
+    const url = new URL(location.href);
+    const cur = url.searchParams.get("tab");
+    if (name === "mypage") {
+      url.searchParams.set("tab", "mypage");
+      url.searchParams.delete("game");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    } else if (cur === "mypage") {
+      url.searchParams.delete("tab");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+  } catch (e) {}
+}
+function openMyPage(opts) {
+  setTab("mypage");
+  if (!opts || opts.scroll !== false) {
+    const panelEl = document.getElementById("panel-mypage");
+    if (panelEl) {
+      try { panelEl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { panelEl.scrollIntoView(); }
+    }
+  }
+}
+function closeMyPage() {
+  const back = (lastMainTab && lastMainTab !== "mypage") ? lastMainTab : "gallery";
+  setTab(back);
+  const nav = document.getElementById("mainTabs");
+  if (nav) { try { nav.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }
+}
+function goMyPageGame() {
+  setTab("pet");
+  if (typeof window.EP_SET_GAME_SUB === "function") window.EP_SET_GAME_SUB("care", { updateUrl: false });
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("tab", "games");
+    url.searchParams.set("game", "care");
+    url.searchParams.delete("pet");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  } catch (e) {}
+  const nav = document.getElementById("mainTabs");
+  if (nav) { try { nav.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }
+}
+function goMyPassportCard(p) {
+  setTab("friends");
+  const targetId = p.isStaticNo001 ? "passport-NO001" : ("passport-" + p.id);
+  setTimeout(() => {
+    const card = document.getElementById(targetId) || document.getElementById("passportGrid");
+    if (!card) return;
+    try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    card.classList.remove("passport-highlight");
+    void card.offsetWidth;
+    card.classList.add("passport-highlight");
+    setTimeout(() => card.classList.remove("passport-highlight"), 2200);
+  }, 80);
+}
+
+/* ---------- 내 데이터 모으기 (실서버 RLS: 내 행 + 공개 행만 내려옴) ---------- */
+function getMyPageModel() {
+  const live = !!EP_STATE.live;
+  const user = live ? EP_STATE.user : null;
+  const role = live ? (user ? (EP_STATE.isAdmin ? "admin" : "user") : "guest") : getAuthRole();
+  const loggedIn = live ? !!user : (role === "user" || role === "admin");
+  if (!loggedIn) return { live: live, loggedIn: false };
+
+  const uid = user ? user.id : null;
+  const db = EP_STATE.db || {};
+  let passports = [], photos = [], collabs = [], posts = [];
+  let collabStar = false, founder = false;
+
+  if (live) {
+    const rows = Array.isArray(db.passports) ? db.passports : [];
+    const pmap = new Map(rows.map((r) => [r.id, realPassportToItem(r)]));
+    passports = rows.filter((r) => r && r.user_id === uid).map(realPassportToItem)
+      .sort((a, b) => (Number(a.num) - Number(b.num)) || String(a.date).localeCompare(String(b.date)));
+    photos = (Array.isArray(db.photos) ? db.photos : []).filter((r) => r && r.user_id === uid)
+      .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
+      .map((r) => {
+        const post = realPhotoToPost(r, pmap);
+        post.photoStatus = r.status || "approved";
+        post.pending = post.photoStatus === "pending";
+        post.userId = r.user_id;
+        return post;
+      });
+    const allCollabs = Array.isArray(db.collabRequests) ? db.collabRequests : [];
+    collabs = allCollabs.filter((r) => r && r.user_id === uid)
+      .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
+      .map((r) => {
+        const mine = pmap.get(r.my_passport_id);
+        const target = pmap.get(r.target_passport_id);
+        return {
+          id: r.id,
+          status: r.status || "pending",
+          dialogue: r.dialogue || "",
+          youtubeUrl: /^https?:\/\//i.test(String(r.youtube_url || "")) ? String(r.youtube_url) : "",
+          created_at: mypageFormatDate(r.created_at),
+          myLabel: mine ? (mine.noLabel + " " + mine.name) : "",
+          targetLabel: target ? (target.noLabel + " " + target.name) : ""
+        };
+      });
+    posts = (Array.isArray(db.boardPosts) ? db.boardPosts : []).filter((r) => r && r.user_id === uid)
+      .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
+      .map((row) => ({
+        raw: realBoardToPost(row),
+        category: row.category || "수다",
+        date: mypageFormatDate(row.created_at),
+        title: row.title || "",
+        createdAt: row.created_at || ""
+      }));
+    const myIds = new Set(passports.map((p) => String(p.realId || p.id)));
+    collabStar = allCollabs.some((r) => r && (r.status === "approved" || r.status === "published") &&
+      (myIds.has(String(r.my_passport_id)) || myIds.has(String(r.target_passport_id))));
+    founder = passports.some((p) => p.statusState === "approved" && Number(p.num) >= 1 && Number(p.num) <= 10);
+  } else {
+    /* 오프라인 미리보기(localStorage) 모드 */
+    try {
+      passports = loadPreviewPassports().map((p) => Object.assign({ isPreview: true }, p));
+      founder = passports.some((p) => isApprovedItem(p) && Number(p.num) >= 1 && Number(p.num) <= 10);
+    } catch (e) { passports = []; }
+    try {
+      photos = loadPreviewPhotos().map((ph) => Object.assign({
+        photoStatus: isApprovedItem(ph) ? "approved" : (ph.statusState === "rejected" ? "rejected" : "pending"),
+        pending: !isApprovedItem(ph)
+      }, ph));
+    } catch (e) { photos = []; }
+    try {
+      collabs = loadLocalCollabRequests().map((r) => ({
+        id: r.id, status: "pending", dialogue: r.dialogue || "", youtubeUrl: "",
+        created_at: mypageFormatDate(r.createdAt), myLabel: r.mine || "", targetLabel: r.friend || ""
+      }));
+    } catch (e) { collabs = []; }
+    try {
+      posts = loadCustomBoardOnly().map((p) => ({
+        raw: p, category: p.category || "수다", date: mypageFormatDate(p.date), title: p.title || "", createdAt: p.createdAt || p.date || ""
+      }));
+    } catch (e) { posts = []; }
+  }
+
+  const care = (typeof window.EP_CARE_SNAPSHOT === "function") ? window.EP_CARE_SNAPSHOT() : null;
+  return {
+    live: live, loggedIn: true, role: role, isAdmin: role === "admin", preview: !live,
+    user: user, uid: uid, passports: passports, photos: photos, collabs: collabs, posts: posts,
+    care: care, collabStar: collabStar, founder: founder
+  };
+}
+
+function myPassportStatusInfo(p) {
+  const st = p.statusState || (isApprovedItem(p) ? "approved" : "pending");
+  if (st === "approved") return { cls: "ok", label: T("mypage_st_approved") };
+  if (st === "rejected") return { cls: "rejected", label: T("mypage_st_rejected") };
+  return { cls: "pending", label: T("mypage_st_pending") };
+}
+function myCollabStatusInfo(status) {
+  if (status === "published") return { cls: "ok", label: T("mypage_collab_published") };
+  if (status === "approved") return { cls: "info", label: T("mypage_collab_approved") };
+  if (status === "rejected") return { cls: "rejected", label: T("mypage_collab_rejected") };
+  return { cls: "pending", label: T("mypage_collab_pending") };
+}
+
+/* ---------- 1) 내 계정 ---------- */
+function myPageAccountHtml(m) {
+  const user = m.user;
+  const md = (user && user.user_metadata) || {};
+  const provider = m.live ? mypageProvider(user) : "";
+  const email = (m.live && user) ? String(user.email || "") : "";
+  const nick = [md.nickname, md.name, md.full_name, md.preferred_username, md.user_name]
+    .find((v) => typeof v === "string" && v.trim() && v.trim() !== email) || "";
+  const handle = m.live ? (email || nick || T("mypage_no_handle")) : T("mypage_preview_handle");
+  const joined = (m.live && user) ? mypageFormatDate(user.created_at) : "";
+  const avatarPassport = m.passports.find((p) => p.img && p.statusState === "approved") || m.passports.find((p) => p.img);
+  const avatar = avatarPassport ? '<img src="' + escapeHtml(avatarPassport.img || "") + '" alt="">' : "🦜";
+  const providerBadge = provider === "kakao"
+    ? '<span class="mp-badge kakao">TALK ' + escapeHtml(T("mypage_provider_kakao")) + '</span>'
+    : (provider === "google" ? '<span class="mp-badge google"><span class="mp-g" aria-hidden="true">G</span>' + escapeHtml(T("mypage_provider_google")) + '</span>' : "");
+  const roleBadge = m.isAdmin
+    ? '<span class="mp-badge admin">🛡️ ' + escapeHtml(T("role_admin")) + '</span>'
+    : '<span class="mp-badge">' + escapeHtml(T("mypage_role_member")) + '</span>';
+  const metaBits = [];
+  if (joined) metaBits.push(escapeHtml(T("mypage_joined", joined)));
+  if (nick && email) metaBits.push(escapeHtml(nick));
+  if (m.preview) metaBits.push(escapeHtml(T("mypage_preview_note")));
+  return '<div class="mp-card mp-account">' +
+    '<div class="mp-head"><h3 class="mp-title"><span aria-hidden="true">👤</span> ' + escapeHtml(T("mypage_account_title")) + '</h3>' + roleBadge + '</div>' +
+    '<div class="mp-account-row">' +
+      '<div class="mp-avatar" aria-hidden="true">' + avatar + '</div>' +
+      '<div class="mp-account-info">' +
+        '<div class="mp-name-row"><span class="mp-email">' + escapeHtml(handle) + '</span>' + providerBadge + '</div>' +
+        (metaBits.length ? '<div class="mp-meta">' + metaBits.join(" · ") + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="mp-account-foot">' +
+      '<span class="mp-meta" style="margin-top:0;">' + escapeHtml(T("mypage_private_note")) + '</span>' +
+      '<button class="mp-mini-btn" type="button" id="mypageLogoutBtn">' + escapeHtml(T("logout")) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------- 2) 내 게임 점수 & 배지 ---------- */
+function myPageGameHtml(m) {
+  const care = m.care;
+  const loading = m.live && (!care || care.uid !== m.uid || !care.ready);
+  let inner = "";
+  let tierBadge = "";
+  if (loading || !care) {
+    inner = '<div class="mp-empty">' + escapeHtml(T("mypage_loading")) + '</div>';
+  } else {
+    const pts = Math.max(0, Number(care.points) || 0);
+    const monthly = Math.max(0, Number(care.monthly) || 0);
+    const streak = Math.max(0, Number(care.streak) || 0);
+    const tier = Math.min(3, Math.max(0, Number(care.tier) || 0));
+    const careTotal = Number(care.careTotal) || 8;
+    const careCount = Math.min(careTotal, Math.max(0, Number(care.careCount) || 0));
+    const petTarget = Math.max(1, Number(care.petTarget) || 50);
+    const petDone = !!care.petDoneToday;
+    const petCount = petDone ? petTarget : Math.min(petTarget, Math.max(0, Number(care.petCount) || 0));
+    const careDone = !!care.careDoneToday || careCount >= careTotal;
+    const careShown = careDone ? careTotal : careCount;
+    const carePct = Math.round(careShown / careTotal * 100);
+    const petPct = Math.round(petCount / petTarget * 100);
+    tierBadge = '<span class="mp-badge">' + escapeHtml(T("care_tier_" + tier)) + '</span>';
+    const defs = myBadgeDefs();
+    let earnedCount = 0;
+    const badgesHtml = defs.map((d) => {
+      const got = myBadgeEarned(d, m, care);
+      if (got) earnedCount += 1;
+      const full = T("care_badge_" + d.key);
+      if (got) {
+        return '<span class="mp-badge-chip' + (d.special ? " special" : "") + '" title="' + escapeHtml(full) + '"><span class="mp-badge-ico" aria-hidden="true">' + d.icon + '</span>' + escapeHtml(T(d.nameKey)) + '</span>';
+      }
+      return '<span class="mp-badge-chip locked" title="' + escapeHtml(full + " · " + T("mypage_badge_locked")) + '"><span class="mp-badge-ico" aria-hidden="true">🔒</span>' + d.icon + " " + escapeHtml(T(d.nameKey)) + '</span>';
+    }).join("");
+    inner =
+      '<div class="mp-stats">' +
+        '<div class="mp-stat"><div class="mp-stat-label">' + escapeHtml(T("mypage_points")) + '</div><div class="mp-stat-value">' + escapeHtml(T("mypage_points_val", pts)) + '</div><div class="mp-stat-sub">' + escapeHtml(T("mypage_monthly_sub", monthly)) + '</div></div>' +
+        '<div class="mp-stat"><div class="mp-stat-label">' + escapeHtml(T("mypage_streak")) + '</div><div class="mp-stat-value">' + (streak > 0 ? "🔥 " : "") + escapeHtml(T("mypage_streak_val", streak)) + '</div><div class="mp-stat-sub">' + escapeHtml(streak > 0 ? T("mypage_streak_sub") : T("mypage_streak_sub_none")) + '</div></div>' +
+        '<div class="mp-stat"><div class="mp-stat-label">' + escapeHtml(T("mypage_care_today")) + '</div><div class="mp-stat-value">' + careShown + " / " + careTotal + '</div><div class="mp-stat-sub">' + escapeHtml(careDone ? T("mypage_care_done") : "") + '</div></div>' +
+        '<div class="mp-stat"><div class="mp-stat-label">' + escapeHtml(T("mypage_pet_today")) + '</div><div class="mp-stat-value">' + petCount + " / " + petTarget + '</div><div class="mp-stat-sub">' + escapeHtml(petDone ? T("mypage_pet_done") : "") + '</div></div>' +
+      '</div>' +
+      '<div class="mp-prog">' +
+        '<div class="mp-prog-row">' +
+          '<div class="mp-prog-top"><span>' + escapeHtml(T("mypage_care_prog", careShown, careTotal)) + '</span><span class="' + (careDone ? "is-done" : "") + '">' + escapeHtml(careDone ? T("mypage_care_done") : T("mypage_care_left", Math.max(0, careTotal - careCount))) + '</span></div>' +
+          '<div class="mp-prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + careTotal + '" aria-valuenow="' + careShown + '" aria-label="' + escapeHtml(T("mypage_care_today")) + '"><div class="mp-prog-fill" style="width:' + carePct + '%;"></div></div>' +
+        '</div>' +
+        '<div class="mp-prog-row">' +
+          '<div class="mp-prog-top"><span>' + escapeHtml(T("mypage_pet_prog", petCount, petTarget)) + '</span><span class="' + (petDone ? "is-done" : "") + '">' + escapeHtml(petDone ? T("mypage_pet_done") : T("mypage_pet_left", Math.max(0, petTarget - petCount))) + '</span></div>' +
+          '<div class="mp-prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + petTarget + '" aria-valuenow="' + petCount + '" aria-label="' + escapeHtml(T("mypage_pet_today")) + '"><div class="mp-prog-fill" style="width:' + petPct + '%;"></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mp-badges-head"><h4 class="mp-badges-title">' + escapeHtml(T("mypage_badges_title")) + '</h4><span class="mp-count">' + escapeHtml(T("mypage_badges_count", earnedCount, defs.length)) + '</span></div>' +
+      '<div class="mp-badges">' + badgesHtml + '</div>';
+  }
+  return '<div class="mp-card mp-game">' +
+    '<div class="mp-head"><h3 class="mp-title"><span aria-hidden="true">🎮</span> ' + escapeHtml(T("mypage_game_title")) + '</h3>' + tierBadge + '</div>' +
+    inner +
+    '<button class="mp-cta" type="button" id="mypageGoGameBtn">' + escapeHtml(T("mypage_go_game")) + '</button>' +
+  '</div>';
+}
+
+/* ---------- 3) 내 앵무새 패스포트 ---------- */
+function myPagePassportsHtml(m) {
+  const items = m.passports || [];
+  let listHtml = "";
+  if (!items.length) {
+    listHtml = '<div class="mp-empty">' + escapeHtml(T("mypage_passport_empty")) + '</div>';
+  } else {
+    listHtml = '<div class="mp-list">' + items.map((p, i) => {
+      const st = myPassportStatusInfo(p);
+      const cInfo = getCountryInfo(p.country || "KR", p.countryOther || "");
+      const cName = siteLang === "en" ? cInfo.en : cInfo.name;
+      const sub = [p.breedAge || "", ((cInfo.flag || "") + " " + cName).trim()].filter(Boolean).join(" · ");
+      return '<button type="button" class="mp-passport" data-mp-passport="' + i + '" aria-label="' + escapeHtml((p.noLabel || "") + " " + (p.name || "")) + '">' +
+        '<img src="' + escapeHtml(p.img || "") + '" alt="" loading="lazy">' +
+        '<span class="mp-passport-info">' +
+          '<span class="mp-passport-no" style="display:block;">' + escapeHtml(p.noLabel || "") + '</span>' +
+          '<span class="mp-passport-name" style="display:block;">' + escapeHtml(p.name || "") + '</span>' +
+          '<span class="mp-passport-sub" style="display:block;">' + escapeHtml(sub) + '</span>' +
+        '</span>' +
+        '<span class="mp-badge ' + st.cls + '">' + escapeHtml(st.label) + '</span>' +
+      '</button>';
+    }).join("") + '</div>';
+  }
+  return '<div class="mp-card mp-passports">' +
+    '<div class="mp-head"><h3 class="mp-title"><span aria-hidden="true">🛂</span> ' + escapeHtml(T("mypage_passports_title")) + '</h3><span class="mp-count">' + escapeHtml(T("mypage_passport_count", items.length)) + '</span></div>' +
+    listHtml +
+    '<button class="mp-cta ghost" type="button" id="mypageNewPassportBtn">' + escapeHtml(T("mypage_passport_new")) + '</button>' +
+  '</div>';
+}
+
+/* ---------- 4) 내 활동 현황 ---------- */
+function myPageActivityHtml(m) {
+  const collabs = m.collabs || [];
+  let collabHtml = "";
+  if (!collabs.length) {
+    collabHtml = '<div class="mp-empty">' + escapeHtml(T("mypage_collab_empty")) + '</div>';
+  } else {
+    collabHtml = '<div class="mp-list">' + collabs.map((c) => {
+      const st = myCollabStatusInfo(c.status);
+      const mine = c.myLabel || T("mypage_unknown_parrot");
+      const target = c.targetLabel || T("tab_friends");
+      return '<div class="mp-collab">' +
+        '<div class="mp-collab-top"><span class="mp-collab-pair">' + escapeHtml(mine + " × " + target) + '</span><span class="mp-badge ' + st.cls + '">' + escapeHtml(st.label) + '</span></div>' +
+        (c.dialogue ? '<div class="mp-collab-dialogue">' + escapeHtml(c.dialogue) + '</div>' : '') +
+        '<div class="mp-collab-foot"><span class="mp-collab-date">' + escapeHtml(c.created_at || "") + '</span>' +
+          (c.youtubeUrl ? '<a class="mp-video-link" href="' + escapeHtml(c.youtubeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(T("mypage_collab_watch")) + '</a>' : '') +
+        '</div>' +
+      '</div>';
+    }).join("") + '</div>';
+  }
+
+  const photos = m.photos || [];
+  let photoHtml = "";
+  if (!photos.length) {
+    photoHtml = '<div class="mp-empty">' + escapeHtml(T("mypage_photos_empty")) + '</div>';
+  } else {
+    photoHtml = '<div class="mp-thumbs">' + photos.map((p, i) => {
+      const st = p.photoStatus || (p.pending ? "pending" : "approved");
+      let flag = "";
+      if (st === "pending") flag = '<span class="mp-thumb-flag">' + escapeHtml(T("mypage_photo_pending")) + '</span>';
+      else if (st === "rejected") flag = '<span class="mp-thumb-flag rejected">' + escapeHtml(T("mypage_photo_rejected")) + '</span>';
+      return '<button type="button" class="mp-thumb" data-mp-photo="' + i + '" aria-label="' + escapeHtml(p.title || T("mypage_photos_title")) + '"><img src="' + escapeHtml(p.img || "") + '" alt="' + escapeHtml(p.title || "") + '" loading="lazy">' + flag + '</button>';
+    }).join("") + '</div>';
+  }
+
+  const posts = m.posts || [];
+  let postHtml = "";
+  if (!posts.length) {
+    postHtml = '<div class="mp-empty">' + escapeHtml(T("mypage_posts_empty")) + '</div>';
+  } else {
+    postHtml = '<div class="mp-list">' + posts.map((p, i) =>
+      '<button type="button" class="mp-post" data-mp-post="' + i + '">' +
+        '<span class="mp-post-top"><span class="mp-badge">' + escapeHtml(catLabel(p.category)) + '</span><span class="mp-post-date">' + escapeHtml(p.date || "") + '</span></span>' +
+        '<span class="mp-post-title" style="display:block;">' + escapeHtml(p.title || "") + '</span>' +
+      '</button>').join("") + '</div>';
+  }
+
+  const subCollab = '<div class="mp-subhead"><h4 class="mp-subtitle"><span aria-hidden="true">🎬</span> ' + escapeHtml(T("mypage_collab_title")) + '</h4><span class="mp-count">' + escapeHtml(T("mypage_collab_count", collabs.length)) + '</span></div>';
+  const subPhotos = '<div class="mp-subhead"><h4 class="mp-subtitle"><span aria-hidden="true">📸</span> ' + escapeHtml(T("mypage_photos_title")) + '</h4><span class="mp-count">' + escapeHtml(T("mypage_photos_count", photos.length)) + '</span></div>';
+  const subPosts = '<div class="mp-subhead"><h4 class="mp-subtitle"><span aria-hidden="true">✏️</span> ' + escapeHtml(T("mypage_posts_title")) + '</h4><span class="mp-count">' + escapeHtml(T("mypage_posts_count", posts.length)) + '</span></div>';
+  return '<div class="mp-card mp-activity">' +
+    '<div class="mp-head"><h3 class="mp-title"><span aria-hidden="true">📋</span> ' + escapeHtml(T("mypage_activity_title")) + '</h3></div>' +
+    '<div class="mp-sub">' + subCollab + collabHtml + '</div>' +
+    '<div class="mp-sub">' + subPhotos + photoHtml + '</div>' +
+    '<div class="mp-sub">' + subPosts + postHtml + '</div>' +
+  '</div>';
+}
+
+/* ---------- 게이트(비로그인) & 바인딩 ---------- */
+function myPageGateHtml() {
+  return '<div class="mp-card mp-gate">' +
+    '<div class="mp-gate-icon" aria-hidden="true">🦜</div>' +
+    '<h3 class="mp-gate-title">' + escapeHtml(T("mypage_gate_title")) + '</h3>' +
+    '<p class="mp-gate-desc">' + escapeHtml(T("mypage_gate_desc")) + '</p>' +
+    '<button class="mp-cta" type="button" id="mypageLoginBtn">' + escapeHtml(T("mypage_gate_login")) + '</button>' +
+    '<button class="mp-cta ghost" type="button" id="mypageGateBackBtn">← ' + escapeHtml(T("mypage_back")) + '</button>' +
+  '</div>';
+}
+function bindMyPageGate(body) {
+  const loginBtn = document.getElementById("mypageLoginBtn");
+  if (loginBtn) loginBtn.addEventListener("click", () => { if (typeof openLoginModal === "function") openLoginModal(); });
+  const backBtn = document.getElementById("mypageGateBackBtn");
+  if (backBtn) backBtn.addEventListener("click", closeMyPage);
+}
+function bindMyPage(body, m) {
+  const logoutBtn = document.getElementById("mypageLogoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try { if (window.EP_SUPABASE && typeof window.EP_SUPABASE.signOut === "function") await window.EP_SUPABASE.signOut(); } catch (e) {}
+      if (EP_STATE.live) { window.location.reload(); return; }
+      setAuthRole("guest");
+    });
+  }
+  const goGame = document.getElementById("mypageGoGameBtn");
+  if (goGame) goGame.addEventListener("click", goMyPageGame);
+  const newPassport = document.getElementById("mypageNewPassportBtn");
+  if (newPassport) newPassport.addEventListener("click", () => { if (typeof openUploadModal === "function") openUploadModal(); });
+  body.querySelectorAll("[data-mp-passport]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = m.passports[Number(btn.getAttribute("data-mp-passport")) || 0];
+      if (p) goMyPassportCard(p);
+    });
+  });
+  body.querySelectorAll("[data-mp-photo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const post = m.photos[Number(btn.getAttribute("data-mp-photo")) || 0];
+      if (post && typeof openModal === "function") openModal(post);
+    });
+  });
+  body.querySelectorAll("[data-mp-post]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = m.posts[Number(btn.getAttribute("data-mp-post")) || 0];
+      if (p && p.raw && typeof openBoardDetail === "function") openBoardDetail(p.raw);
+    });
+  });
+}
+
+function renderMyPage() {
+  const body = document.getElementById("mypageBody");
+  if (!body) return;
+  const m = getMyPageModel();
+  if (!m.loggedIn) {
+    body.innerHTML = myPageGateHtml();
+    bindMyPageGate(body);
+    return;
+  }
+  body.innerHTML =
+    myPageAccountHtml(m) +
+    myPageGameHtml(m) +
+    myPagePassportsHtml(m) +
+    myPageActivityHtml(m);
+  bindMyPage(body, m);
+}
+
+(function initMyPage() {
+  const backBtn = document.getElementById("mypageBackBtn");
+  if (backBtn) backBtn.addEventListener("click", closeMyPage);
+  myPageReady = true;
+  renderMyPage();
+  updateMypagePill();
+})();
+
 /* ===== 화면 전체 다시 그리기 & 서버 상태 훅 ===== */
 function refreshAllViews() {
   renderAuthUI();
@@ -7160,6 +7826,7 @@ function refreshAllViews() {
   renderGallery();
   renderAdminPanel();
   renderBoard();
+  renderMyPage();
   updateDailyNotices();
   if (modal.classList.contains("open") && activePostId) {
     updateModalLike();
@@ -7180,7 +7847,9 @@ function refreshAllViews() {
 function tryOpenHashDeepLink() {
   try {
     const h = location.hash || "";
-    if (h.startsWith("#post-")) {
+    if (h === "#mypage") {
+      if (!document.getElementById("panel-mypage").classList.contains("active")) setTab("mypage");
+    } else if (h.startsWith("#post-")) {
       const targetId = decodeURIComponent(h.slice("#post-".length));
       const targetPost = allPosts().find((p) => p.id === targetId);
       if (targetPost && !(modal.classList.contains("open") && activePostId === targetPost.id)) {
@@ -7219,6 +7888,13 @@ window.EP_APP = {
     EP_STATE.db = snap.data || EP_STATE.db;
     refreshAllViews();
     tryOpenHashDeepLink();
+  },
+  onCareUpdate() {
+    /* 게임(돌봄·쓰다듬기) 상태가 바뀌면 열려 있는 마이페이지 점수·배지만 새로 그려요 */
+    try {
+      const p = document.getElementById("panel-mypage");
+      if (p && p.classList.contains("active") && myPageReady) renderMyPage();
+    } catch (e) {}
   },
   onProviders(info) {
     if (!info) return;
@@ -10448,6 +11124,7 @@ applyLanguage();
     careRenderAfter();
     careRenderLeaderboard();
     careRefreshNo001Pill();
+    careNotifyMypage();
   }
 
   /* ---------- 패스포트 카드 배지 pill (NO. 001~010 🛂 + 랭킹 top badge) ---------- */
@@ -10484,6 +11161,37 @@ applyLanguage();
     var t = escapeHtml(info.title);
     return '<span class="passport-care-pill" title="' + t + '" aria-label="' + t + '">' + info.emoji + '</span>';
   };
+  /* 👤 마이페이지가 읽는 게임(돌봄·쓰다듬기) 점수 스냅샷 — 읽기 전용 */
+  window.EP_CARE_SNAPSHOT = function () {
+    try {
+      var target = carePetTargetValue();
+      var petDone = !!C.petDoneToday;
+      var petN = petDone ? target : Math.min(target, Math.max(0, C.petCount + (C.loggedIn ? C.petPending : 0)));
+      return {
+        loggedIn: !!C.loggedIn,
+        uid: C.uid,
+        ready: !!C.ready,
+        points: Math.max(0, Number(C.points) || 0),
+        monthly: Math.max(0, Number(C.monthly) || 0),
+        streak: Math.max(0, Number(C.streak) || 0),
+        tier: Math.max(0, Number(C.tier) || 0),
+        careCount: Math.min(CARE_KEYS.length, Array.isArray(C.actions) ? C.actions.length : 0),
+        careTotal: CARE_KEYS.length,
+        careDoneToday: !!C.doneToday,
+        petCount: petN,
+        petTarget: target,
+        petDoneToday: petDone
+      };
+    } catch (e) { return null; }
+  };
+  function careNotifyMypage() {
+    try {
+      var el = document.getElementById("panel-mypage");
+      if (el && el.classList.contains("active") && window.EP_APP && typeof window.EP_APP.onCareUpdate === "function") {
+        window.EP_APP.onCareUpdate();
+      }
+    } catch (e) {}
+  }
   function careRefreshNo001Pill() {
     var el = document.getElementById("no001CarePill");
     if (!el) return;
@@ -10507,6 +11215,7 @@ applyLanguage();
       countEl.setAttribute("data-txt", txt);
     }
     countEl.classList.toggle("is-done", done);
+    careNotifyMypage();
   }
   function careCheerSound(long) {
     if (!S.sound) return;
