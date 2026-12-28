@@ -2344,6 +2344,30 @@ html[lang="en"] .tab { letter-spacing: 0; }
   #petStage .pet-move { bottom: 8px; font-size: 14px; padding: 5px 16px; max-width: 60%; }
 }
 
+/* ===== 🎮 게임 서브탭 (쓰다듬기 | 돌보기) ===== */
+.game-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; padding: 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.game-subtab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: Jua, Pretendard, sans-serif; font-size: 16px; line-height: 1.1; cursor: pointer; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; -webkit-user-select: none; user-select: none; }
+.game-subtab:active { transform: scale(0.96); }
+.game-subtab .game-subtab-emoji { font-size: 17px; line-height: 1; }
+.game-subtab.is-active { background: linear-gradient(135deg, #FF9F1C, #E8580C); color: #FFFFFF; box-shadow: 0 4px 12px rgba(217, 78, 0, 0.32); }
+@media (min-width: 680px) { .game-subtab { font-size: 17px; min-height: 46px; } }
+.game-sub[hidden] { display: none !important; }
+.game-species-row { margin: 0 0 4px; }
+#careShared { margin-top: 10px; }
+/* ===== 🎮 직접 손으로 노는 돌봄 미니게임 무대 (#careStage) ===== */
+.care-stage { position: relative; margin-top: 11px; height: 290px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(120, 70, 20, 0.16); box-shadow: 0 8px 22px rgba(120, 60, 10, 0.14); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; background: #FFE7C2; isolation: isolate; }
+@media (min-width: 680px) { .care-stage { height: 300px; } }
+#careCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.care-guide { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 14px); padding: 5px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.95); border: 1.5px solid rgba(217, 78, 0, 0.34); box-shadow: 0 3px 10px rgba(120, 60, 10, 0.18); color: #7A2E00; font-family: Jua, Pretendard, sans-serif; font-size: 12.5px; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 3; }
+.care-guide.pop { animation: careWinPop 0.45s cubic-bezier(.2,1.6,.4,1) 1; }
+@media (min-width: 680px) { .care-guide { font-size: 14px; padding: 6px 16px; } }
+.care-prog { position: absolute; right: 8px; bottom: 8px; z-index: 3; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); border: 1.5px solid rgba(217, 78, 0, 0.3); box-shadow: 0 2px 8px rgba(70, 35, 0, 0.16); color: #7A2E00; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.care-prog[hidden] { display: none; }
+.care-done-pop { position: absolute; left: 50%; top: 42%; z-index: 4; transform: translate(-50%, -50%) scale(0.6); opacity: 0; padding: 9px 20px; border-radius: 999px; background: linear-gradient(135deg, #4CAF6D, #2F9E63); color: #FFFFFF; font-family: Jua, Pretendard, sans-serif; font-size: 20px; line-height: 1.2; white-space: nowrap; box-shadow: 0 8px 22px rgba(20, 90, 50, 0.35); border: 2.5px solid rgba(255, 255, 255, 0.9); pointer-events: none; transition: opacity 0.18s ease, transform 0.28s cubic-bezier(.2, 1.7, .4, 1); }
+.care-done-pop.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.care-score-note { margin: 7px 0 0; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1.4; word-break: keep-all; }
+.pet-count.is-done { background: linear-gradient(135deg, #FFE08A, #FFB25C); color: #7A2E00; }
+.pet-count.pulse { animation: careWinPop 0.7s cubic-bezier(.2,1.6,.4,1) 1; }
 </style>
 </head>
 <body>
@@ -2378,7 +2402,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <button class="tab" role="tab" id="tab-collab" aria-selected="false" data-panel="collab" data-i18n="tab_collab">합동 영상</button>
     <button class="tab" role="tab" id="tab-guide" aria-selected="false" data-panel="guide" data-i18n="tab_guide">종류 보기</button>
     <button class="tab" role="tab" id="tab-board" aria-selected="false" data-panel="board" data-i18n="tab_board">게시판</button>
-    <button class="tab" role="tab" id="tab-pet" aria-selected="false" data-panel="pet" data-i18n="tab_pet">쓰다듬기</button>
+    <button class="tab" role="tab" id="tab-pet" aria-selected="false" data-panel="pet" data-i18n="tab_pet">게임</button>
     <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-panel="admin" hidden><span data-i18n="tab_admin">관리자</span><span class="admin-badge" id="adminTabBadge" hidden>0</span></button>
   </nav>
 
@@ -2675,12 +2699,11 @@ html[lang="en"] .tab { letter-spacing: 0; }
   </section>
 
   <section class="panel" id="panel-pet" role="tabpanel" aria-labelledby="tab-pet">
-    <article class="info-card story" style="margin-bottom:12px;">
-      <h2 class="info-title" data-i18n="pet_title">🪶 앵무새 쓰다듬기</h2>
-      <p class="info-lead" style="margin:0;" data-i18n="pet_lead">손가락으로 머리·볼·배를 살살 쓰다듬고, 재주도 시켜 보세요. 기분이 좋아지면 볼이 빵빵해지고 관우가 쫑긋 서요!</p>
-    </article>
+    <div class="game-subtabs" id="gameSubTabs" role="tablist" aria-label="게임 종류" data-i18n-aria-label="game_subtabs_label">
+      <button type="button" class="game-subtab is-active" id="gameSubTabPet" role="tab" aria-selected="true" data-game="pet"><span class="game-subtab-emoji" aria-hidden="true">🪶</span><span data-i18n="game_sub_pet">쓰다듬기</span></button>
+      <button type="button" class="game-subtab" id="gameSubTabCare" role="tab" aria-selected="false" data-game="care"><span class="game-subtab-emoji" aria-hidden="true">🌻</span><span data-i18n="game_sub_care">돌보기</span></button>
+    </div>
 
-    <div class="pet-wrap">
       <div class="pet-species-row" id="petSpeciesRow" role="tablist" aria-label="앵무새 종류" data-i18n-aria-label="pet_species_label">
         <button type="button" class="pet-sp is-active" data-species="sun" role="tab" aria-selected="true"><span class="pet-dot" style="--d1:#FF8A1E;--d2:#FFD23F"></span><span data-i18n="pet_sp_sun">썬코뉴어</span></button>
         <button type="button" class="pet-sp" data-species="caique" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FFB63C;--d2:#7BD06A"></span><span data-i18n="pet_sp_caique">카이큐</span></button>
@@ -2689,13 +2712,19 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <button type="button" class="pet-sp" data-species="cockatoo" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FFFFFF;--d2:#FFE98A"></span><span data-i18n="pet_sp_cockatoo">코카투</span></button>
       </div>
 
+    <div class="game-sub is-active" id="gameSubPet" role="tabpanel" aria-labelledby="gameSubTabPet">
+    <article class="info-card story" style="margin-bottom:12px;">
+      <h2 class="info-title" data-i18n="pet_title">🪶 앵무새 쓰다듬기</h2>
+      <p class="info-lead" style="margin:0;" data-i18n="pet_lead">손가락으로 머리·볼·배를 살살 쓰다듬고, 재주도 시켜 보세요. 기분이 좋아지면 볼이 빵빵해지고 관우가 쫑긋 서요!</p>
+    </article>
+      <div class="pet-wrap">
       <div class="pet-stage" id="petStage" data-theme="room" tabindex="0" role="application" aria-label="쓰다듬기 무대. 손가락으로 쓰다듬거나 스페이스 키를 누르면 앵무새를 쓰다듬어요." data-i18n-aria-label="pet_stage_label">
         <div class="pet-bg" aria-hidden="true"></div>
         <canvas id="petCanvas" aria-hidden="true"></canvas>
         <div class="pet-hud">
           <div class="pet-hud-left">
             <div class="pet-mood lvl-1" id="petMood" aria-live="polite"><span class="pet-mood-emoji" id="petMoodEmoji">😊</span><span id="petMoodText">기분 좋아요</span></div>
-            <div class="pet-count" id="petCount">쓰다듬은 횟수 0번</div>
+            <div class="pet-count" id="petCount">쓰다듬기 0 / 75회</div>
           </div>
           <div class="pet-tools">
             <button type="button" class="pet-tool" id="petSoundBtn" aria-pressed="false" aria-label="소리 켜기" data-i18n-aria-label="pet_sound_off" title="소리">🔇</button>
@@ -2719,15 +2748,11 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <p class="pet-hint" id="petHint" data-i18n="pet_hint">👆 꾹 누르거나 살살 문질러 주세요 · 두 번 톡 누르면 날개를 쫙 펴요 · 스페이스 키로도 쓰다듬어요</p>
         <p class="pet-sound-line" id="petSoundLine"><span id="petSoundText">🔊 썬코뉴어 소리: 밝은 삐익!</span></p>
       </div>
+      </div>
     </div>
 
-    <!-- ================= 🎮 돌봐주기 게임 · 배지 · 랭킹 ================= -->
-    <div class="care-wrap" id="careGame">
-      <div class="pet-mission" id="petMission">
-        <span class="pet-mission-label" id="petMissionLabel">🤲 쓰다듬기 미션 0 / 50 (+1점)</span>
-        <span class="pet-dance-state" id="petDanceState" data-i18n="care_pet_dance" hidden>🎉 신나서 통통 춤춰요! (+1점)</span>
-        <div class="pet-mission-bar" id="petMissionBar" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><div class="pet-mission-fill" id="petMissionFill"></div></div>
-      </div>
+    <div class="game-sub" id="gameSubCare" role="tabpanel" aria-labelledby="gameSubTabCare" hidden>
+      <div class="care-wrap" id="careGame">
       <section class="care-card care-mission" id="careMission" aria-labelledby="careMissionTitle">
         <div class="care-head">
           <h3 class="care-title" id="careMissionTitle" data-i18n="care_title">🌞 오늘의 돌봄 미션</h3>
@@ -2739,6 +2764,15 @@ html[lang="en"] .tab { letter-spacing: 0; }
             <div class="care-bar" id="careBar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div class="care-bar-fill" id="careBarFill"></div></div>
             <span class="care-count" id="careCount">오늘의 미션 0 / 8</span>
           </div>
+        </div>
+
+        <p class="care-score-note" id="careScoreNote" data-i18n="care_score_note">돌보기 +3점 · 쓰다듬기 +1점 (하루 최대 +4점)</p>
+
+        <div class="care-stage" id="careStage" role="application" aria-label="직접 손으로 노는 돌봄 놀이 무대" data-i18n-aria-label="care_stage_label">
+          <canvas id="careCanvas" aria-hidden="true"></canvas>
+          <div class="care-guide" id="careGuide" role="status" aria-live="polite">미션을 골라 직접 놀아 보세요!</div>
+          <div class="care-prog" id="careProg" hidden>0 / 3</div>
+          <div class="care-done-pop" id="careDonePop" aria-hidden="true">✓ 완료!</div>
         </div>
 
         <div class="care-grid" id="careGrid" role="group" aria-label="돌봄 행동 8가지" data-i18n-aria-label="care_grid_label">
@@ -2757,7 +2791,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
           <span class="care-order" id="careOrder"></span>
         </div>
 
-        <p class="care-status" id="careStatus" aria-live="polite">8가지 돌봄을 모두 마치면 +1점!</p>
+        <p class="care-status" id="careStatus" aria-live="polite">8가지 돌봄을 모두 마치면 +3점!</p>
 
         <button type="button" class="btn-full care-retry" id="careRetryBtn" hidden data-i18n="care_retry_btn">다시 도전하기</button>
 
@@ -2766,7 +2800,10 @@ html[lang="en"] .tab { letter-spacing: 0; }
           <button type="button" class="btn-outline care-login-btn" id="careLoginBtn" data-i18n="care_login_btn">로그인하고 포인트 저장하기</button>
         </div>
       </section>
+      </div>
+    </div>
 
+    <div class="care-wrap care-shared" id="careShared">
       <details class="care-rules" id="careRules">
         <summary><span data-i18n="care_rules_title">📖 게임 규칙 &amp; 배지 안내</span><span class="care-rules-arrow" aria-hidden="true">▾</span></summary>
         <div class="care-rules-body">
@@ -2775,20 +2812,20 @@ html[lang="en"] .tab { letter-spacing: 0; }
             <p data-i18n="care_rule1_p">위의 앵무새 무대에서 머리·볼·배·날개를 살살 쓰다듬고, 재주 칩으로 기지개·한 발 들기·고개 갸웃·부르르 털기를 시켜 보세요. 쓰다듬기는 점수와 상관없이 언제든 자유롭게 즐길 수 있어요!</p>
           </section>
           <section class="care-rule-sec">
-            <h4 data-i18n="care_rule2_h">2. 하루 8가지 돌봄 미션 → 매일 +1점</h4>
-            <p data-i18n="care_rule2_p">밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+1점</strong>을 받아요. KST 자정 기준 하루 1점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요.</p>
+            <h4 data-i18n="care_rule2_h">2. 하루 8가지 돌봄 미션 → 매일 +3점</h4>
+            <p data-i18n="care_rule2_p">돌봄 미션을 누르면 놀이 무대에서 앵무새와 직접 손으로 놀며 미션을 하나씩 완성해요! 밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+3점</strong>을 받아요. KST 자정 기준 하루 3점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요.</p>
           </section>
           <section class="care-rule-sec">
-            <h4 data-i18n="care_pet_rule_h">✋ 쓰다듬기 50회 미션 → 매일 +1점</h4>
-            <p data-i18n="care_pet_rule_p">위 무대에서 앵무새를 50번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.</p>
+            <h4 data-i18n="care_pet_rule_h">✋ 쓰다듬기 미션 (매일 50~100회 랜덤) → +1점</h4>
+            <p data-i18n="care_pet_rule_p">위 무대에서 쓰다듬기 목표를 채우면 <strong>+1점</strong>을 더 받아요! 오늘의 목표는 날마다 <strong>50~100회 사이에서 랜덤</strong>으로 정해지고(폰·PC 같은 날 같은 숫자), 무대 위 ‘쓰다듬기 N / 목표회’ 칸에 바로 보여요. (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌보기 +3점과 합쳐 하루 최대 <strong>+4점</strong>까지 모을 수 있어요.</p>
           </section>
           <section class="care-rule-sec">
             <h4 data-i18n="care_rule3_h">3. 포인트별 난이도</h4>
             <div class="care-rule-table">
               <div class="care-rule-row"><span data-i18n="care_tier_0_name">🥚 입문 (0~2점)</span><span data-i18n="care_tier_0_desc">시간 제한 없음 · 자유 순서</span></div>
-              <div class="care-rule-row"><span data-i18n="care_tier_1_name">🐣 초급 (3~6점)</span><span data-i18n="care_tier_1_desc">60초 · 자유 순서</span></div>
-              <div class="care-rule-row"><span data-i18n="care_tier_2_name">🪶 중급 (7~29점)</span><span data-i18n="care_tier_2_desc">40초 · 랜덤 순서 힌트</span></div>
-              <div class="care-rule-row"><span data-i18n="care_tier_3_name">🌻 고수 (30점+)</span><span data-i18n="care_tier_3_desc">25초 · 랜덤 순서 힌트</span></div>
+              <div class="care-rule-row"><span data-i18n="care_tier_1_name">🐣 초급 (3~6점)</span><span data-i18n="care_tier_1_desc">150초 · 자유 순서</span></div>
+              <div class="care-rule-row"><span data-i18n="care_tier_2_name">🪶 중급 (7~29점)</span><span data-i18n="care_tier_2_desc">100초 · 랜덤 순서 힌트</span></div>
+              <div class="care-rule-row"><span data-i18n="care_tier_3_name">🌻 고수 (30점+)</span><span data-i18n="care_tier_3_desc">60초 · 랜덤 순서 힌트</span></div>
             </div>
             <p data-i18n="care_tier_note">시간이 다 돼도 점수는 그대로예요. ‘다시 도전하기’로 언제든 다시 해 볼 수 있어요!</p>
           </section>
@@ -3646,7 +3683,7 @@ const EP_I18N = {
   ph_bw_title_en: { ko: "English notice title (optional)", en: "English notice title (optional)" },
   ph_bw_body_en: { ko: "English notice content (optional)", en: "English notice content (optional)" },
   bw_notice_en_hint: { ko: "영어로 전환했을 때 공지에 이 내용이 보여요. 비워 두면 한국어 내용이 그대로 보여요. (본문 500자 안에 함께 저장돼요.)", en: "Shown on notices when the site is switched to English. Leave blank to show the Korean text as is. (Saved together within the 500-character body limit.)" },
-  tab_pet: { ko: "쓰다듬기", en: "Pet" },
+  tab_pet: { ko: "게임", en: "Games" },
   pet_title: { ko: "🪶 앵무새 쓰다듬기", en: "🪶 Pet a Parrot" },
   pet_lead: { ko: "손가락으로 머리·볼·배를 살살 쓰다듬고, 재주도 시켜 보세요. 기분이 좋아지면 볼이 빵빵해지고 관우가 쫑긋 서요!", en: "Gently stroke the head, cheeks and belly with your finger — or try the little tricks! The happier they get, the puffier their cheeks and the perkier their crest." },
   pet_species_label: { ko: "앵무새 종류", en: "Parrot species" },
@@ -3708,14 +3745,15 @@ const EP_I18N = {
   care_a_toy: { ko: "장난감", en: "Toy" },
   care_a_sleep: { ko: "재우기", en: "Sleep" },
   care_tier_0: { ko: "🥚 입문 · 시간 제한 없음", en: "🥚 Beginner · No time limit" },
-  care_tier_1: { ko: "🐣 초급 · 60초", en: "🐣 Easy · 60 seconds" },
-  care_tier_2: { ko: "🪶 중급 · 40초 · 랜덤 순서", en: "🪶 Normal · 40 seconds · Random order" },
-  care_tier_3: { ko: "🌻 고수 · 25초 · 랜덤 순서", en: "🌻 Master · 25 seconds · Random order" },
+  care_tier_1: { ko: "🐣 초급 · 150초", en: "🐣 Easy · 150 seconds" },
+  care_tier_2: { ko: "🪶 중급 · 100초 · 랜덤 순서", en: "🪶 Normal · 100 seconds · Random order" },
+  care_tier_3: { ko: "🌻 고수 · 60초 · 랜덤 순서", en: "🌻 Master · 60 seconds · Random order" },
   care_free_order: { ko: "자유 순서로 완성해 보세요!", en: "Complete them in any order!" },
-  care_start_hint: { ko: "8가지 돌봄을 모두 마치면 +1점!", en: "Finish all 8 care tasks to earn +1 point!" },
+  care_start_hint: { ko: "8가지 돌봄을 모두 마치면 +3점!", en: "Finish all 8 care tasks to earn +3 points!" },
+  care_score_note: { ko: "돌보기 +3점 · 쓰다듬기 +1점 (하루 최대 +4점)", en: "Care +3 pts · Pet +1 pt (up to +4/day)" },
   care_progress_hint: { ko: "잘하고 있어요! 남은 돌봄 {0}가지", en: "Nice going! {0} care task(s) left" },
   care_saving: { ko: "✨ 모두 완료! 점수를 저장하고 있어요…", en: "✨ All done! Saving your point…" },
-  care_win: { ko: "🎉 오늘의 미션 성공! +1점!", en: "🎉 Today's mission complete! +1 point!" },
+  care_win: { ko: "🎉 오늘의 미션 성공! +3점!", en: "🎉 Today's mission complete! +3 points!" },
   care_expired: { ko: "⏰ 시간이 다 됐어요! 점수는 그대로예요. 다시 도전해 볼까요?", en: "⏰ Time's up! Your points are safe. Ready to try again?" },
   care_retry_btn: { ko: "다시 도전하기", en: "Try Again" },
   care_retry_toast: { ko: "타이머를 다시 시작했어요! 화이팅!", en: "Timer restarted — you've got this!" },
@@ -3727,17 +3765,17 @@ const EP_I18N = {
   care_rules_title: { ko: "📖 게임 규칙 & 배지 안내", en: "📖 How to Play & Badges" },
   care_rule1_h: { ko: "1. 쓰다듬기 자유 놀이", en: "1. Petting (free play)" },
   care_rule1_p: { ko: "위의 앵무새 무대에서 머리·볼·배·날개를 살살 쓰다듬고, 재주 칩으로 기지개·한 발 들기·고개 갸웃·부르르 털기를 시켜 보세요. 쓰다듬기는 점수와 상관없이 언제든 자유롭게 즐길 수 있어요!", en: "On the stage above, stroke the parrot's head, cheeks, belly and wings, or tap the trick chips to stretch, stand on one foot, tilt its head or ruffle its feathers. Petting is always free and doesn't affect your points!" },
-  care_rule2_h: { ko: "2. 하루 8가지 돌봄 미션 → 매일 +1점", en: "2. 8 daily care tasks → +1 point a day" },
-  care_rule2_p: { ko: "밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+1점</strong>을 받아요. KST 자정 기준 하루 1점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요.", en: "Complete all 8 — Feed, Water, Bath, Clean, Pet head, Kiss, Toy, Sleep — to earn <strong>+1 point</strong>. One point per day (KST midnight), and <strong>your points never go down</strong> if you run out of time or skip a day. Sign in and your points are saved on the server so you can continue on any phone or PC." },
+  care_rule2_h: { ko: "2. 하루 8가지 돌봄 미션 → 매일 +3점", en: "2. 8 daily care tasks → +3 points a day" },
+  care_rule2_p: { ko: "돌봄 미션을 누르면 놀이 무대에서 앵무새와 직접 손으로 놀며 미션을 하나씩 완성해요! 밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+3점</strong>을 받아요. KST 자정 기준 하루 3점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요. (돌보기 +3점 · 쓰다듬기 +1점 = 하루 최대 <strong>+4점</strong>)", en: "Tap a care mission and play it by hand on the mini-game stage with your parrot! Complete all 8 — Feed, Water, Bath, Clean, Pet head, Kiss, Toy, Sleep — to earn <strong>+3 points</strong>. One completion per day (KST midnight), and <strong>your points never go down</strong> if you run out of time or skip a day. Sign in and your points are saved on the server so you can continue on any phone or PC. (Care +3 pts · Pet +1 pt = up to <strong>+4/day</strong>)" },
   care_rule3_h: { ko: "3. 포인트별 난이도", en: "3. Difficulty by points" },
   care_tier_0_name: { ko: "🥚 입문 (0~2점)", en: "🥚 Beginner (0–2 pts)" },
   care_tier_0_desc: { ko: "시간 제한 없음 · 자유 순서", en: "No time limit · Any order" },
   care_tier_1_name: { ko: "🐣 초급 (3~6점)", en: "🐣 Easy (3–6 pts)" },
-  care_tier_1_desc: { ko: "60초 · 자유 순서", en: "60 sec · Any order" },
+  care_tier_1_desc: { ko: "150초 · 자유 순서", en: "150 sec · Any order" },
   care_tier_2_name: { ko: "🪶 중급 (7~29점)", en: "🪶 Normal (7–29 pts)" },
-  care_tier_2_desc: { ko: "40초 · 랜덤 순서 힌트", en: "40 sec · Random order hint" },
+  care_tier_2_desc: { ko: "100초 · 랜덤 순서 힌트", en: "100 sec · Random order hint" },
   care_tier_3_name: { ko: "🌻 고수 (30점+)", en: "🌻 Master (30+ pts)" },
-  care_tier_3_desc: { ko: "25초 · 랜덤 순서 힌트", en: "25 sec · Random order hint" },
+  care_tier_3_desc: { ko: "60초 · 랜덤 순서 힌트", en: "60 sec · Random order hint" },
   care_tier_note: { ko: "시간이 다 돼도 점수는 그대로예요. ‘다시 도전하기’로 언제든 다시 해 볼 수 있어요!", en: "Even if time runs out, your points stay safe. Tap ‘Try Again’ whenever you are ready!" },
   care_rule4_h: { ko: "4. 배지 8종", en: "4. 8 Badges" },
   care_badge_egg: { ko: "🥚 1점 · 알에서 콕!", en: "🥚 1 pt · Out of the Egg!" },
@@ -3767,11 +3805,11 @@ const EP_I18N = {
   care_lb_loading: { ko: "랭킹을 불러오는 중…", en: "Loading the leaderboard…" },
   care_lb_empty: { ko: "아직 첫 번째 집사가 없어요! 오늘 미션을 성공하고 1등을 차지해 보세요 🌻", en: "No keepers on the board yet — finish today's mission and take first place! 🌻" },
   care_lb_error: { ko: "랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Couldn't load the leaderboard. Please try again in a moment." },
-  care_pet_progress: { ko: "🤲 쓰다듬기 미션 {0} / 50 (+1점)", en: "🤲 Pet mission {0} / 50 (+1 pt)" },
-  care_pet_win: { ko: "🎉 쓰다듬기 미션 성공! +1점!", en: "🎉 Pet mission complete! +1 point!" },
-  care_pet_dance: { ko: "🎉 신나서 통통 춤춰요! (+1점)", en: "🎉 Happy dance! (+1 pt)" },
-  care_pet_rule_h: { ko: "✋ 쓰다듬기 50회 미션 → 매일 +1점", en: "✋ Pet 50-Stroke Mission → +1 point a day" },
-  care_pet_rule_p: { ko: "위 무대에서 앵무새를 50번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.", en: "Stroke the parrot 50 times on the stage above to earn <strong>+1 more point</strong>! (Once per KST day, saved on the server when signed in.) Together with the 8-task care mission, you can collect up to <strong>+2 points a day</strong>." },
+  care_pet_progress: { ko: "🤲 쓰다듬기 미션 {0} / {1} (+1점)", en: "🤲 Pet mission {0} / {1} (+1 pt)" },
+  care_pet_win: { ko: "🎉 오늘의 미션 달성! +1점!", en: "🎉 Today's mission complete! +1 point!" },
+  care_pet_dance: { ko: "🎉 오늘의 미션 달성! (+1점)", en: "🎉 Mission complete! (+1 pt)" },
+  care_pet_rule_h: { ko: "✋ 쓰다듬기 미션 (매일 50~100회 랜덤) → +1점", en: "✋ Petting Mission (random 50–100 a day) → +1 point" },
+  care_pet_rule_p: { ko: "위 무대에서 쓰다듬기 목표를 채우면 <strong>+1점</strong>을 더 받아요! 오늘의 목표는 날마다 <strong>50~100회 사이에서 랜덤</strong>으로 정해지고(폰·PC 같은 날 같은 숫자), 무대 위 ‘쓰다듬기 N / 목표회’ 칸에 바로 보여요. (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌보기 +3점과 합쳐 하루 최대 <strong>+4점</strong>까지 모을 수 있어요.", en: "Fill today's petting goal on the stage above to earn <strong>+1 more point</strong>! The goal is a <strong>random number between 50 and 100 each day</strong> (same number on phone and PC) and shows right on the stage as ‘Pet N / goal’. (Once per KST day, saved on the server when signed in.) Together with Care +3 points, you can collect up to <strong>+4 points a day</strong>." },
   pet_bub_ruffle: { ko: "부르르!", en: "Ruffle!" },
   pet_bub_tilt: { ko: "고개 갸웃?", en: "Head tilt?" },
   pet_bub_stretch: { ko: "날개 쫙!", en: "Big stretch!" },
@@ -3788,6 +3826,40 @@ const EP_I18N = {
   pet_bub_dance: { ko: "신나게 춤춰요! 💃", en: "Happy dance! 💃" },
   pet_bub_pet1: { ko: "기분 좋아! ☺️", en: "Feels nice! ☺️" },
   pet_bub_pet2: { ko: "더 쓰다듬어 줘!", en: "More scritches!" },
+  /* 🎮 게임 탭 · 서브탭 · 미니게임 무대 */
+  game_subtabs_label: { ko: "게임 종류", en: "Game types" },
+  game_sub_pet: { ko: "쓰다듬기", en: "Pet" },
+  game_sub_care: { ko: "돌보기", en: "Care" },
+  care_stage_label: { ko: "직접 손으로 노는 돌봄 놀이 무대", en: "Hands-on care mini-game stage" },
+  pet_pill_progress: { ko: "쓰다듬기 {0} / {1}회", en: "Pet {0} / {1}" },
+  pet_pill_done: { ko: "🎉 오늘의 미션 달성! ({0} / {1})", en: "🎉 Mission complete! ({0} / {1})" },
+  mg_idle: { ko: "미션을 골라 직접 놀아 보세요!", en: "Pick a mission and play!" },
+  mg_idle_done: { ko: "오늘 미션 완료! 자유롭게 놀아요 🎉", en: "Today's mission done — free playtime! 🎉" },
+  mg_hint_feed: { ko: "화면을 누르거나 쓸어서 해바라기 씨를 뿌려요!", en: "Tap or drag to drop sunflower seeds!" },
+  mg_hint_water: { ko: "물통을 그릇 위로 끌어 물을 채워요!", en: "Drag water over the bowl to fill it!" },
+  mg_hint_bath: { ko: "손가락을 움직여 앵무새에게 물을 뿌려요!", en: "Move your finger to spray water on the parrot!" },
+  mg_hint_clean: { ko: "떨어진 똥을 톡톡 눌러 치워요!", en: "Tap the droppings to clean them up!" },
+  mg_hint_pet_head: { ko: "앵무새 머리를 살살 문질러요!", en: "Gently rub the parrot's head!" },
+  mg_hint_kiss: { ko: "하트를 세 번 톡톡 눌러요!", en: "Tap the heart three times!" },
+  mg_hint_toy: { ko: "손가락으로 공을 끌면 앵무새가 쫓아와요!", en: "Drag the ball — the parrot will chase it!" },
+  mg_hint_sleep: { ko: "벽의 스위치를 눌러 불을 꺼요!", en: "Tap the wall switch to turn off the light!" },
+  mg_hint_replay: { ko: "한 번 더 놀거나 다음 미션을 골라요!", en: "Play again or pick the next mission!" },
+  mg_done: { ko: "✓ 완료!", en: "✓ Done!" },
+  mg_done_free: { ko: "✓ 신나게 놀았어요!", en: "✓ Playtime!" },
+  mg_f_peck: { ko: "콕콕!", en: "Peck peck!" },
+  mg_f_yum: { ko: "냠냠!", en: "Nom nom!" },
+  mg_f_plop: { ko: "똑!", en: "Plop!" },
+  mg_f_sparkle: { ko: "반짝!", en: "Sparkle!" },
+  mg_f_pour: { ko: "물콸콸~", en: "Pour~" },
+  mg_f_splash: { ko: "첨벙!", en: "Splash!" },
+  mg_f_sip: { ko: "꿀꺽!", en: "Sip!" },
+  mg_f_spray: { ko: "샤샤샤~", en: "Spray~" },
+  mg_f_shiver: { ko: "부르르!", en: "Brrr!" },
+  mg_f_rub: { ko: "쓰담쓰담~", en: "Scritch~" },
+  mg_f_kiss: { ko: "쪽!", en: "Mwah!" },
+  mg_f_boing: { ko: "통통!", en: "Boing!" },
+  mg_f_click: { ko: "딸깍!", en: "Click!" },
+  mg_f_night: { ko: "잘 자요~", en: "Good night~" },
 };
 
 let passportLang = siteLang;
@@ -4797,6 +4869,7 @@ modalPassportBtn.addEventListener("click", () => {
 const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
 function setTab(name) {
+  if (name === "games") name = "pet";   // 게임 탭 = 기존 #panel-pet (호환 유지)
   tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.panel === name ? "true" : "false"));
   panels.forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
   try { sessionStorage.setItem("active_tab", name); } catch {}
@@ -4809,7 +4882,7 @@ try {
   const qTabName = qTabInit.get("tab");
   const qPetName = qTabInit.get("pet");
   const saved = sessionStorage.getItem("active_tab");
-  if (qTabName === "pet" || qPetName) initialTab = "pet";
+  if (qTabName === "pet" || qTabName === "games" || qPetName || qTabInit.get("game")) initialTab = "pet";
   else if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "board" || saved === "friends" || saved === "pet") initialTab = saved;
 } catch {}
 setTab(initialTab);
@@ -8844,10 +8917,6 @@ applyLanguage();
       if (moodTextEl) moodTextEl.textContent = T("pet_mood_" + lvl);
       if (hudReady && lvl === 3 && prev < 3) { burstJoy(SPECIES[S.species]); petBubble("pet_bub_bliss"); }
     }
-    if (S.strokes !== hudCount) {
-      hudCount = S.strokes;
-      if (countEl) countEl.textContent = T("pet_count", S.strokes);
-    }
   }
   function currentMoveKey() {
     if (action) {
@@ -9039,7 +9108,6 @@ applyLanguage();
       }
     }
 
-    careTick(dt);
   }
 
   function render() {
@@ -9560,15 +9628,42 @@ applyLanguage();
   ];
   var CARE_KEYS = CARE_ACTIONS.map(function (a) { return a.key; });
   var CARE_TIERS = [
-    { limit: 0, hint: false },   // 🥚 입문 0~2점 — 시간 제한 없음
-    { limit: 60, hint: false },  // 🐣 초급 3~6점 — 60초
-    { limit: 40, hint: true },   // 🪶 중급 7~29점 — 40초 + 랜덤 순서 힌트
-    { limit: 25, hint: true }    // 🌻 고수 30점+ — 25초 + 랜덤 순서 힌트
+    { limit: 0, hint: false },    // 🥚 입문 0~2점 — 시간 제한 없음
+    { limit: 150, hint: false },  // 🐣 초급 3~6점 — 150초 (손으로 노는 미니게임에 맞춰 넉넉하게)
+    { limit: 100, hint: true },   // 🪶 중급 7~29점 — 100초 + 랜덤 순서 힌트
+    { limit: 60, hint: true }     // 🌻 고수 30점+ — 60초 + 랜덤 순서 힌트
   ];
   var CARE_BADGE_EMOJI = { egg: "🥚", chick: "🐣", feather: "🪶", sunflower: "🌻", crown: "👑", rainbow: "🌈", founder: "🛂", collab_star: "🎬" };
   var CARE_GUEST_KEY = "ep_care_guest_v1";
   var CARE_FX_DUR = { feed: 2.5, water: 2.2, bath: 2.6, clean: 1.8, pet_head: 1.9, kiss: 1.8, toy: 2.4, sleep: 3.0, dance: 3.5 };
 
+  /* ---------- ✋ 쓰다듬기 목표: 날짜별 50~100 랜덤 (JS·SQL 같은 FNV-1a 32bit 공식) ---------- */
+  function petDailyTarget(dateStr) {
+    var h = 2166136261;
+    for (var i = 0; i < dateStr.length; i++) {
+      h ^= dateStr.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return 50 + (h % 51);
+  }
+  function carePetTargetFor(dateStr) {
+    try { return petDailyTarget(String(dateStr || careKstDate())); } catch (e) { return 50; }
+  }
+  function carePetTargetValue() {
+    var t = Number(C.petTarget);
+    if (t >= 50 && t <= 100) return Math.round(t);
+    return carePetTargetFor(careKstDate());
+  }
+  function carePillTap(key) {
+    if (!careGame || !careActionOf(key)) return;
+    // 시간이 다 된 상태라면 기존처럼 안내 토스트만 보여 준다
+    if (C.ready && !C.doneToday && C.actions.indexOf(key) === -1 && C.expired) {
+      careOnAction(key);
+      return;
+    }
+    if (typeof mgStart === "function" && mgCtx) mgStart(key);
+    else careOnAction(key);
+  }
   function careL(ko, en) {
     try { return (typeof siteLang !== "undefined" && siteLang === "en") ? en : ko; } catch (e) { return ko; }
   }
@@ -9606,6 +9701,7 @@ applyLanguage();
     timer: 0, running: false, expired: false,
     rpcQueue: [], rpcBusy: false,
     petCount: 0, petPending: 0, petDoneToday: false, petCelebrated: false, petBusy: false,
+    petTarget: 50,
     lbScope: "monthly", lb: { monthly: null, all: null }, lbLoading: false, lbError: false, lbInit: false
   };
   var careLastStrokes = 0;
@@ -9631,10 +9727,6 @@ applyLanguage();
   var careRetryBtn = document.getElementById("careRetryBtn");
   var careGuestBox = document.getElementById("careGuestBox");
   var careLoginBtn = document.getElementById("careLoginBtn");
-  var petMissionBar = document.getElementById("petMissionBar");
-  var petDanceState = document.getElementById("petDanceState");
-  var petMissionFill = document.getElementById("petMissionFill");
-  var petMissionLabel = document.getElementById("petMissionLabel");
   var careLbList = document.getElementById("careLbList");
   var careLbEmpty = document.getElementById("careLbEmpty");
   var careLbTabs = Array.prototype.slice.call(document.querySelectorAll(".care-lb-tab"));
@@ -9816,21 +9908,18 @@ applyLanguage();
     el.setAttribute("aria-label", info.title);
   }
 
-  /* ---------- ✋ 쓰다듬기 50회 미션 ---------- */
+  /* ---------- ✋ 쓰다듬기 미션 (매일 50~100회 랜덤) → 무대 위 pill에 표시 ---------- */
   function careRenderPetMission() {
-    if (!petMissionLabel || !petMissionFill) return;
-    var total = 50;
-    var n = C.petDoneToday ? total : Math.min(total, C.petCount + (C.loggedIn ? C.petPending : 0));
-    petMissionFill.style.width = Math.round(n / total * 100) + "%";
-    petMissionFill.classList.toggle("is-win", !!C.petDoneToday);
-    if (petMissionBar) petMissionBar.setAttribute("aria-valuenow", String(n));
-    petMissionLabel.classList.toggle("is-win", !!C.petDoneToday);
-    if (petDanceState) petDanceState.hidden = !C.petDoneToday;
-    var txt = C.petDoneToday ? T("care_pet_win") : T("care_pet_progress", n);
-    if (petMissionLabel.getAttribute("data-txt") !== txt) {
-      petMissionLabel.textContent = txt;
-      petMissionLabel.setAttribute("data-txt", txt);
+    if (!countEl) return;
+    var target = carePetTargetValue();
+    var done = !!C.petDoneToday;
+    var n = done ? target : Math.min(target, Math.max(0, C.petCount + (C.loggedIn ? C.petPending : 0)));
+    var txt = done ? T("pet_pill_done", target, target) : T("pet_pill_progress", n, target);
+    if (countEl.getAttribute("data-txt") !== txt) {
+      countEl.textContent = txt;
+      countEl.setAttribute("data-txt", txt);
     }
+    countEl.classList.toggle("is-done", done);
   }
   function careCheerSound(long) {
     if (!S.sound) return;
@@ -9846,16 +9935,23 @@ applyLanguage();
     for (var j = 0; j < 3; j++) spawnHeart(BASE_X + (Math.random() - 0.5) * 110, 150 + Math.random() * 120, SPECIES[S.species]);
     for (var nn = 0; nn < 3; nn++) spawnNoteP(BASE_X + (Math.random() - 0.5) * 80, 170 + Math.random() * 40);
     careCheerSound(true);
-    if (petMissionLabel) {
-      petMissionLabel.classList.remove("pulse");
-      void petMissionLabel.offsetWidth;
-      petMissionLabel.classList.add("pulse");
+    if (countEl) {
+      countEl.classList.remove("pulse");
+      void countEl.offsetWidth;
+      countEl.classList.add("pulse");
     }
     showToast(T("care_pet_win"));
   }
   function careApplyPetRow(row, fromRpc) {
     if (!row) return false;
     var today = careKstDate();
+    // 서버 RPC 가 돌려준 오늘의 목표(pet_target)가 있으면 그 숫자를 그대로 따른다 (없으면 날짜 공식으로 계산)
+    if (row.pet_target != null) {
+      var pt = Number(row.pet_target);
+      if (pt >= 50 && pt <= 100) C.petTarget = Math.round(pt);
+    } else {
+      C.petTarget = carePetTargetFor(today);
+    }
     C.petCount = (row.pet_count_date === today) ? Math.max(0, Number(row.pet_count_today) || 0) : 0;
     var just = false;
     if (row.last_pet_mission_date === today) {
@@ -9876,7 +9972,7 @@ applyLanguage();
     cnt = Math.min(5000, cnt + d);
     g.petCount = cnt; g.petDate = today;
     var just = false;
-    if (cnt >= 50 && prevPet !== today) {
+    if (cnt >= carePetTargetValue() && prevPet !== today) {
       g.lastPetDate = today;
       g.points = Math.max(0, Number(g.points) || 0) + 1;
       g.monthly = (g.month === month ? Math.max(0, Number(g.monthly) || 0) : 0) + 1;
@@ -9909,7 +10005,7 @@ applyLanguage();
     if (C.loggedIn) {
       C.petPending += d;
       var shown = C.petCount + C.petPending;
-      if (C.petPending >= 10 || shown >= 50) careFlushPetStrokes();
+      if (C.petPending >= 10 || shown >= carePetTargetValue()) careFlushPetStrokes();
       careRenderPetMission();
     } else {
       careGuestAddStrokes(d);
@@ -10006,8 +10102,8 @@ applyLanguage();
     if (g.lastDate === today) { C.doneToday = true; return; }
     var prevCare = g.lastDate || "";
     var prevPet = g.lastPetDate || "";
-    g.points = Math.max(0, Number(g.points) || 0) + 1;
-    g.monthly = (g.month === month ? Math.max(0, Number(g.monthly) || 0) : 0) + 1;
+    g.points = Math.max(0, Number(g.points) || 0) + 3;
+    g.monthly = (g.month === month ? Math.max(0, Number(g.monthly) || 0) : 0) + 3;
     g.month = month;
     if (prevPet !== today) {
       var prevActive = (prevCare > prevPet) ? prevCare : prevPet;
@@ -10276,6 +10372,7 @@ applyLanguage();
     C.loggedIn = !!user;
     C.uid = user ? user.id : null;
     C.ready = false;
+    C.petTarget = carePetTargetFor(careKstDate());
     if (user) {
       C.lbLoading = true;
       careRenderAll();
@@ -10318,6 +10415,7 @@ applyLanguage();
   }
   function careApplyLang() {
     careRenderAll();
+    if (typeof mgApplyLang === "function") mgApplyLang();
   }
 
   function careInit() {
@@ -10331,7 +10429,7 @@ applyLanguage();
     careBtns.forEach(function (b) {
       b.addEventListener("click", function (e) {
         e.stopPropagation();
-        careOnAction(b.getAttribute("data-care"));
+        carePillTap(b.getAttribute("data-care"));
       });
     });
     careLbTabs.forEach(function (b) {
@@ -10433,17 +10531,19 @@ applyLanguage();
     });
   })();
 
-  /* 🔗 ?tab=pet / ?pet= 딥링크 → 앵무새 무대가 바로 보이게 자동 스크롤 */
+  /* 🔗 ?tab=games · ?tab=pet · ?game=pet|care · ?pet= 딥링크 → 게임 탭 · 서브탭 자동 선택 + 스크롤 */
   (function autoScrollToStage() {
-    var wantPet = false;
+    var wantSub = null;
     try {
       var q = new URLSearchParams(location.search);
-      wantPet = q.get("tab") === "pet" || !!q.get("pet");
+      var t = q.get("tab"), g = q.get("game"), p = q.get("pet");
+      if (g === "care") wantSub = "care";
+      else if (g === "pet" || p || t === "pet" || t === "games") wantSub = "pet";
     } catch (err) {}
-    if (!wantPet) return;
+    if (!wantSub) return;
     function scrollNow() {
       if (!panel || !panel.classList.contains("active")) return;
-      var target = document.getElementById("petSpeciesRow") || stage;
+      var target = wantSub === "care" ? (document.getElementById("gameSubTabs") || stage) : (document.getElementById("petSpeciesRow") || stage);
       if (!target) return;
       var rect = target.getBoundingClientRect();
       var top = Math.max(0, rect.top + (window.pageYOffset || window.scrollY || 0) - 8);
@@ -10467,6 +10567,1588 @@ applyLanguage();
   petApplyLang();
   hudReady = true;
 
+  /* ================= 🎮 직접 손으로 노는 돌봄 미니게임 무대 (#careStage) ================= */
+  var MG_H = 290;                 // logical scene height
+  var MG_GY = MG_H - 44;          // floor line (where the parrot's feet stand)
+  var mgStageEl = document.getElementById("careStage");
+  var mgCanvas = document.getElementById("careCanvas");
+  var mgCtx = mgCanvas ? mgCanvas.getContext("2d") : null;
+  var mgGuideEl = document.getElementById("careGuide");
+  var mgProgEl = document.getElementById("careProg");
+  var mgDoneEl = document.getElementById("careDonePop");
+  var mgCw = 0, mgCh = 0, mgDpr = 1, mgK = 1, mgW = 360, mgBs = 1;
+  var mgFnt = "Jua, Pretendard, sans-serif";
+  var mgEmojiFnt = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+
+  var MG = {
+    kind: null, phase: "idle", t: 0, pt: 0, doneT: 0,
+    prog: 0, count: 0, awarded: false, pendingAward: null,
+    pIcon: "", pMax: 3, pLast: "",
+    fx: [], floats: [], rings: [], seeds: [], poops: [],
+    bird: null, lampOn: true, dim: 0, lamp: { x: 0, y: 0 },
+    bowl: { x: 0 }, ball: null,
+    ptr: { down: false, id: null, x: 0, y: 0, vxSm: 0, moved: 0, mouse: false },
+    idleT: 1.4, engaged: false,
+    // per-kind scratch state
+    eaten: 0, cleaned: 0, kisses: 0, catches: 0,
+    dropped: 0, dropCD: 0, catchCD: 0, kissCD: 0, curTarget: null,
+    level: 0, pourX: 0, pourAcc: 0, pourSnd: 0, sipStarted: false,
+    sprayOn: false, sprayTilt: 0, sprayAcc: 0, bathAcc: 0, hitFx: 0, shiverT: 0,
+    rub: 0, rubSnd: 0,
+    lampT: 0, sleepT: 0, zzzAcc: 0, cheerT: 0, dragAcc: 0
+  };
+
+  function mgClamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function mgLerp(a, b, p) { return a + (b - a) * p; }
+  function mgDist(x1, y1, x2, y2) { var dx = x1 - x2, dy = y1 - y2; return Math.sqrt(dx * dx + dy * dy); }
+
+  /* ---------- audio cues (respects the global sound toggle, OFF by default) ---------- */
+  function mgAudioUnlock() {
+    if (!S.sound) return;
+    var a = ensureAudio();
+    if (a && a.state === "suspended") { try { a.resume(); } catch (e) {} }
+  }
+  function mgTone(f0, f1, dur, type, vol, delay) {
+    try {
+      var a = ensureAudio(); if (!a || !actx || !master) return;
+      var t0 = (actx.currentTime || 0) + (delay || 0);
+      var o = actx.createOscillator(); o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.12), t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function mgNoise(dur, freq, q, vol, type, delay) {
+    try {
+      var a = ensureAudio(); if (!a || !actx || !master || !noiseBuf) return;
+      var t0 = (actx.currentTime || 0) + (delay || 0);
+      var n = actx.createBufferSource(); n.buffer = noiseBuf;
+      var f = actx.createBiquadFilter(); f.type = type || "bandpass"; f.frequency.value = freq || 1200; f.Q.value = q || 0.8;
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.1), t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      n.connect(f); f.connect(g); g.connect(master);
+      n.start(t0); n.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function mgSfx(name) {
+    if (!S.sound) return;
+    var a = ensureAudio(); if (!a) return;
+    if (a.state === "suspended") { try { a.resume(); } catch (e) {} }
+    if (name === "peck") { mgTone(1150, 640, 0.06, "triangle", 0.13); mgNoise(0.04, 2600, 1.2, 0.06); }
+    else if (name === "hop") { mgTone(520, 760, 0.09, "sine", 0.08); }
+    else if (name === "drop") { mgTone(320, 180, 0.07, "sine", 0.09); mgNoise(0.05, 700, 1.0, 0.05); }
+    else if (name === "plop") { mgTone(260, 120, 0.11, "sine", 0.13); }
+    else if (name === "sparkle") { mgTone(1800, 2400, 0.09, "sine", 0.09); mgTone(2400, 3200, 0.12, "sine", 0.07, 0.07); }
+    else if (name === "pour") { mgTone(420, 660, 0.09, "sine", 0.055); }
+    else if (name === "splash") { mgNoise(0.28, 1500, 0.6, 0.13); mgTone(700, 300, 0.16, "sine", 0.07); }
+    else if (name === "spray") { mgNoise(0.10, 3200, 0.5, 0.04, "highpass"); }
+    else if (name === "kiss") { mgTone(1500, 900, 0.09, "sine", 0.13); mgTone(2100, 2500, 0.08, "sine", 0.08, 0.07); }
+    else if (name === "boing") { mgTone(300, 620, 0.13, "triangle", 0.12); }
+    else if (name === "chirp") { playVoice(1.06 + Math.random() * 0.1, 0.55); }
+    else if (name === "lullaby") {
+      var notes = [660, 587, 523, 440];
+      for (var i = 0; i < notes.length; i++) mgTone(notes[i], notes[i] * 0.995, 0.42, "sine", 0.08, i * 0.34);
+    }
+    else if (name === "win") {
+      var seq = [523, 659, 784, 1047];
+      for (var j = 0; j < seq.length; j++) mgTone(seq[j], seq[j], 0.2, "triangle", 0.11, j * 0.09);
+    }
+    else if (name === "soft") { mgTone(880, 990, 0.08, "sine", 0.055); }
+  }
+
+  /* ---------- tiny particle / float / ring helpers ---------- */
+  function mgFxAdd(o) { if (MG.fx.length < 260) MG.fx.push(o); }
+  function mgFloat(text, x, y, color, opts) {
+    opts = opts || {};
+    var life = opts.life || 1.0;
+    MG.floats.push({
+      text: text, x: x, y: y, vy: opts.vy != null ? opts.vy : -36, life: life, max: life,
+      size: opts.size || 16, color: color || "#FF5C8A", zzz: !!opts.zzz, emoji: !!opts.emoji,
+      rot: (Math.random() - 0.5) * 0.16
+    });
+  }
+  function mgSparkleBurst(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      var lf = 0.55 + Math.random() * 0.4;
+      mgFxAdd({ type: "sparkle", x: x + (Math.random() - 0.5) * 18, y: y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 90, vy: -30 - Math.random() * 70, grav: 40, life: lf, max: lf,
+        size: 3.2 + Math.random() * 3, rot: Math.random() * 2, vr: (Math.random() - 0.5) * 5,
+        color: Math.random() < 0.5 ? "#FFE066" : "#FFFFFF" });
+    }
+  }
+  function mgHearts(n, x, y) {
+    var cols = ["#FF6B4A", "#FF8A3D", "#FF5C8A", "#FFB02E", "#FF7E9D"];
+    for (var i = 0; i < n; i++) {
+      var lf = 0.9 + Math.random() * 0.45;
+      mgFxAdd({ type: "heart", x: x + (Math.random() - 0.5) * 34, y: y + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 34, vy: -38 - Math.random() * 30, grav: -6, sway: 16, seed: Math.random() * 6.28,
+        life: lf, max: lf, size: 5 + Math.random() * 3.6, rot: (Math.random() - 0.5) * 0.4, vr: (Math.random() - 0.5) * 1.2,
+        color: cols[(Math.random() * cols.length) | 0] });
+    }
+  }
+  function mgRing(x, y, color, max) {
+    MG.rings.push({ x: x, y: y, life: 0.5, max: 0.5, color: color || "#FFFFFF", rad: max || 26 });
+  }
+  function mgDrop(x, y, vx, vy, opt) {
+    opt = opt || {};
+    var lf = opt.life || 0.9;
+    mgFxAdd({ type: opt.spray ? "spray" : "drop", x: x, y: y, vx: vx, vy: vy, grav: opt.grav != null ? opt.grav : 620,
+      life: lf, max: lf, size: opt.size || (2.4 + Math.random() * 1.8), rot: 0, vr: 0,
+      color: opt.color || (Math.random() < 0.5 ? "#5DB8FF" : "#8FD3FF") });
+  }
+  function mgBubble(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      var lf = 0.55 + Math.random() * 0.5;
+      mgFxAdd({ type: "bubble", x: x + (Math.random() - 0.5) * 26, y: y + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 46, vy: -26 - Math.random() * 50, grav: -20, life: lf, max: lf,
+        size: 3 + Math.random() * 4.5, rot: 0, vr: 0, color: "#FFFFFF" });
+    }
+  }
+  function mgCrumbs(x, y) {
+    for (var i = 0; i < 5; i++) {
+      var lf = 0.5 + Math.random() * 0.35;
+      mgFxAdd({ type: "crumb", x: x, y: y - 2, vx: (Math.random() - 0.5) * 80, vy: -50 - Math.random() * 60,
+        grav: 380, life: lf, max: lf, size: 1.8 + Math.random() * 1.6, rot: Math.random() * 3,
+        vr: (Math.random() - 0.5) * 8, color: Math.random() < 0.4 ? "#FFD23F" : "#6A4A2E" });
+    }
+  }
+
+  /* ---------- layout / resize / pointer mapping ---------- */
+  function mgResize() {
+    if (!mgStageEl || !mgCanvas) return;
+    var r = mgStageEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    mgDpr = Math.min(window.devicePixelRatio || 1, 2);
+    mgCw = r.width; mgCh = r.height;
+    var pw = Math.round(mgCw * mgDpr), ph = Math.round(mgCh * mgDpr);
+    if (mgCanvas.width !== pw || mgCanvas.height !== ph) { mgCanvas.width = pw; mgCanvas.height = ph; }
+    mgK = mgCh / MG_H;
+    var nw = mgCw / mgK;
+    if (Math.abs(nw - mgW) > 0.5) {
+      var oldW = mgW; mgW = nw;
+      if (MG.bird) {
+        MG.bird.x = mgClamp(MG.bird.x + (mgW - oldW) * 0.5, 26, mgW - 26);
+        if (MG.bowl && MG.bowl.x) MG.bowl.x = mgClamp(MG.bowl.x + (mgW - oldW) * 0.5, 60, mgW - 60);
+        if (MG.ball) MG.ball.x = mgClamp(MG.ball.x + (mgW - oldW) * 0.5, 18, mgW - 18);
+      }
+    }
+    mgBs = mgClamp(mgW / 420, 1, 1.28);
+  }
+  function mgPoint(e) {
+    var r = mgStageEl.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / (mgK || 1), y: (e.clientY - r.top) / (mgK || 1) };
+  }
+
+  /* ---------- bird model ---------- */
+  function mgNewBird() {
+    return {
+      x: mgW * 0.5, y: MG_GY, dir: 1, flight: null,
+      hop: 0, hopV: 0, tilt: 0, tiltT: 0, peck: 0, peckT: 0, peckDur: 0.42, open: 0, onPeckDone: null,
+      eye: 0, eyeT: 0, blink: 0, blinkT: 0, nextBlink: 2.2,
+      wingOut: 0, wingOutT: 0, flapT: 0, flapSpeed: 0,
+      blush: 0, blushT: 0, footTuck: 0, footTuckT: 0, headDrop: 0, headDropT: 0,
+      headTilt: 0, headTiltT: 0, wet: 0, wetT: 0, tailWag: 0, tailWagT: 0,
+      squash: 0, squashV: 0, creep: 0
+    };
+  }
+  function mgHop(power) {
+    var b = MG.bird; if (!b) return;
+    if (b.hop <= 0.2) b.hopV = power || 170;
+  }
+  function mgFlyTo(x, y, opts) {
+    var b = MG.bird;
+    opts = opts || {};
+    x = mgClamp(x, 24, mgW - 24);
+    var dx = x - b.x;
+    if (opts.dir != null) b.dir = opts.dir;
+    else if (Math.abs(dx) > 2) b.dir = dx > 0 ? 1 : -1;
+    var dist = mgDist(b.x, b.y, x, y);
+    var dur = Math.max(opts.min != null ? opts.min : 0.22, dist / (opts.speed || 500));
+    if (opts.max) dur = Math.min(dur, opts.max);
+    b.flight = { x0: b.x, y0: b.y, x1: x, y1: y, t: 0, dur: dur, arc: opts.arc != null ? opts.arc : 22, cb: opts.cb || null };
+    b.wingOutT = 1; b.flapSpeed = 26;
+    if (opts.snd !== false) mgSfx("hop");
+  }
+  function mgUpdateBird(dt) {
+    var b = MG.bird; if (!b) return;
+    if (b.flight) {
+      var f = b.flight;
+      f.t += dt;
+      var p = Math.min(1, f.t / f.dur);
+      b.x = mgLerp(f.x0, f.x1, p);
+      b.y = mgLerp(f.y0, f.y1, ease(p)) - Math.sin(p * Math.PI) * f.arc;
+      if (p >= 1) {
+        b.x = f.x1; b.y = f.y1;
+        b.flight = null; b.wingOutT = 0; b.flapSpeed = 0;
+        var cb = f.cb; if (cb) cb();
+      }
+    }
+    if (b.hopV !== 0 || b.hop > 0) {
+      b.hop += b.hopV * dt; b.hopV -= 1500 * dt;
+      if (b.hop <= 0) { b.hop = 0; b.hopV = 0; }
+    }
+    if (b.peckT > 0) {
+      b.peckT -= dt;
+      var pp = 1 - Math.max(0, b.peckT) / b.peckDur;
+      b.peck = Math.abs(Math.sin(pp * Math.PI * 2)) * 0.95;
+      b.open = Math.max(0, Math.sin(pp * Math.PI * 4)) * 0.85;
+      if (b.peckT <= 0) {
+        b.peck = 0; b.open = 0;
+        var pcb = b.onPeckDone; b.onPeckDone = null;
+        if (pcb) pcb();
+      }
+    }
+    b.squashV += (0 - b.squash) * 150 * dt; b.squashV *= Math.exp(-9 * dt); b.squash += b.squashV * dt;
+    var k = Math.min(1, dt * 11);
+    b.eye += (b.eyeT - b.eye) * Math.min(1, dt * 12);
+    b.blush += (b.blushT - b.blush) * Math.min(1, dt * 7);
+    b.footTuck += (b.footTuckT - b.footTuck) * Math.min(1, dt * 6);
+    b.wet += (b.wetT - b.wet) * Math.min(1, dt * 4);
+    b.wingOut += (b.wingOutT - b.wingOut) * Math.min(1, dt * 14);
+    b.headDrop += (b.headDropT - b.headDrop) * Math.min(1, dt * 6);
+    b.headTilt += (b.headTiltT - b.headTilt) * Math.min(1, dt * 14);
+    b.tilt += (b.tiltT - b.tilt) * Math.min(1, dt * 14);
+    b.tailWag += (b.tailWagT - b.tailWag) * Math.min(1, dt * 9);
+    if (b.flapSpeed > 0.1) b.flapT += dt * b.flapSpeed; else b.flapT += dt * 2.4;
+    b.nextBlink -= dt;
+    if (b.nextBlink <= 0) { b.blinkT = 0.14; b.nextBlink = 1.8 + Math.random() * 3.2; }
+    if (b.blinkT > 0) { b.blinkT -= dt; b.blink = Math.sin(mgClamp(1 - b.blinkT / 0.14, 0, 1) * Math.PI); }
+    else b.blink = 0;
+  }
+
+  /* ---------- guide / progress / lifecycle ---------- */
+  function mgGuideSet(txt) {
+    if (!mgGuideEl || mgGuideEl.textContent === txt) return;
+    mgGuideEl.textContent = txt;
+    mgGuideEl.classList.remove("pop"); void mgGuideEl.offsetWidth; mgGuideEl.classList.add("pop");
+  }
+  function mgProgText() {
+    if (!MG.kind) return "";
+    if (MG.kind === "feed" || MG.kind === "clean" || MG.kind === "kiss" || MG.kind === "toy") return MG.pIcon + " " + MG.count + " / " + MG.pMax;
+    return MG.pIcon + " " + Math.round(MG.prog * 100) + "%";
+  }
+  function mgRefreshProg() {
+    if (!mgProgEl) return;
+    var txt = mgProgText();
+    if (txt !== MG.pLast) { mgProgEl.textContent = txt; MG.pLast = txt; }
+  }
+  function mgStart(kind) {
+    if (!mgCtx || !careActionOf(kind)) return;
+    mgResize();
+    if (!MG.bird) MG.bird = mgNewBird();
+    var b = MG.bird;
+    MG.kind = kind; MG.phase = "play"; MG.pt = 0; MG.doneT = 0; MG.prog = 0; MG.count = 0; MG.awarded = false; MG.pendingAward = null;
+    MG.fx = []; MG.floats = []; MG.rings = []; MG.seeds = []; MG.poops = [];
+    MG.eaten = 0; MG.cleaned = 0; MG.kisses = 0; MG.catches = 0; MG.dropped = 0; MG.dropCD = 0; MG.catchCD = 0; MG.kissCD = 0; MG.curTarget = null;
+    MG.level = 0; MG.pourX = 0; MG.pourAcc = 0; MG.pourSnd = 0; MG.sipStarted = false;
+    MG.sprayOn = false; MG.sprayTilt = 0; MG.sprayAcc = 0; MG.bathAcc = 0; MG.hitFx = 0; MG.shiverT = 0;
+    MG.rub = 0; MG.rubSnd = 0;
+    MG.lampOn = true; MG.lampT = 0; MG.sleepT = 0; MG.zzzAcc = 0; MG.cheerT = 0; MG.engaged = false; MG.dragAcc = 0;
+    MG.ptr.down = false; MG.ptr.moved = 0;
+    b.flight = null; b.peckT = 0; b.peck = 0; b.open = 0; b.tiltT = 0; b.onPeckDone = null;
+    b.hop = 0; b.hopV = 0; b.wingOutT = 0; b.flapSpeed = 0; b.footTuckT = 0; b.headDropT = 0; b.headTiltT = 0;
+    b.blushT = 0; b.eyeT = 0; b.wetT = 0; b.wet = 0; b.wingOut = 0; b.squash = 0; b.squashV = 0; b.tailWagT = 0;
+    b.y = MG_GY;
+    var W = mgW;
+    var act = careActionOf(kind);
+    MG.pIcon = act ? act.emoji : "";
+    MG.pMax = 3;
+    // start the tier timer on the first hands-on mission (not for an already-done replay)
+    if (C && C.ready && C.limit > 0 && !C.running && !C.doneToday && !C.expired && C.actions.indexOf(kind) === -1) {
+      C.running = true;
+      if (C.timer <= 0 || C.timer > C.limit) C.timer = C.limit;
+      careLastTenth = -1;
+      careRenderTimer();
+    }
+    if (kind === "feed") {
+      b.x = mgClamp(W * 0.5, 26, W - 26); b.dir = 1;
+      mgGuideSet(T("mg_hint_feed"));
+    } else if (kind === "water") {
+      MG.bowl.x = mgClamp(W * 0.68, 70, W - 64);
+      b.x = mgClamp(W * 0.3, 26, W - 26); b.dir = 1;
+      mgGuideSet(T("mg_hint_water"));
+    } else if (kind === "bath") {
+      b.x = mgClamp(W * 0.5, 26, W - 26); b.dir = 1;
+      mgGuideSet(T("mg_hint_bath"));
+    } else if (kind === "clean") {
+      b.x = mgClamp(W * 0.5, 44, W - 44); b.dir = 1;
+      mgGuideSet(T("mg_hint_clean"));
+    } else if (kind === "pet_head") {
+      b.x = mgClamp(W * 0.5, 26, W - 26); b.dir = 1;
+      mgGuideSet(T("mg_hint_pet_head"));
+    } else if (kind === "kiss") {
+      b.x = mgClamp(W * 0.5, 26, W - 26); b.dir = 1;
+      mgGuideSet(T("mg_hint_kiss"));
+    } else if (kind === "toy") {
+      b.x = mgClamp(W * 0.26, 26, W - 26); b.y = MG_GY; b.dir = 1;
+      MG.ball = { x: mgClamp(W * 0.64, 40, W - 40), y: MG_GY - 34, vx: 0, vy: 0, r: 13 * mgBs, knockT: 0, bob: Math.random() * 6 };
+      mgGuideSet(T("mg_hint_toy"));
+    } else if (kind === "sleep") {
+      b.x = mgClamp(W * 0.5, 26, W - 26); b.dir = 1;
+      MG.lamp = { x: W - 46, y: 92 };
+      mgGuideSet(T("mg_hint_sleep"));
+    }
+    if (mgDoneEl) mgDoneEl.classList.remove("show");
+    if (mgProgEl) { mgProgEl.hidden = false; MG.pLast = ""; mgRefreshProg(); }
+    S.idleT = 3.5 + Math.random() * 2.5;
+  }
+  function mgGoIdle() {
+    MG.kind = null; MG.phase = "idle"; MG.doneT = 0; MG.pendingAward = null;
+    MG.fx = []; MG.floats = []; MG.rings = []; MG.seeds = []; MG.poops = []; MG.ball = null;
+    MG.lampOn = true; MG.engaged = false; MG.sprayOn = false; MG.ptr.down = false;
+    if (mgDoneEl) mgDoneEl.classList.remove("show");
+    if (mgProgEl) mgProgEl.hidden = true;
+    var b = MG.bird;
+    if (b) {
+      b.flight = null; b.peckT = 0; b.peck = 0; b.open = 0; b.tiltT = 0; b.onPeckDone = null;
+      b.footTuckT = 0; b.headDropT = 0; b.headTiltT = 0; b.blushT = 0; b.eyeT = 0; b.wetT = 0; b.wingOutT = 0; b.flapSpeed = 0; b.tailWagT = 0;
+      b.x = mgClamp(b.x, 28, mgW - 28); b.y = MG_GY;
+    }
+    mgGuideSet(T(C && C.doneToday ? "mg_idle_done" : "mg_idle"));
+  }
+  function mgFinish() {
+    if (MG.phase !== "play") return;
+    var kind = MG.kind;
+    MG.phase = "done"; MG.doneT = 0; MG.cheerT = 0; MG.sprayOn = false;
+    MG.prog = 1; if (MG.pMax === 3) MG.count = 3;
+    mgRefreshProg();
+    var canAward = !!(C && C.ready && !C.doneToday && C.actions.indexOf(kind) === -1 && !C.expired);
+    if (!C.ready) MG.pendingAward = kind;
+    MG.awarded = canAward;
+    if (mgDoneEl) {
+      mgDoneEl.textContent = T(canAward ? "mg_done" : "mg_done_free");
+      mgDoneEl.classList.remove("show"); void mgDoneEl.offsetWidth; mgDoneEl.classList.add("show");
+    }
+    mgGuideSet(T("mg_hint_replay"));
+    if (canAward) {
+      careOnAction(kind);          // ✓ + Supabase record_care_action + big-stage reaction + mission bar + 8/8 celebration
+    } else if (MG.pendingAward) {
+      // waiting for the server state to finish loading — will award in mgStep
+    } else {
+      if (kind !== "sleep") mgSfx("win");
+    }
+    if (kind === "bath") { mgShiver(true); mgBubble(MG.bird.x, MG.bird.y - 46 * mgBs, 8); mgSparkleBurst(MG.bird.x, MG.bird.y - 46 * mgBs, 6); }
+    else if (kind === "pet_head") { mgHearts(5, MG.bird.x, MG.bird.y - 52 * mgBs); }
+    else if (kind === "kiss") {
+      mgFloat("💋", MG.bird.x + MG.bird.dir * 22, MG.bird.y - 78 * mgBs, "#FF4D7E", { emoji: true, size: 22, vy: -46, life: 1.3 });
+      mgFloat("😘", MG.bird.x + MG.bird.dir * 6, MG.bird.y - 66 * mgBs, "#FF5C8A", { emoji: true, size: 20, vy: -52, life: 1.25 });
+      mgHearts(6, MG.bird.x, MG.bird.y - 50 * mgBs);
+    } else if (kind === "clean") { mgSparkleBurst(MG.bird.x, MG.bird.y - 20, 10); mgBubble(MG.bird.x, MG.bird.y - 20, 8); }
+    else if (kind === "feed") { mgHearts(4, MG.bird.x, MG.bird.y - 48 * mgBs); }
+    else if (kind === "toy") { mgSparkleBurst(MG.ball ? MG.ball.x : MG.bird.x, MG.ball ? MG.ball.y : MG.bird.y - 30, 8); }
+  }
+  function mgApplyLang() {
+    if (!mgGuideEl) return;
+    if (MG.phase === "done") mgGuideSet(T("mg_hint_replay"));
+    else if (MG.phase === "play" && MG.kind) mgGuideSet(T("mg_hint_" + MG.kind));
+    else mgGuideSet(T(C && C.doneToday ? "mg_idle_done" : "mg_idle"));
+    if (MG.phase === "done" && mgDoneEl) mgDoneEl.textContent = T(MG.awarded ? "mg_done" : "mg_done_free");
+  }
+  function mgShiver(big) {
+    mgSfx("sparkle");
+    var x = MG.bird.x, y = MG.bird.y - 40 * mgBs;
+    mgBubble(x, y, big ? 9 : 6);
+    for (var i = 0; i < (big ? 8 : 5); i++) mgDrop(x + (Math.random() - 0.5) * 46 * mgBs, y - 12 + Math.random() * 20, (Math.random() - 0.5) * 150, -60 - Math.random() * 90, { grav: 520, life: 0.6 });
+  }
+
+  /* ---------- per-kind pointers ---------- */
+  function mgDropSeed(x, y) {
+    if (MG.seeds.length >= 7) return;
+    var sx = mgClamp(x, 20, mgW - 20);
+    var ty = mgClamp(MG_GY + 12 + (MG.seeds.length % 3) * 7, MG_GY + 10, MG_H - 10);
+    MG.seeds.push({ x: sx, y: Math.min(y, MG_GY - 6), ty: ty, vy: 60, landed: false, bounced: false, eaten: false, claimed: false, rot: (Math.random() - 0.5) * 0.8, t: 0 });
+    mgSparkleBurst(sx, Math.min(y, MG_GY - 6), 1);
+    mgSfx("soft");
+  }
+  function mgFeedPeck(seed) {
+    var b = MG.bird;
+    mgSfx("peck");
+    mgFloat(T("mg_f_peck"), seed.x + (b.dir > 0 ? 6 : -6), seed.ty - 26, "#C2410C", { size: 15 });
+    b.peckT = 0.44; b.peckDur = 0.44;
+    b.onPeckDone = function () {
+      if (seed && !seed.eaten) {
+        seed.eaten = true;
+        MG.eaten++; MG.count = MG.eaten;
+        mgCrumbs(seed.x, seed.ty);
+        mgFloat(T("mg_f_yum"), seed.x, seed.ty - 34, "#E0457B", { size: 15 });
+        mgSfx("sparkle");
+        mgRefreshProg();
+        MG.curTarget = null;
+        if (MG.eaten >= 3) mgFinish();
+      }
+    };
+  }
+  function mgTryClean(x, y) {
+    for (var i = 0; i < MG.poops.length; i++) {
+      var p = MG.poops[i];
+      if (p.cleaned) continue;
+      if (mgDist(x, y, p.x, p.y - 6) < 34) {
+        p.cleaned = true;
+        MG.cleaned++; MG.count = MG.cleaned;
+        mgSparkleBurst(p.x, p.y - 6, 7);
+        mgBubble(p.x, p.y - 8, 6);
+        mgRing(p.x, p.y - 4, "#FFFFFF", 30);
+        mgFloat(T("mg_f_sparkle"), p.x, p.y - 34, "#E0457B", { size: 15 });
+        mgSfx("sparkle");
+        mgRefreshProg();
+        if (MG.cleaned >= 3) mgFinish();
+        return true;
+      }
+    }
+    return false;
+  }
+  function mgTryKiss(x, y) {
+    var b = MG.bird;
+    var cx = b.x + b.dir * 20 * mgBs, cy = b.y - 52 * mgBs;
+    if (mgDist(x, y, cx, cy) > 46 * mgBs) return false;
+    if (MG.kissCD > 0) return false;
+    MG.kissCD = 0.12;
+    MG.kisses++; MG.count = MG.kisses;
+    b.blushT = Math.min(1.45, 0.45 + MG.kisses * 0.38);
+    b.eyeT = 0.95; b.tiltT = b.dir * 0.10; b.headTiltT = b.dir * 0.16;
+    var kx = b.x + b.dir * 26 * mgBs, ky = b.y - 62 * mgBs;
+    mgFloat(T("mg_f_kiss"), kx, ky - 8, "#E0457B", { size: 16 });
+    mgFloat("😘", kx + (Math.random() - 0.5) * 14, ky - 4, "#FF5C8A", { emoji: true, size: 20, vy: -48, life: 1.2 });
+    mgHearts(2, kx, ky);
+    mgSparkleBurst(kx, ky, 3);
+    mgSfx("kiss");
+    mgRefreshProg();
+    if (MG.kisses >= 3) mgFinish();
+    return true;
+  }
+  function mgTryLamp(x, y) {
+    if (!MG.lampOn) return false;
+    var lx = mgW - 46, ly = 92 + 8;
+    if (mgDist(x, y, lx, ly) > 42) return false;
+    MG.lampOn = false; MG.lampT = 0; MG.sleepT = 0; MG.zzzAcc = 0; MG.prog = 0;
+    mgFloat(T("mg_f_click"), lx - 6, ly - 22, "#C2410C", { size: 15 });
+    mgSfx("lullaby");
+    mgRing(lx, ly, "#FFE066", 34);
+    return true;
+  }
+  function mgHeadCenter() {
+    var b = MG.bird;
+    return { x: b.x + b.dir * 4 * mgBs, y: b.y - 50 * mgBs };
+  }
+
+  /* ---------- pointer events ---------- */
+  function mgPointerDown(e) {
+    if (!mgCtx) return;
+    if (e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    try { mgStageEl.setPointerCapture && mgStageEl.setPointerCapture(e.pointerId); } catch (err) {}
+    mgResize();
+    var p = mgPoint(e);
+    MG.ptr.down = true; MG.ptr.id = e.pointerId; MG.ptr.x = p.x; MG.ptr.y = p.y;
+    MG.ptr.vxSm = 0; MG.ptr.moved = 0; MG.ptr.mouse = false;
+    mgAudioUnlock();
+    var b = MG.bird;
+    if (MG.phase === "play") {
+      if (MG.kind === "feed") mgDropSeed(p.x, p.y);
+      else if (MG.kind === "water") { MG.pourX = mgClamp(p.x, 16, mgW - 16); }
+      else if (MG.kind === "bath") { MG.sprayOn = true; }
+      else if (MG.kind === "clean") { if (!mgTryClean(p.x, p.y)) { mgRing(p.x, p.y, "#FFFFFF", 18); } }
+      else if (MG.kind === "pet_head") { /* rubbing counted in update */ }
+      else if (MG.kind === "kiss") { mgTryKiss(p.x, p.y); }
+      else if (MG.kind === "toy") { MG.engaged = true; }
+      else if (MG.kind === "sleep") { if (!mgTryLamp(p.x, p.y)) { mgRing(p.x, p.y, "#FFFFFF", 16); } }
+    } else if (MG.phase === "done") {
+      mgSparkleBurst(p.x, p.y, 3);
+      if (MG.kind !== "sleep" && b.hop <= 0.3) b.hopV = 190;
+    } else if (b) {
+      if (mgDist(p.x, p.y, b.x, b.y - 32 * mgBs) < 50 * mgBs) {
+        b.hopV = 200; mgHearts(2, b.x, b.y - 52 * mgBs); mgSfx("chirp");
+        mgFloat("♪", b.x + 12, b.y - 70 * mgBs, "#FF5C8A", { size: 18 });
+      } else {
+        mgRing(p.x, p.y, "#FFFFFF", 18); mgSparkleBurst(p.x, p.y, 2);
+      }
+    }
+  }
+  function mgPointerMove(e) {
+    if (!mgCtx) return;
+    var p = mgPoint(e);
+    var dx = p.x - MG.ptr.x, dy = p.y - MG.ptr.y;
+    var dd = Math.sqrt(dx * dx + dy * dy);
+    MG.ptr.x = p.x; MG.ptr.y = p.y;
+    MG.ptr.vxSm = MG.ptr.vxSm * 0.72 + dx * 0.28;
+    if (MG.ptr.down) {
+      MG.ptr.moved += dd;
+      if (MG.phase === "play" && MG.kind === "feed") {
+        MG.dragAcc += dd;
+        if (MG.dragAcc >= 58) { MG.dragAcc = 0; mgDropSeed(p.x, p.y); }
+      } else if (MG.phase === "play" && MG.kind === "water") {
+        MG.pourX = mgClamp(p.x, 16, mgW - 16);
+      }
+    } else if (e.pointerType === "mouse") {
+      MG.ptr.mouse = true;
+      if (MG.phase === "play" && MG.kind === "bath") MG.sprayOn = true;
+    }
+  }
+  function mgPointerUp(e) {
+    if (MG.ptr.id != null && e && e.pointerId != null && e.pointerId !== MG.ptr.id) return;
+    MG.ptr.down = false; MG.ptr.id = null; MG.ptr.vxSm = 0;
+    if (MG.kind === "bath" && !MG.ptr.mouse) MG.sprayOn = false;
+  }
+  function mgPointerLeave(e) {
+    if (MG.ptr.down) return;
+    MG.ptr.mouse = false;
+    if (MG.kind === "bath") MG.sprayOn = false;
+  }
+
+  /* ================= per-kind update ================= */
+  function mgUpdateKind(dt) {
+    var b = MG.bird, W = mgW;
+    MG.pt += dt;
+    if (MG.kind === "feed") {
+      // falling seeds
+      for (var i = 0; i < MG.seeds.length; i++) {
+        var s = MG.seeds[i];
+        s.t += dt;
+        if (!s.landed) {
+          s.vy += 980 * dt; s.y += s.vy * dt;
+          if (s.y >= s.ty) {
+            s.y = s.ty;
+            if (!s.bounced && s.vy > 130) { s.bounced = true; s.vy = -s.vy * 0.32; mgSfx("drop"); }
+            else { s.landed = true; s.vy = 0; }
+          }
+        }
+      }
+      if (!b.flight && b.peckT <= 0 && !MG.curTarget) {
+        var best = null, bd = 1e9;
+        for (var j = 0; j < MG.seeds.length; j++) {
+          var q = MG.seeds[j];
+          if (!q.landed || q.eaten || q.claimed) continue;
+          var d = Math.abs(q.x - b.x) + Math.abs(q.ty - MG_GY) * 2;
+          if (d < bd) { bd = d; best = q; }
+        }
+        if (best) {
+          best.claimed = true; MG.curTarget = best;
+          var dir = best.x >= b.x ? 1 : -1;
+          var lx = mgClamp(best.x - dir * 17 * mgBs, 24, W - 24);
+          mgFlyTo(lx, MG_GY, { dir: dir, arc: 24, speed: 540, min: 0.22, cb: (function (sd) { return function () { mgFeedPeck(sd); }; })(best) });
+        }
+      }
+    } else if (MG.kind === "water") {
+      var bowlX = MG.bowl.x;
+      var pouring = MG.ptr.down && !MG.sipStarted;
+      if (pouring) {
+        MG.sprayOn = true;
+        MG.pourX = mgClamp(MG.ptr.x, 16, W - 16);
+        MG.pourAcc += dt;
+        var emit = 0;
+        while (MG.pourAcc >= 0.03 && emit < 4) {
+          MG.pourAcc -= 0.03; emit++;
+          mgDrop(MG.pourX + (Math.random() - 0.5) * 8, 46, (Math.random() - 0.5) * 26, 190 + Math.random() * 80, { grav: 560, life: 1.1, size: 2.4 + Math.random() * 1.8 });
+        }
+        if (Math.abs(MG.pourX - bowlX) < 40) {
+          MG.level = Math.min(1, MG.level + dt / 1.15);
+          MG.prog = MG.level;
+          mgRefreshProg();
+          MG.pourSnd -= dt;
+          if (MG.pourSnd <= 0) { MG.pourSnd = 0.19; mgSfx("pour"); }
+          if (Math.random() < 0.5) mgSparkleBurst(bowlX + (Math.random() - 0.5) * 46, MG_GY + 4 + Math.random() * 8, 1);
+        }
+      } else { MG.sprayOn = false; }
+      if (MG.level >= 1 && !MG.sipStarted) {
+        MG.sipStarted = true; MG.sprayOn = false;
+        mgSfx("splash");
+        mgFloat(T("mg_f_splash"), bowlX, MG_GY - 18, "#2E86DE", { size: 16 });
+        mgBubble(bowlX, MG_GY + 2, 8);
+        var d2 = bowlX >= b.x ? 1 : -1;
+        mgFlyTo(mgClamp(bowlX - d2 * 31 * mgBs, 26, W - 26), MG_GY, { dir: d2, arc: 26, speed: 420, min: 0.28, cb: function () {
+          b.peckT = 0.95; b.peckDur = 0.95;
+          mgFloat(T("mg_f_sip"), bowlX - d2 * 6, MG_GY - 22, "#2E86DE", { size: 16 });
+          b.onPeckDone = function () { mgFinish(); };
+        } });
+      }
+    } else if (MG.kind === "bath") {
+      var spraying = MG.sprayOn && MG.ptr.down || (MG.sprayOn && MG.ptr.mouse);
+      if (spraying) {
+        MG.sprayTilt += (mgClamp(-MG.ptr.vxSm * 0.005, -0.55, 0.55) - MG.sprayTilt) * Math.min(1, dt * 10);
+        MG.sprayAcc += dt;
+        var n = 0;
+        while (MG.sprayAcc >= 0.022 && n < 4) {
+          MG.sprayAcc -= 0.022; n++;
+          var ang = Math.PI / 2 + (Math.random() - 0.5) * 1.05 + MG.sprayTilt * 0.7;
+          var sp = 230 + Math.random() * 150;
+          mgDrop(MG.ptr.x + (Math.random() - 0.5) * 10, MG.ptr.y + 2, Math.cos(ang) * sp, Math.sin(ang) * sp, { spray: true, grav: 420, life: 0.75, size: 2.2 + Math.random() * 1.6 });
+        }
+        MG.rubSnd = (MG.rubSnd || 0) - dt;
+        if (MG.rubSnd <= 0) { MG.rubSnd = 0.16; mgSfx("spray"); }
+      } else MG.sprayTilt += (0 - MG.sprayTilt) * Math.min(1, dt * 8);
+      MG.hitFx -= dt;
+      if (MG.hitFx > 0) {
+        b.wetT = 1; b.wingOutT = 0.8; b.flapSpeed = 22; b.eyeT = 0.85; b.blushT = 0.55; b.tailWagT = 1;
+        MG.shiverT -= dt;
+        if (MG.shiverT <= 0) {
+          MG.shiverT = 0.52;
+          mgFloat(T("mg_f_shiver"), b.x + (Math.random() < 0.5 ? -22 : 22) * mgBs, b.y - 62 * mgBs, "#2E86DE", { size: 14 });
+          if (MG.bathAcc > 0.08) mgBubble(b.x, b.y - 40 * mgBs, 5);
+        }
+        b.tiltT = Math.sin(MG.t * 9) * 0.05;
+      } else {
+        b.wingOutT = 0; b.flapSpeed = 0; b.eyeT = 0; b.blushT = 0.25; b.tailWagT = 0.4; b.tiltT = 0;
+        if (!spraying) b.wetT = 0.55;
+      }
+      MG.prog = mgClamp(MG.bathAcc / 30, 0, 1);
+      mgRefreshProg();
+      if (MG.bathAcc >= 30) mgFinish();
+    } else if (MG.kind === "clean") {
+      var times = [0.3, 0.8, 1.3];
+      if (MG.dropped < 3 && MG.pt >= times[MG.dropped]) {
+        MG.dropped++;
+        var offs = [-42, 44, 2];
+        var px = mgClamp(b.x + offs[MG.dropped - 1] * mgBs + (Math.random() - 0.5) * 10, 30, W - 30);
+        var py = mgClamp(MG_GY + 14 + Math.random() * 12, MG_GY + 12, MG_H - 12);
+        MG.poops.push({ x: px, y: py, t: 0, landed: false, cleaned: false, rot: (Math.random() - 0.5) * 0.25 });
+        b.squashV -= 3.2;
+        b.tailWagT = 1;
+        b.tiltT = (MG.dropped % 2 ? 1 : -1) * 0.07;
+        mgFloat(T("mg_f_plop"), px, py - 40, "#8B5A2B", { size: 15, vy: -30 });
+        mgSfx("plop");
+      }
+      for (var k = 0; k < MG.poops.length; k++) {
+        var pp = MG.poops[k];
+        if (!pp.landed) { pp.t += dt; if (pp.t >= 0.3) { pp.landed = true; mgSparkleBurst(pp.x, pp.y - 4, 2); } }
+      }
+      b.tiltT *= 0.9; b.tailWagT = Math.max(0, b.tailWagT - dt * 1.4);
+      if (MG.dropped >= 3) b.tiltT = Math.sin(MG.t * 5) * 0.03;
+      MG.prog = MG.cleaned / 3;
+    } else if (MG.kind === "pet_head") {
+      var hc = mgHeadCenter();
+      var inHead = MG.ptr.down && mgDist(MG.ptr.x, MG.ptr.y, hc.x, hc.y) < 46 * mgBs;
+      if (inHead) {
+        b.eyeT = 1; b.blushT = 0.75;
+        b.headTiltT = mgClamp((MG.ptr.x - hc.x) / 52, -1, 1) * 0.14;
+        b.tiltT = mgClamp((MG.ptr.x - hc.x) / 80, -1, 1) * 0.06;
+        MG.rub += dt * 0.62 + Math.min(MG.ptr.moved, 26) * 0.0034;
+        MG.ptr.moved = 0;
+        MG.rubSnd -= dt;
+        if (MG.rubSnd <= 0) { MG.rubSnd = 0.16; mgHearts(1, hc.x + (Math.random() - 0.5) * 30, hc.y - 8); if (Math.random() < 0.5) mgSparkleBurst(hc.x, hc.y, 1); if (Math.random() < 0.4) mgSfx("chirp"); }
+        MG.dragAcc += dt;
+        if (MG.dragAcc > 0.24) { MG.dragAcc = 0; mgRing(MG.ptr.x, MG.ptr.y, "#FF9F9F", 22); }
+        if (MG.rub < 0.12 && MG.pt < 0.6) mgFloat(T("mg_f_rub"), hc.x + 20, hc.y - 26, "#E0457B", { size: 14 });
+      } else {
+        b.eyeT = 0; b.blushT = 0.12; b.headTiltT = 0; b.tiltT = 0;
+        MG.ptr.moved = 0;
+      }
+      MG.prog = mgClamp(MG.rub, 0, 1);
+      mgRefreshProg();
+      if (MG.rub >= 1) mgFinish();
+    } else if (MG.kind === "kiss") {
+      MG.kissCD -= dt;
+      if (MG.kissCD <= 0.05 && !MG.ptr.down) { b.eyeT = 0; b.tiltT = 0; b.headTiltT = 0; }
+      b.blushT = Math.max(b.blushT * 0.995, 0.2 + MG.kisses * 0.3);
+      MG.prog = MG.kisses / 3;
+    } else if (MG.kind === "toy") {
+      var ball = MG.ball; if (!ball) return;
+      MG.catchCD -= dt; ball.knockT -= dt;
+      if (MG.engaged && MG.ptr.down && ball.knockT <= 0) {
+        var tx = mgClamp(MG.ptr.x, 18, W - 18), ty = mgClamp(MG.ptr.y, 26, MG_GY - ball.r);
+        ball.x += (tx - ball.x) * Math.min(1, dt * 20);
+        ball.y += (ty - ball.y) * Math.min(1, dt * 20);
+        ball.vx = 0; ball.vy = 0;
+      } else {
+        ball.vy += 950 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        if (ball.y > MG_GY - ball.r) {
+          ball.y = MG_GY - ball.r;
+          if (ball.vy > 90) { ball.vy = -ball.vy * 0.6; mgSfx("drop"); } else ball.vy = 0;
+          ball.vx *= 0.97;
+        }
+        if (ball.x < 18) { ball.x = 18; ball.vx = Math.abs(ball.vx) * 0.7; }
+        if (ball.x > W - 18) { ball.x = W - 18; ball.vx = -Math.abs(ball.vx) * 0.7; }
+        if (ball.y < 24) { ball.y = 24; ball.vy = Math.abs(ball.vy) * 0.5; }
+      }
+      if (MG.engaged) {
+        var dxb = ball.x - b.x;
+        if (Math.abs(dxb) > 5) b.dir = dxb > 0 ? 1 : -1;
+        var bxT = mgClamp(ball.x - b.dir * 14 * mgBs, 20, W - 20);
+        var byT = Math.min(MG_GY, ball.y + 24 * mgBs);
+        var ddx = bxT - b.x, ddy = byT - b.y, dd = Math.sqrt(ddx * ddx + ddy * ddy);
+        var sp2 = 400;
+        if (dd > 1.5) { var mv = Math.min(dd, sp2 * dt); b.x += ddx / dd * mv; b.y += ddy / dd * mv; }
+        b.wingOutT = 1; b.flapSpeed = 28; b.tailWagT = 1; b.tiltT = b.dir * 0.10;
+        var beakX = b.x + b.dir * 15 * mgBs, beakY = b.y - 27 * mgBs;
+        if (MG.catchCD <= 0 && mgDist(beakX, beakY, ball.x, ball.y) < 28 * mgBs) {
+          MG.catches++; MG.count = MG.catches;
+          MG.catchCD = 0.4; ball.knockT = 0.24;
+          ball.vx = b.dir * (120 + Math.random() * 70); ball.vy = -190 - Math.random() * 60;
+          mgFloat(T("mg_f_boing"), ball.x, ball.y - 26 * mgBs, "#E0457B", { size: 15 });
+          mgSparkleBurst(ball.x, ball.y, 4);
+          mgSfx("boing");
+          b.peckT = 0; b.squashV -= 2.4;
+          mgRefreshProg();
+          if (MG.catches >= 3) { b.wingOutT = 0; b.flapSpeed = 0; mgFinish(); }
+        }
+      } else { b.wingOutT = 0; b.flapSpeed = 0; }
+    } else if (MG.kind === "sleep") {
+      if (!MG.lampOn) {
+        MG.lampT += dt;
+        MG.sleepT += dt;
+        b.footTuckT = 1; b.eyeT = 1; b.blushT = 0.4; b.headDropT = 1; b.wingOutT = 0; b.flapSpeed = 0; b.tiltT = 0; b.tailWagT = 0.15;
+        MG.prog = mgClamp(MG.sleepT / 1.25, 0, 1);
+        mgRefreshProg();
+        MG.zzzAcc += dt;
+        if (MG.zzzAcc >= 0.5) {
+          MG.zzzAcc = 0;
+          mgFloat(MG.prog < 0.3 ? "z" : "Zzz", b.x + 24 * mgBs + Math.random() * 12, b.y - 76 * mgBs - Math.random() * 8, "#FFFFFF", { zzz: true, size: 15 + Math.random() * 4, vy: -22, life: 1.5 });
+          if (MG.sleepT < 0.9) mgSparkleBurst(b.x, b.y - 60 * mgBs, 1);
+        }
+        if (MG.sleepT >= 1.25) mgFinish();
+      } else {
+        b.footTuckT = 0; b.eyeT = 0; b.headDropT = 0; b.blushT = 0.15;
+      }
+    }
+  }
+
+  function mgUpdateIdle(dt) {
+    var b = MG.bird; if (!b) return;
+    MG.idleT -= dt;
+    if (MG.idleT <= 0) {
+      MG.idleT = 2.4 + Math.random() * 3.4;
+      var r = Math.random();
+      if (r < 0.42) mgHop(150);
+      else if (r < 0.74) b.dir = -b.dir;
+      else if (r < 0.86 && S.sound) mgSfx("chirp");
+    }
+    b.eyeT = 0; b.wingOutT = 0; b.footTuckT = 0; b.blushT = 0.1; b.headDropT = 0; b.headTiltT = 0; b.tiltT = 0; b.tailWagT = 0.25;
+    if (!b.flight) b.y = MG_GY;
+  }
+  function mgUpdateDone(dt) {
+    var b = MG.bird; if (!b) return;
+    MG.doneT += dt;
+    if (MG.kind === "sleep") {
+      b.eyeT = 1; b.footTuckT = 1; b.blushT = 0.4; b.headDropT = 1;
+      MG.zzzAcc += dt;
+      if (MG.zzzAcc >= 0.62) { MG.zzzAcc = 0; mgFloat(MG.doneT < 0.8 ? "z" : "Zzz", b.x + 24 * mgBs + Math.random() * 12, b.y - 76 * mgBs - Math.random() * 8, "#FFFFFF", { zzz: true, size: 15 + Math.random() * 4, vy: -22, life: 1.5 }); }
+      if (MG.doneT > 2.6) mgGoIdle();
+      return;
+    }
+    MG.cheerT -= dt;
+    if (MG.cheerT <= 0) {
+      MG.cheerT = 0.34 + Math.random() * 0.12;
+      if (b.hop <= 0.4) b.hopV = 210;
+      mgHearts(1 + ((Math.random() * 2) | 0), b.x, b.y - 50 * mgBs);
+      if (Math.random() < 0.5) mgSparkleBurst(b.x + (Math.random() - 0.5) * 70, b.y - 40 * mgBs - Math.random() * 34, 2);
+      if (Math.random() < 0.45) mgSfx("chirp");
+    }
+    b.eyeT = 0.85; b.blushT = 0.8; b.tailWagT = 1; b.wingOutT = 0.85; b.flapSpeed = 22; b.tiltT = 0;
+    if (MG.doneT > 1.9) mgGoIdle();
+  }
+
+  /* ---------- step ---------- */
+  function mgStep(dt) {
+    if (!mgCtx || !mgStageEl) return;
+    if (mgCw < 10) mgResize();
+    if (mgCw < 10) return;
+    MG.t += dt;
+    if (!MG.bird) { MG.bird = mgNewBird(); MG.bird.x = mgW * 0.5; }
+    var b = MG.bird;
+    if (MG.phase === "play" && MG.kind) {
+      mgUpdateKind(dt);
+    } else if (MG.phase === "done" && MG.kind) {
+      mgUpdateDone(dt);
+      if (!MG.kind) { /* went idle */ }
+    } else {
+      MG.phase = "idle"; MG.kind = null;
+      mgUpdateIdle(dt);
+    }
+    // deferred award for a mini-game finished while server progress was still loading
+    if (MG.pendingAward && C && C.ready) {
+      var pk = MG.pendingAward;
+      if (!C.doneToday && C.actions.indexOf(pk) === -1 && !C.expired) {
+        MG.pendingAward = null; MG.awarded = true;
+        if (mgDoneEl) { mgDoneEl.textContent = T("mg_done"); mgDoneEl.classList.remove("show"); void mgDoneEl.offsetWidth; mgDoneEl.classList.add("show"); }
+        careOnAction(pk);
+      } else if (MG.phase !== "done") MG.pendingAward = null;
+    }
+    mgUpdateBird(dt);
+    // dim target (sleep)
+    var dimT = (MG.kind === "sleep" && !MG.lampOn) ? 1 : 0;
+    MG.dim += (dimT - MG.dim) * Math.min(1, dt * 2.4);
+    if (MG.dim < 0.004) MG.dim = 0;
+    // particles
+    var bhit = MG.kind === "bath";
+    var hx = b.x, hy = b.y - 36 * mgBs, hr = 40 * mgBs;
+    for (var i = MG.fx.length - 1; i >= 0; i--) {
+      var p = MG.fx[i];
+      p.life -= dt;
+      if (p.life <= 0) { MG.fx.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.grav) p.vy += p.grav * dt;
+      if (p.sway) p.vx += Math.sin(MG.t * 4 + p.seed) * p.sway * dt;
+      if (p.vr) p.rot += p.vr * dt;
+      if (p.type === "drop") {
+        if (MG.kind === "water" && p.y >= MG_GY + 6 + Math.random() * 10) {
+          if (Math.abs(p.x - MG.bowl.x) < 34 && MG.level > 0.02) { mgFx.splice(i, 1); continue; }
+        }
+        if (p.y > MG_H - 2) { MG.fx.splice(i, 1); continue; }
+      } else if (p.type === "spray") {
+        if (MG.phase === "play" && MG.kind === "bath") {
+          var ddx = p.x - hx, ddy = p.y - hy;
+          if (ddx * ddx / (hr * hr) + ddy * ddy / ((hr * 1.16) * (hr * 1.16)) < 1) {
+            MG.bathAcc += 1; MG.hitFx = 0.42;
+            mgSparkleBurst(p.x, p.y, 1);
+            MG.fx.splice(i, 1);
+            continue;
+          }
+        }
+        if (p.y > MG_GY + 10 || p.x < -10 || p.x > mgW + 10) { MG.fx.splice(i, 1); continue; }
+      }
+    }
+    for (var j = MG.rings.length - 1; j >= 0; j--) {
+      MG.rings[j].life -= dt;
+      if (MG.rings[j].life <= 0) MG.rings.splice(j, 1);
+    }
+    for (var f = MG.floats.length - 1; f >= 0; f--) {
+      var fl = MG.floats[f];
+      fl.life -= dt;
+      fl.y += fl.vy * dt * (fl.zzz ? 1 : (1 - 0.4 * (1 - fl.life / fl.max)));
+      fl.vy *= Math.exp(-1.4 * dt);
+      if (fl.life <= 0) MG.floats.splice(f, 1);
+    }
+    MG.ptr.moved = 0;
+  }
+
+  /* ================= rendering ================= */
+  function mgBodyPath(c) {
+    c.beginPath();
+    c.moveTo(1, -51);
+    c.bezierCurveTo(13, -51, 18, -42, 17.5, -30);
+    c.bezierCurveTo(17, -14, 10, -5, 0, -5);
+    c.bezierCurveTo(-10, -5, -18, -14, -18.5, -30);
+    c.bezierCurveTo(-19, -42, -12, -51, 1, -51);
+    c.closePath();
+  }
+  function mgWingShape(c, sp) {
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo(-7, 3, -10, 14, -6, 25);
+    c.bezierCurveTo(-4, 29, 1, 29, 3, 24);
+    c.bezierCurveTo(6, 15, 5, 6, 4, 0);
+    c.closePath();
+    var g = c.createLinearGradient(0, 0, -4, 27);
+    g.addColorStop(0, sp.wing[0]); g.addColorStop(0.45, sp.wing[1]); g.addColorStop(0.8, sp.wing[2]); g.addColorStop(1, sp.wing[3]);
+    c.fillStyle = g; c.fill();
+    c.save(); c.clip();
+    c.strokeStyle = sp.wingLine; c.lineWidth = 0.9; c.lineCap = "round";
+    c.beginPath(); c.moveTo(-1, 8); c.quadraticCurveTo(-5, 16, -4, 23); c.stroke();
+    c.beginPath(); c.moveTo(2, 10); c.quadraticCurveTo(0, 18, 0, 25); c.stroke();
+    c.restore();
+    c.strokeStyle = sp.rim; c.lineWidth = 1; c.stroke();
+  }
+  function mgCrest(c, sp, b) {
+    var kind = sp.crest[0], c1 = sp.crest[1], c2 = sp.crest[2];
+    var lift = 1 + Math.min(0.25, b.blush * 0.1 + b.wingOut * 0.16);
+    var n = kind === "fan" ? (sp.species === "cockatoo" ? 4 : 3) : 3;
+    c.save();
+    c.translate(2, -63.5);
+    for (var i = 0; i < n; i++) {
+      var f = i - (n - 1) / 2;
+      var ang, len, w;
+      if (kind === "fan") { ang = f * 0.30 - 0.1; len = (sp.species === "cockatoo" ? 18 : 14) * lift; w = 2.6; }
+      else if (kind === "sun") { ang = f * 0.26 - 0.14; len = 11.5 * lift; w = 2.0; }
+      else { ang = f * 0.28 - 0.16; len = 8 * lift; w = 1.8; }
+      c.save();
+      c.rotate(ang);
+      var g = c.createLinearGradient(0, 0, 0, -len);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(-w, 1.5);
+      c.bezierCurveTo(-w * 1.2, -len * 0.5, -w * 0.4, -len * 0.85, 0.6, -len);
+      c.bezierCurveTo(w * 0.6, -len * 0.8, w * 1.25, -len * 0.45, w, 1.5);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(120,80,0,0.14)"; c.lineWidth = 0.7; c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+  function mgHead(c, sp, b) {
+    mgCrest(c, sp, b);
+    var hx = 4, hy = -51, r = 14.5;
+    var hg = c.createRadialGradient(hx - 5, hy - 7, 2, hx, hy, r + 10);
+    hg.addColorStop(0, sp.head[0]); hg.addColorStop(1, sp.head[1]);
+    c.fillStyle = hg;
+    c.beginPath(); c.arc(hx, hy, r, 0, 6.283); c.fill();
+    c.save();
+    c.beginPath(); c.arc(hx, hy, r, 0, 6.283); c.clip();
+    if (sp.species === "caique") { c.fillStyle = sp.cap; c.beginPath(); c.ellipse(hx, hy - 13, r + 2, 10, 0, 0, 6.283); c.fill(); }
+    else if (sp.species === "cockatiel") { c.fillStyle = "rgba(198,203,211,0.85)"; c.fillRect(hx - r, hy + 5, r * 2, 12); c.fillStyle = "#FFE470"; c.beginPath(); c.ellipse(hx, hy - 4, r, r * 0.82, 0, 0, 6.283); c.fill(); }
+    else if (sp.species === "sun") { c.fillStyle = "rgba(255,226,120,0.8)"; c.beginPath(); c.ellipse(hx + 1, hy + 4, 12, 10, 0, 0, 6.283); c.fill(); }
+    else if (sp.species === "cockatoo") { c.fillStyle = "rgba(210,222,238,0.55)"; c.fillRect(hx - r, hy + 6, r * 2, 12); }
+    else if (sp.species === "lovebird") { c.fillStyle = "rgba(255,138,120,0.5)"; c.beginPath(); c.ellipse(hx, hy - 8, r, 9, 0, 0, 6.283); c.fill(); }
+    if (b.blush > 0.75) { c.fillStyle = "rgba(255,105,155," + mgClamp((b.blush - 0.75) * 0.55, 0, 0.5).toFixed(3) + ")"; c.fillRect(hx - r, hy - r, r * 2, r * 2); }
+    c.restore();
+    c.lineWidth = 1.2; c.strokeStyle = sp.rim; c.beginPath(); c.arc(hx, hy, r, 0, 6.283); c.stroke();
+
+    // cheek blush
+    var ca = mgClamp(sp.cheekA + 0.14 + b.blush * 0.55, 0, 0.95);
+    c.save(); c.translate(11.5, -47.5);
+    if (sp.cheekSpot) { c.fillStyle = hexA(sp.cheek, 0.86); c.beginPath(); c.ellipse(0, 0, 3.8, 3.5, 0, 0, 6.283); c.fill(); }
+    else {
+      var cg = c.createRadialGradient(0, 0, 0.5, 0, 0, 6.8);
+      cg.addColorStop(0, hexA(sp.cheek, ca)); cg.addColorStop(1, hexA(sp.cheek, 0));
+      c.fillStyle = cg; c.beginPath(); c.arc(0, 0, 6.8, 0, 6.283); c.fill();
+    }
+    c.restore();
+
+    // eyes
+    var ey = -55;
+    var closed = b.eye > 0.5;
+    var exs = [-0.6, 9.2];
+    for (var e = 0; e < 2; e++) {
+      var ex = exs[e];
+      c.save();
+      c.lineCap = "round";
+      if (closed) {
+        c.strokeStyle = "#3B2517"; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(ex - 3.1, ey); c.quadraticCurveTo(ex, ey + 3.4, ex + 3.1, ey); c.stroke();
+      } else {
+        c.translate(ex, ey);
+        c.scale(1, Math.max(0.22, 1 - b.blink * 0.85));
+        c.fillStyle = sp.eye; c.beginPath(); c.arc(0, 0, 3.1, 0, 6.283); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.95)"; c.beginPath(); c.arc(-1.0, -1.1, 1.05, 0, 6.283); c.fill();
+      }
+      c.restore();
+    }
+
+    // beak
+    c.save();
+    c.translate(15.5, -49.5);
+    c.rotate(b.open * 0.16);
+    c.save(); c.translate(0.6, 2.2); c.rotate(b.open * 0.5);
+    c.fillStyle = sp.beakLow;
+    c.beginPath(); c.moveTo(-2.5, 0); c.quadraticCurveTo(1.5, 1.5, 2.6, 5.2); c.quadraticCurveTo(0.2, 5.8, -1.4, 2.3); c.closePath(); c.fill();
+    c.restore();
+    var bg = c.createLinearGradient(0, -4, 0, 8);
+    bg.addColorStop(0, sp.beakA); bg.addColorStop(1, sp.beakB);
+    c.fillStyle = bg;
+    c.beginPath();
+    c.moveTo(-3.2, -4.6);
+    c.quadraticCurveTo(3.8, -5.2, 6.2, -1.6);
+    c.bezierCurveTo(7.8, 1.8, 5.4, 7.0, 2.2, 8.4);
+    c.quadraticCurveTo(0.2, 8.6, -0.4, 5.4);
+    c.bezierCurveTo(-2.2, 2.4, -3.4, 0, -3.2, -4.6);
+    c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.35)"; c.beginPath(); c.ellipse(-0.4, -1.4, 1.9, 0.9, -0.4, 0, 6.283); c.fill();
+    c.restore();
+  }
+  function mgTail(c, sp, b) {
+    var wag = Math.sin(MG.t * 10) * 0.16 * b.tailWag;
+    c.save();
+    c.translate(-10, -27);
+    for (var i = -1; i <= 1; i++) {
+      c.save();
+      c.rotate(2.42 + i * 0.20 + wag);
+      var L = i === 0 ? 27 : 23;
+      var g = c.createLinearGradient(0, 0, L, 0);
+      g.addColorStop(0, sp.tail[0]); g.addColorStop(0.55, sp.tail[1]); g.addColorStop(0.8, sp.tail[2]); g.addColorStop(1, sp.tail[3]);
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(0, -2.6);
+      c.bezierCurveTo(L * 0.35, -3.4, L * 0.8, -2.8, L, -0.2);
+      c.quadraticCurveTo(L + 2, 0, L, 1.0);
+      c.bezierCurveTo(L * 0.8, 3.0, L * 0.35, 3.2, 0, 2.6);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(0,0,0,0.10)"; c.lineWidth = 0.7; c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+  function mgFoot(c, fx, dangle) {
+    c.save();
+    c.translate(fx, dangle * 2.5);
+    c.rotate(-dangle * 0.5);
+    c.lineWidth = 2.3;
+    c.beginPath(); c.moveTo(0, -7); c.lineTo(0, 0); c.stroke();
+    c.beginPath(); c.moveTo(-3.4, 1.8); c.lineTo(0, 0.3); c.lineTo(0.6, 3); c.stroke();
+    c.beginPath(); c.moveTo(0, 0.3); c.lineTo(4.4, 1.4); c.stroke();
+    c.restore();
+  }
+  function mgDrawBird(c) {
+    var b = MG.bird; if (!b) return;
+    var sp = SPECIES[S.species] || SPECIES.sun;
+    var s = mgBs;
+    var air = mgClamp((MG_GY - b.y) / 26, 0, 1);
+    // shadow
+    c.save();
+    c.globalAlpha = 0.17 * (1 - 0.5 * air);
+    c.fillStyle = "#3B2410";
+    c.beginPath();
+    c.ellipse(mgClamp(b.x, 12, mgW - 12), MG_GY + 5, 16 * s * (1 - 0.4 * air), 4.6 * s * (1 - 0.4 * air), 0, 0, 6.283);
+    c.fill();
+    c.restore();
+
+    c.save();
+    c.translate(b.x, b.y - b.hop - (b.y < MG_GY ? 0 : 0));
+    c.scale(b.dir * s, s);
+    c.scale(1 + b.squash * 0.32, 1 - b.squash * 0.28);
+    c.rotate(b.tilt + b.peck * 0.20);
+
+    var spread = Math.max(air, b.wingOut);
+    var wingAng = (1 - spread) * 0.10 + spread * (-0.15 + Math.sin(b.flapT) * 0.95);
+
+    // far wing (behind)
+    if (spread > 0.05) {
+      c.save();
+      c.translate(3, -40);
+      c.rotate((1 - spread) * 0.10 + spread * (-0.08 - Math.sin(b.flapT) * 0.95));
+      c.globalAlpha = 0.86;
+      mgWingShape(c, sp);
+      c.restore();
+    }
+
+    mgTail(c, sp, b);
+
+    // body
+    var bg = c.createLinearGradient(0, -52, 0, -4);
+    bg.addColorStop(0, sp.body[0]); bg.addColorStop(0.45, sp.body[1]); bg.addColorStop(1, sp.body[2]);
+    c.fillStyle = bg;
+    mgBodyPath(c); c.fill();
+    c.save(); mgBodyPath(c); c.clip();
+    if (sp.species === "caique") { c.fillStyle = "#FFF8EA"; c.beginPath(); c.ellipse(2, -20, 15, 17, 0, 0, 6.283); c.fill(); }
+    else { c.fillStyle = "rgba(255,255,255,0.28)"; c.beginPath(); c.ellipse(3, -22, 12, 15, 0, 0, 6.283); c.fill(); }
+    if (sp.collar) { c.fillStyle = "rgba(255,214,80,0.95)"; c.beginPath(); c.ellipse(0, -44, 17, 5.5, 0, 0, 6.283); c.fill(); }
+    if (b.wet > 0.02) { c.fillStyle = "rgba(80,165,255," + (0.16 * b.wet).toFixed(3) + ")"; c.fillRect(-30, -62, 60, 72); }
+    if (b.blush > 0.75) { c.fillStyle = "rgba(255,105,150," + mgClamp((b.blush - 0.75) * 0.46, 0, 0.42).toFixed(3) + ")"; c.fillRect(-30, -62, 60, 72); }
+    c.restore();
+    mgBodyPath(c); c.lineWidth = 1.3; c.strokeStyle = sp.rim; c.stroke();
+
+    // feet
+    c.save();
+    c.lineCap = "round"; c.lineJoin = "round";
+    c.strokeStyle = sp.feet; c.fillStyle = sp.feet;
+    mgFoot(c, 4.6, air);
+    if (b.footTuck < 0.5) mgFoot(c, -4.6, air);
+    else { c.lineWidth = 2.1; c.beginPath(); c.moveTo(-4, -13); c.lineTo(-2.2, -8.5); c.stroke(); }
+    c.restore();
+
+    // near wing
+    c.save();
+    c.translate(-2, -40);
+    c.rotate(wingAng);
+    mgWingShape(c, sp);
+    c.restore();
+
+    // head
+    c.save();
+    c.translate(3, -43);
+    c.rotate(b.peck * 0.62 + b.headTilt + b.headDrop * 0.2);
+    c.translate(-3, 43 + b.headDrop * 3.5 + b.peck * 5);
+    mgHead(c, sp, b);
+    c.restore();
+
+    c.restore();
+  }
+
+  /* ---------- room / items drawing ---------- */
+  function mgDrawRoom(c) {
+    var W = mgW, H = MG_H, GY = MG_GY;
+    var g = c.createLinearGradient(0, 0, 0, GY);
+    g.addColorStop(0, "#FFF8EA"); g.addColorStop(0.55, "#FFE9C9"); g.addColorStop(1, "#F9D3A2");
+    c.fillStyle = g; c.fillRect(0, 0, W, GY);
+    var sg = c.createRadialGradient(W * 0.18, 18, 4, W * 0.18, 18, Math.max(150, W * 0.42));
+    sg.addColorStop(0, "rgba(255,250,220,0.85)"); sg.addColorStop(1, "rgba(255,250,220,0)");
+    c.fillStyle = sg; c.fillRect(0, 0, W, GY);
+    c.fillStyle = "rgba(255,255,255,0.36)";
+    for (var y = 64; y < GY - 12; y += 30) {
+      for (var x = (((y / 30) | 0) % 2 ? 16 : 0) + 10; x < W; x += 34) {
+        c.beginPath(); c.arc(x, y, 1.7, 0, 6.283); c.fill();
+      }
+    }
+    // sunny window (left)
+    var wx = 14, wy = 54, ww = 48, wh = 40;
+    c.fillStyle = "#C0844C"; rr(c, wx - 3, wy - 3, ww + 6, wh + 6, 7); c.fill();
+    var sky = c.createLinearGradient(0, wy, 0, wy + wh);
+    sky.addColorStop(0, "#9FD8FF"); sky.addColorStop(1, "#EAF7FF");
+    c.fillStyle = sky; rr(c, wx, wy, ww, wh, 4); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.94)";
+    c.beginPath(); c.arc(wx + 15, wy + 25, 6.5, 0, 6.283); c.arc(wx + 23, wy + 22, 7.5, 0, 6.283); c.arc(wx + 31, wy + 26, 5.5, 0, 6.283); c.fill();
+    c.strokeStyle = "#C0844C"; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(wx + ww / 2, wy); c.lineTo(wx + ww / 2, wy + wh); c.moveTo(wx, wy + wh / 2); c.lineTo(wx + ww, wy + wh / 2); c.stroke();
+
+    // floor
+    var fg = c.createLinearGradient(0, GY, 0, H);
+    fg.addColorStop(0, "#EFC08A"); fg.addColorStop(1, "#D3985C");
+    c.fillStyle = fg; c.fillRect(0, GY, W, H - GY);
+    c.fillStyle = "#E2A368"; c.fillRect(0, GY - 5, W, 5);
+    c.fillStyle = "rgba(255,255,255,0.28)"; c.fillRect(0, GY - 5, W, 1.5);
+    c.strokeStyle = "rgba(120,70,25,0.15)"; c.lineWidth = 1.2;
+    for (var lx = 26; lx < W + 40; lx += 58) {
+      c.beginPath(); c.moveTo(lx, GY + 2); c.lineTo(lx + 3, H); c.stroke();
+    }
+    c.strokeStyle = "rgba(120,70,25,0.10)";
+    c.beginPath(); c.moveTo(0, GY + 23); c.lineTo(W, GY + 23); c.stroke();
+    // rug
+    c.fillStyle = "rgba(255,230,196,0.95)";
+    c.beginPath(); c.ellipse(W / 2, GY + 24, Math.min(118, W * 0.31), 12, 0, 0, 6.283); c.fill();
+    c.strokeStyle = "rgba(226,150,80,0.6)"; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(W / 2, GY + 24, Math.min(118, W * 0.31) - 6, 9, 0, 0, 6.283); c.stroke();
+    // little plant (right corner)
+    var px = W - 26, py = GY + 4;
+    c.fillStyle = "rgba(60,30,10,0.14)"; c.beginPath(); c.ellipse(px, py + 14, 15, 4.4, 0, 0, 6.283); c.fill();
+    c.fillStyle = "#4CAF6D";
+    c.beginPath(); c.ellipse(px - 8, py - 14, 6.5, 13, -0.55, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(px + 8, py - 16, 6.5, 14, 0.5, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(px, py - 24, 6.5, 15, 0.02, 0, 6.283); c.fill();
+    c.fillStyle = "#D9774B";
+    c.beginPath(); c.moveTo(px - 13, py - 4); c.lineTo(px + 13, py - 4); c.lineTo(px + 9, py + 13); c.lineTo(px - 9, py + 13); c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.25)"; rr(c, px - 12, py - 4, 24, 4, 2); c.fill();
+  }
+  function mgDrawSeed(c, s) {
+    if (s.eaten) return;
+    c.save();
+    c.translate(s.x, s.y);
+    c.rotate(s.rot);
+    var pu = 0.5 + 0.5 * Math.sin(MG.t * 6 + s.x * 0.1);
+    c.fillStyle = "rgba(255,255,255,0.72)";
+    c.beginPath(); c.arc(0, 0, 12 + pu * 1.4, 0, 6.283); c.fill();
+    c.strokeStyle = "rgba(255,196,60,0.95)"; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(0, 0, 12 + pu * 1.4, 0, 6.283); c.stroke();
+    c.font = "16px " + mgEmojiFnt;
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("🌻", 0, 1);
+    c.restore();
+  }
+  function mgDrawPoop(c, p, idx) {
+    var off = p.landed ? 0 : -Math.pow(1 - Math.min(1, p.t / 0.3), 2) * 42;
+    c.save();
+    c.translate(p.x, p.y + off);
+    if (!p.landed) c.rotate(p.t * 3 * (idx % 2 ? 1 : -1));
+    c.fillStyle = "rgba(60,30,10,0.16)"; c.beginPath(); c.ellipse(0, 9, 15, 4.2, 0, 0, 6.283); c.fill();
+    var g = c.createRadialGradient(-4, -8, 1, 0, -2, 16);
+    g.addColorStop(0, "#B27A45"); g.addColorStop(0.6, "#8B5A2B"); g.addColorStop(1, "#6A3F1C");
+    c.fillStyle = g;
+    c.beginPath(); c.ellipse(0, 1, 13, 8, 0, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(0.5, -6, 9.5, 6.6, 0, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(0.8, -12, 6.4, 5.2, 0, 0, 6.283); c.fill();
+    c.beginPath(); c.moveTo(0.8, -16.5); c.quadraticCurveTo(3.6, -20.5, 0.4, -22.5); c.quadraticCurveTo(-1.8, -20.4, 0.8, -16.5); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.42)";
+    c.beginPath(); c.ellipse(-4, -7.5, 2.4, 1.5, -0.5, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(-4.6, 0, 2.2, 1.2, -0.4, 0, 6.283); c.fill();
+    // tiny cute eyes so it reads as a cartoon friend waiting to be cleaned
+    c.fillStyle = "#FFFFFF";
+    c.beginPath(); c.arc(-2.4, -13.2, 1.5, 0, 6.283); c.fill();
+    c.beginPath(); c.arc(3.2, -13.2, 1.5, 0, 6.283); c.fill();
+    c.fillStyle = "#3B2410";
+    c.beginPath(); c.arc(-2.2, -13, 0.75, 0, 6.283); c.fill();
+    c.beginPath(); c.arc(3.4, -13, 0.75, 0, 6.283); c.fill();
+    c.restore();
+    if (p.landed) {
+      var pu = 0.5 + 0.5 * Math.sin(MG.t * 6 + idx * 1.7);
+      c.strokeStyle = "rgba(255,255,255," + (0.6 + 0.3 * pu).toFixed(2) + ")";
+      c.lineWidth = 2.2;
+      c.beginPath(); c.arc(p.x, p.y - 5, 20 + pu * 3.5, 0, 6.283); c.stroke();
+    }
+  }
+  function mgDrawBowl(c) {
+    var bx = MG.bowl.x, by = MG_GY + 10;
+    c.fillStyle = "rgba(60,30,10,0.16)"; c.beginPath(); c.ellipse(bx, by + 22, 36, 6, 0, 0, 6.283); c.fill();
+    c.fillStyle = "#FFFBF4";
+    c.beginPath();
+    c.moveTo(bx - 34, by);
+    c.bezierCurveTo(bx - 34, by + 20, bx - 18, by + 26, bx, by + 26);
+    c.bezierCurveTo(bx + 18, by + 26, bx + 34, by + 20, bx + 34, by);
+    c.closePath(); c.fill();
+    c.save();
+    c.beginPath();
+    c.moveTo(bx - 31, by);
+    c.bezierCurveTo(bx - 31, by + 19, bx - 17, by + 24, bx, by + 24);
+    c.bezierCurveTo(bx + 17, by + 24, bx + 31, by + 19, bx + 31, by);
+    c.closePath(); c.clip();
+    c.fillStyle = "#E7D7BF"; c.fillRect(bx - 40, by, 80, 30);
+    var wy = by + 22 - 19 * MG.level;
+    if (MG.level > 0.01) {
+      var wg = c.createLinearGradient(0, wy, 0, by + 26);
+      wg.addColorStop(0, "#7FD0FF"); wg.addColorStop(1, "#3E9FE8");
+      c.fillStyle = wg;
+      c.beginPath();
+      c.moveTo(bx - 36, wy);
+      for (var x = -36; x <= 36; x += 4) c.lineTo(bx + x, wy + Math.sin(MG.t * 5 + x * 0.22) * 1.4);
+      c.lineTo(bx + 36, by + 30); c.lineTo(bx - 36, by + 30); c.closePath(); c.fill();
+      c.fillStyle = "rgba(255,255,255,0.5)";
+      c.beginPath(); c.ellipse(bx - 12, wy + 2.6, 8, 1.6, 0, 0, 6.283); c.fill();
+    } else {
+      c.fillStyle = "rgba(140,110,80,0.45)";
+      var ds = [[-14, 21], [2, 22], [12, 20], [-4, 18], [18, 22], [-20, 22]];
+      for (var i = 0; i < ds.length; i++) { c.beginPath(); c.arc(bx + ds[i][0], by + ds[i][1], 1.6, 0, 6.283); c.fill(); }
+    }
+    c.restore();
+    c.strokeStyle = "#D9A06A"; c.lineWidth = 2.4;
+    c.beginPath(); c.ellipse(bx, by, 32, 6.5, 0, 0, 6.283); c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.55)";
+    c.beginPath(); c.ellipse(bx, by, 32, 6.5, 0, 0, Math.PI, true); c.fill();
+    if (MG.phase === "play" && MG.level < 0.05) {
+      var pu = 0.5 + 0.5 * Math.sin(MG.t * 6);
+      c.strokeStyle = "rgba(255,255,255," + (0.5 + 0.35 * pu).toFixed(2) + ")"; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(bx, by - 2, 44 + pu * 4, 0, 6.283); c.stroke();
+    }
+  }
+  function mgDrawCan(c) {
+    if (!MG.sprayOn || MG.sipStarted) return;
+    var x = MG.pourX;
+    c.save();
+    c.translate(x - 16, 16);
+    c.rotate(0.52);
+    c.fillStyle = "#59B7F0"; rr(c, -14, -10, 30, 24, 7); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.38)"; rr(c, -10, -7, 7, 17, 3.5); c.fill();
+    c.strokeStyle = "#3D97D4"; c.lineWidth = 4; c.lineCap = "round";
+    c.beginPath(); c.arc(-17, 2, 8, 1.0, 5.0); c.stroke();
+    c.strokeStyle = "#59B7F0"; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(13, 4); c.lineTo(28, -4); c.stroke();
+    c.fillStyle = "#8AD0FF"; c.beginPath(); c.arc(29, -4, 5, 0, 6.283); c.fill();
+    c.restore();
+    // continuous water stream sheen
+    c.save();
+    var sg = c.createLinearGradient(0, 34, 0, MG_GY + 20);
+    sg.addColorStop(0, "rgba(160,220,255,0.75)"); sg.addColorStop(1, "rgba(160,220,255,0.15)");
+    c.strokeStyle = sg; c.lineWidth = 4.5; c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(x, 36);
+    c.quadraticCurveTo(x + Math.sin(MG.t * 11) * 2.5, (36 + MG_GY + 16) / 2, x + Math.sin(MG.t * 8) * 1.5, MG_GY + 16);
+    c.stroke();
+    c.restore();
+  }
+  function mgDrawSpray(c) {
+    var active = MG.sprayOn && (MG.ptr.down || MG.ptr.mouse);
+    if (!active || MG.phase !== "play" || MG.kind !== "bath") return;
+    var px = MG.ptr.x, py = mgClamp(MG.ptr.y, 16, MG_GY - 4);
+    c.save();
+    c.translate(px, py);
+    c.rotate(MG.sprayTilt);
+    var cone = c.createLinearGradient(0, 0, 0, 84);
+    cone.addColorStop(0, "rgba(190,232,255,0.6)"); cone.addColorStop(1, "rgba(190,232,255,0)");
+    c.fillStyle = cone;
+    c.beginPath(); c.moveTo(-5, 0); c.lineTo(-36, 84); c.lineTo(36, 84); c.lineTo(5, 0); c.closePath(); c.fill();
+    c.lineCap = "round";
+    for (var i = -2; i <= 2; i++) {
+      var sx = i * 9.5, ph = (MG.t * 3.2 + i * 0.31 + 1) % 1;
+      c.strokeStyle = "rgba(255,255,255," + (0.8 * (1 - ph)).toFixed(2) + ")";
+      c.lineWidth = 1.7;
+      c.beginPath(); c.moveTo(sx * 0.5, 8 + ph * 62); c.lineTo(sx, 26 + ph * 62); c.stroke();
+    }
+    // shower head nozzle
+    c.fillStyle = "#6FB8E8"; rr(c, -17, -13, 34, 14, 7); c.fill();
+    c.fillStyle = "#3E8FC4"; rr(c, -13, -1, 26, 5, 2.5); c.fill();
+    c.fillStyle = "#E8F6FF";
+    c.beginPath(); c.arc(-7, 1.5, 1.3, 0, 6.283); c.arc(0, 1.5, 1.3, 0, 6.283); c.arc(7, 1.5, 1.3, 0, 6.283); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.55)"; rr(c, -12, -10, 10, 4, 2); c.fill();
+    c.restore();
+  }
+  function mgDrawKissTarget(c) {
+    if (MG.phase !== "play" || MG.kind !== "kiss") return;
+    var b = MG.bird;
+    var hx = b.x + b.dir * 28 * mgBs, hy = b.y - 60 * mgBs;
+    var pu = 0.5 + 0.5 * Math.sin(MG.t * 6.5);
+    c.save();
+    c.translate(hx, hy);
+    var g = c.createRadialGradient(0, 0, 2, 0, 0, 26 + pu * 5);
+    g.addColorStop(0, "rgba(255,120,160,0.55)"); g.addColorStop(1, "rgba(255,120,160,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 30 + pu * 5, 0, 6.283); c.fill();
+    c.scale(1 + pu * 0.12, 1 + pu * 0.12);
+    heartPath(c, 10.5);
+    var hg = c.createLinearGradient(0, -12, 0, 12); hg.addColorStop(0, "#FF8FB0"); hg.addColorStop(1, "#FF4D7E");
+    c.fillStyle = hg; c.fill();
+    c.fillStyle = "rgba(255,255,255,0.62)"; c.beginPath(); c.ellipse(-4, -5, 2.5, 1.7, -0.5, 0, 6.283); c.fill();
+    c.restore();
+  }
+  function mgDrawBall(c) {
+    var ball = MG.ball; if (!ball) return;
+    var onFloor = ball.y >= MG_GY - ball.r - 0.5;
+    var bob = onFloor ? Math.sin(MG.t * 4 + ball.bob) * 1.0 : 0;
+    var airb = mgClamp((MG_GY - ball.r - ball.y) / 90, 0, 1);
+    c.fillStyle = "rgba(60,30,10," + (0.18 * (1 - airb * 0.55)).toFixed(2) + ")";
+    c.beginPath(); c.ellipse(mgClamp(ball.x, 10, mgW - 10), MG_GY + 5, ball.r * (1 - airb * 0.35), 4, 0, 0, 6.283); c.fill();
+    c.save();
+    c.translate(ball.x, ball.y + bob);
+    c.rotate(ball.x * 0.03 + MG.t * 0.5);
+    var g = c.createRadialGradient(-4, -5, 1, 0, 0, ball.r + 2);
+    g.addColorStop(0, "#FF9AA2"); g.addColorStop(0.55, "#FF4D6A"); g.addColorStop(1, "#D22A4E");
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, ball.r, 0, 6.283); c.fill();
+    c.strokeStyle = "#FFD23F"; c.lineWidth = 3.2;
+    c.beginPath(); c.arc(0, 0, ball.r * 0.74, 0.35, 1.45); c.stroke();
+    c.beginPath(); c.arc(0, 0, ball.r * 0.74, 3.49, 4.59); c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.85)"; c.beginPath(); c.ellipse(-4.2, -4.6, 3.2, 2.2, -0.5, 0, 6.283); c.fill();
+    c.restore();
+    if (!MG.engaged) {
+      var pu = 0.5 + 0.5 * Math.sin(MG.t * 6);
+      c.strokeStyle = "rgba(255,255,255," + (0.55 + 0.3 * pu).toFixed(2) + ")"; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(ball.x, ball.y + bob, ball.r + 7 + pu * 3, 0, 6.283); c.stroke();
+    }
+  }
+  function mgDrawLamp(c) {
+    var lx = mgW - 46, ly = 92;
+    MG.lamp = { x: lx, y: ly };
+    c.save();
+    c.strokeStyle = "rgba(90,60,30,0.55)"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(lx, 0); c.lineTo(lx, ly - 12); c.stroke();
+    if (MG.lampOn && MG.dim < 0.5) {
+      var gg = c.createRadialGradient(lx, ly - 12, 2, lx, ly - 12, 66);
+      gg.addColorStop(0, "rgba(255,236,150," + (0.85 * (1 - MG.dim * 2)).toFixed(2) + ")"); gg.addColorStop(0.45, "rgba(255,220,120,0.3)"); gg.addColorStop(1, "rgba(255,220,120,0)");
+      c.fillStyle = gg; c.beginPath(); c.arc(lx, ly - 12, 66, 0, 6.283); c.fill();
+    }
+    c.fillStyle = MG.lampOn ? "#FFE066" : "#7F84A0";
+    c.beginPath(); c.arc(lx, ly - 12, 9, 0, 6.283); c.fill();
+    c.fillStyle = MG.lampOn ? "#FFF6C2" : "#9EA3BC";
+    c.beginPath(); c.arc(lx - 2.5, ly - 14.5, 3, 0, 6.283); c.fill();
+    c.fillStyle = MG.lampOn ? "#FF9F1C" : "#5E6480";
+    c.beginPath(); c.arc(lx, ly + 8, 7, 0, 6.283); c.fill();
+    c.strokeStyle = MG.lampOn ? "rgba(255,255,255,0.85)" : "rgba(210,215,235,0.55)"; c.lineWidth = 2;
+    c.beginPath(); c.arc(lx, ly + 8, 7, 0, 6.283); c.stroke();
+    if (MG.kind === "sleep" && MG.phase === "play" && MG.lampOn) {
+      var pu = 0.5 + 0.5 * Math.sin(MG.t * 6);
+      c.strokeStyle = "rgba(255,255,255," + (0.6 + 0.35 * pu).toFixed(2) + ")"; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(lx, ly + 8, 18 + pu * 4, 0, 6.283); c.stroke();
+    }
+    c.restore();
+  }
+  function mgDrawDim(c) {
+    if (MG.dim < 0.004) return;
+    var d = MG.dim, W = mgW, H = MG_H;
+    var dg = c.createLinearGradient(0, 0, 0, H);
+    dg.addColorStop(0, "rgba(13,17,54," + (0.87 * d).toFixed(3) + ")");
+    dg.addColorStop(1, "rgba(24,25,68," + (0.74 * d).toFixed(3) + ")");
+    c.fillStyle = dg; c.fillRect(0, 0, W, H);
+    c.save();
+    c.globalAlpha = d;
+    for (var i = 0; i < 18; i++) {
+      var sx = (i * 79.3 + 17) % W, sy = 22 + ((i * 37.7) % (MG_GY - 46));
+      var tw = 0.45 + 0.45 * Math.sin(MG.t * 2 + i * 1.7);
+      c.fillStyle = "rgba(255,248,200," + tw.toFixed(2) + ")";
+      c.beginPath(); c.arc(sx, sy, 1.1 + (i % 3) * 0.5, 0, 6.283); c.fill();
+    }
+    c.fillStyle = "#FFF2B8";
+    c.beginPath(); c.arc(W - 60, 46, 13, 0, 6.283); c.fill();
+    c.fillStyle = "rgb(22,24,64)";
+    c.beginPath(); c.arc(W - 54, 42, 11, 0, 6.283); c.fill();
+    c.restore();
+  }
+  function mgDrawFx(c) {
+    for (var i = 0; i < MG.rings.length; i++) {
+      var r = MG.rings[i];
+      var rp = 1 - r.life / r.max;
+      c.save();
+      c.globalAlpha = (1 - rp) * 0.6;
+      c.strokeStyle = r.color || "#FFFFFF";
+      c.lineWidth = 2.4 * (1 - rp * 0.6);
+      c.beginPath(); c.arc(r.x, r.y, 5 + rp * (r.rad || 26), 0, 6.283); c.stroke();
+      c.restore();
+    }
+    for (var j = 0; j < MG.fx.length; j++) {
+      var p = MG.fx[j];
+      var rem = p.life / p.max;
+      var fade = rem > 0.78 ? (1 - rem) / 0.22 : Math.min(1, rem / 0.4);
+      c.save();
+      c.globalAlpha = mgClamp(fade, 0, 1);
+      c.translate(p.x, p.y);
+      c.rotate(p.rot || 0);
+      var sc = p.size;
+      if (p.type === "heart") {
+        heartPath(c, sc); c.fillStyle = p.color; c.fill();
+        c.fillStyle = "rgba(255,255,255,0.55)"; c.beginPath(); c.ellipse(-sc * 0.36, -sc * 0.42, sc * 0.26, sc * 0.18, -0.5, 0, 6.283); c.fill();
+      } else if (p.type === "sparkle") {
+        starPath(c, sc); c.fillStyle = p.color; c.fill();
+      } else if (p.type === "drop" || p.type === "spray") {
+        c.fillStyle = p.color || "#5DB8FF";
+        c.beginPath();
+        c.moveTo(0, -sc * 1.25);
+        c.bezierCurveTo(sc * 0.85, -sc * 0.15, sc * 0.82, sc * 0.55, 0, sc * 0.95);
+        c.bezierCurveTo(-sc * 0.82, sc * 0.55, -sc * 0.85, -sc * 0.15, 0, -sc * 1.25);
+        c.closePath(); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.65)";
+        c.beginPath(); c.ellipse(-sc * 0.26, -sc * 0.05, sc * 0.18, sc * 0.34, 0.3, 0, 6.283); c.fill();
+      } else if (p.type === "bubble") {
+        c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(0, 0, sc, 0, 6.283); c.stroke();
+        c.fillStyle = "rgba(200,236,255,0.35)"; c.fill();
+        c.fillStyle = "rgba(255,255,255,0.9)"; c.beginPath(); c.arc(-sc * 0.3, -sc * 0.3, sc * 0.22, 0, 6.283); c.fill();
+      } else if (p.type === "crumb") {
+        c.fillStyle = p.color; c.beginPath(); c.arc(0, 0, sc, 0, 6.283); c.fill();
+      }
+      c.restore();
+    }
+    for (var f = 0; f < MG.floats.length; f++) {
+      var fl = MG.floats[f];
+      var lr = fl.life / fl.max;
+      var fa = lr > 0.7 ? (1 - lr) / 0.3 : Math.min(1, lr / 0.35);
+      c.save();
+      c.globalAlpha = mgClamp(fa, 0, 1);
+      c.translate(fl.x, fl.y);
+      c.rotate(fl.rot || 0);
+      if (fl.emoji) {
+        c.font = Math.round(fl.size) + "px " + mgEmojiFnt;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(fl.text, 0, 0);
+      } else {
+        c.font = "800 " + Math.round(fl.size) + "px " + mgFnt;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.lineJoin = "round";
+        c.lineWidth = 4;
+        c.strokeStyle = fl.zzz ? "rgba(30,40,100,0.7)" : "rgba(255,255,255,0.95)";
+        c.strokeText(fl.text, 0, 0);
+        c.fillStyle = fl.color;
+        c.fillText(fl.text, 0, 0);
+      }
+      c.restore();
+    }
+  }
+
+  function mgRender() {
+    if (!mgCtx || mgCw < 10) return;
+    var c = mgCtx, W = mgW, H = MG_H;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, mgCanvas.width, mgCanvas.height);
+    c.setTransform(mgDpr * mgK, 0, 0, mgDpr * mgK, 0, 0);
+    mgDrawRoom(c);
+
+    // behind the bird
+    if (MG.kind === "feed") {
+      for (var i = 0; i < MG.seeds.length; i++) mgDrawSeed(c, MG.seeds[i]);
+    } else if (MG.kind === "water") {
+      mgDrawBowl(c);
+    } else if (MG.kind === "toy") {
+      // ball shadow is drawn inside; actual ball after the bird so the peck shows
+    }
+
+    if (MG.kind === "sleep" && MG.dim < 0.3 && MG.phase === "play") mgDrawLamp(c);
+
+    mgDrawBird(c);
+
+    // in front of the bird
+    if (MG.kind === "water") {
+      mgDrawCan(c);
+    } else if (MG.kind === "bath") {
+      mgDrawSpray(c);
+      if (MG.phase === "play" && MG.bathAcc < 0.02) {
+        var b0 = MG.bird;
+        var pu0 = 0.5 + 0.5 * Math.sin(MG.t * 5);
+        c.save();
+        c.strokeStyle = "rgba(255,255,255," + (0.45 + 0.3 * pu0).toFixed(2) + ")";
+        c.lineWidth = 2.2;
+        c.setLineDash([6, 5]);
+        c.beginPath(); c.arc(b0.x, b0.y - 36 * mgBs, 46 * mgBs + pu0 * 4, 0, 6.283); c.stroke();
+        c.restore();
+      }
+    } else if (MG.kind === "clean") {
+      for (var k = 0; k < MG.poops.length; k++) { if (!MG.poops[k].cleaned) mgDrawPoop(c, MG.poops[k], k); }
+    } else if (MG.kind === "pet_head") {
+      if (MG.phase === "play" && MG.rub < 0.02) {
+        var hc = mgHeadCenter();
+        var pu1 = 0.5 + 0.5 * Math.sin(MG.t * 5.5);
+        c.save();
+        c.strokeStyle = "rgba(255,255,255," + (0.5 + 0.32 * pu1).toFixed(2) + ")";
+        c.lineWidth = 2.2;
+        c.beginPath(); c.arc(hc.x, hc.y, 32 * mgBs + pu1 * 4, 0, 6.283); c.stroke();
+        c.restore();
+      }
+    } else if (MG.kind === "kiss") {
+      mgDrawKissTarget(c);
+    } else if (MG.kind === "toy") {
+      mgDrawBall(c);
+    }
+
+    mgDrawFx(c);
+
+    // night overlay (sleep) — covers the room & bird, then lamp + Zzz stay visible on top
+    if (MG.dim > 0.004) {
+      mgDrawDim(c);
+      mgDrawLamp(c);
+      // re-draw Zzz floats brightly over the night sky
+      for (var f = 0; f < MG.floats.length; f++) {
+        var fl = MG.floats[f];
+        if (!fl.zzz) continue;
+        var lr = fl.life / fl.max;
+        var fa = lr > 0.7 ? (1 - lr) / 0.3 : Math.min(1, lr / 0.35);
+        c.save();
+        c.globalAlpha = mgClamp(fa, 0, 1);
+        c.font = "800 " + Math.round(fl.size) + "px " + mgFnt;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.lineJoin = "round"; c.lineWidth = 4;
+        c.strokeStyle = "rgba(28,36,96,0.75)";
+        c.strokeText(fl.text, fl.x, fl.y);
+        c.fillStyle = "#FFFFFF";
+        c.fillText(fl.text, fl.x, fl.y);
+        c.restore();
+      }
+    }
+  }
+
+  /* ---------- initialization ---------- */
+  function mgInit() {
+    if (!mgStageEl || !mgCanvas || !mgCtx) return;
+    MG.bird = mgNewBird();
+    mgResize();
+    MG.bird.x = mgW * 0.5;
+    mgGuideSet(T(C && C.doneToday ? "mg_idle_done" : "mg_idle"));
+    if (window.ResizeObserver) { try { new ResizeObserver(function () { mgResize(); }).observe(mgStageEl); } catch (e) {} }
+    window.addEventListener("resize", function () { mgResize(); });
+    window.addEventListener("orientationchange", function () { setTimeout(mgResize, 250); });
+    mgStageEl.addEventListener("pointerdown", mgPointerDown);
+    mgStageEl.addEventListener("pointermove", mgPointerMove);
+    mgStageEl.addEventListener("pointerup", mgPointerUp);
+    mgStageEl.addEventListener("pointercancel", mgPointerUp);
+    mgStageEl.addEventListener("pointerleave", mgPointerLeave);
+    mgStageEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    window.addEventListener("pointerup", function (e) { if (MG.ptr.down && e.pointerId === MG.ptr.id) mgPointerUp(e); });
+  }
+
+  /* ================= 🎮 게임 서브탭 (쓰다듬기 | 돌보기) ================= */
+  var gameSubTabs = Array.prototype.slice.call(document.querySelectorAll(".game-subtab"));
+  var gameSubPetEl = document.getElementById("gameSubPet");
+  var gameSubCareEl = document.getElementById("gameSubCare");
+  window.EP_GAME_SUB = "pet";
+
+  function setGameSub(name, opts) {
+    name = name === "care" ? "care" : "pet";
+    window.EP_GAME_SUB = name;
+    gameSubTabs.forEach(function (b) {
+      var on = b.getAttribute("data-game") === name;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (gameSubPetEl) gameSubPetEl.hidden = name !== "pet";
+    if (gameSubCareEl) gameSubCareEl.hidden = name !== "care";
+    if (!opts || opts.updateUrl !== false) {
+      try {
+        var u = new URL(location.href);
+        if (name === "care") u.searchParams.set("game", "care");
+        else u.searchParams.delete("game");
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
+    setTimeout(function () { try { resize(); mgResize(); } catch (err) {} }, 30);
+  }
+  window.EP_SET_GAME_SUB = setGameSub;
+  gameSubTabs.forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setGameSub(b.getAttribute("data-game"));
+    });
+  });
+
+  (function initGameSub() {
+    var sub = "pet";
+    try {
+      var q = new URLSearchParams(location.search);
+      var g = q.get("game");
+      var t = q.get("tab");
+      if (g === "care" || g === "pet") sub = g;
+      else if (q.get("pet")) sub = "pet";
+      else if (t === "pet" || t === "games") sub = "pet";
+    } catch (e) {}
+    setGameSub(sub, { updateUrl: false });
+  })();
+
+  mgInit();
+
   /* ============ main loop ============ */
   var lastT = 0;
   function frame(now) {
@@ -10479,9 +12161,15 @@ applyLanguage();
     if (!panel || !panel.classList.contains("active")) return;
     if (document.hidden) return;
     careOnShow();
-    if (cw < 10 || ch < 10) { resize(); if (cw < 10) return; }
-    step(dt);
-    render();
+    var sub = (window.EP_GAME_SUB === "care") ? "care" : "pet";
+    if (sub === "pet") {
+      if (cw < 10 || ch < 10) resize();
+      if (cw >= 10 && ch >= 10) { step(dt); render(); }
+    } else {
+      mgStep(dt);
+      mgRender();
+    }
+    careTick(dt);
   }
   requestAnimationFrame(frame);
 })();

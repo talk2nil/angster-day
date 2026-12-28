@@ -4,10 +4,10 @@
 -- 여러 번 실행해도 안전한(idempotent) 스크립트입니다.
 --
 -- 확정 정책 (2026-12-28 남일님 확정 · 같은 날 8종으로 확장)
---  - 매일 KST(Asia/Seoul) 기준 8가지 완료 → +1점 (하루 최대 1점)
+--  - 매일 KST(Asia/Seoul) 기준 8가지 완료 → +3점 (하루 최대 3점) — 돌보기는 어려워서 3점!
 --    밥(feed)·물(water)·목욕(bath)·똥 치우기(clean)·머리 쓰다듬기(pet_head)·뽀뽀하기(kiss)·장난감(toy)·재우기(sleep)
---  - 추가 미션: 매일 KST 기준 '쓰다듬기 50회'(record_pet_strokes) 완료 → +1점 (하루 최대 1점)
---    → 하루 최대 +2점 (돌봄 미션 +1점, 쓰다듬기 미션 +1점). 연속일(streak)은 하루에 한 번만 늘어남.
+--  - 추가 미션: 매일 KST 기준 '쓰다듬기 50~100회 중 오늘의 랜덤 목표'(record_pet_strokes) 완료 → +1점 (하루 최대 1점)
+--    → 하루 최대 +4점 (돌보기 +3점, 쓰다듬기 +1점). 연속일(streak)은 하루에 한 번만 늘어남.
 --  - 누적 점수(points)는 빠진 날이 있어도 줄지 않음
 --  - 월간 점수(monthly_points)는 KST 'YYYY-MM'(points_month) 기준으로 새 달이면 0부터 다시 쌓임
 --  - 연속 달성일(streak): 마지막 달성일이 어제(v_today - 1)면 +1, 아니면 1로 시작
@@ -86,9 +86,10 @@ grant select on table public.care_progress to authenticated;
 grant all on table public.care_progress to service_role;
 
 -- ---------------------------------------------------------------------------
--- 2) public.record_care_action(p_action text) — 돌봄 행동 기록 + 하루 미션 완료 시 +1점
+-- 2) public.record_care_action(p_action text) — 돌봄 행동 기록 + 하루 미션 완료 시 +3점
 --    security definer. authenticated 전용. KST 서버 시각 기준으로 검증하므로
---    클라이언트 devtools 로 하루에 2점 이상 받을 수 없음.
+--    클라이언트 devtools 로 하루에 3점 이상(돌보기) 받을 수 없음.
+--    점수 규칙(2026-12-28): 돌보기 8가지 완료 +3점 · 쓰다듬기 목표 달성 +1점 = 하루 최대 +4점.
 -- ---------------------------------------------------------------------------
 create or replace function public.record_care_action(p_action text)
 returns jsonb
@@ -138,13 +139,13 @@ begin
             and (v_actions ? 'clean') and (v_actions ? 'pet_head') and (v_actions ? 'kiss')
             and (v_actions ? 'toy') and (v_actions ? 'sleep');
 
-  -- (c) 8가지 모두 완료 && 오늘 아직 미션 완료 전 → +1점
+  -- (c) 8가지 모두 완료 && 오늘 아직 미션 완료 전 → +3점 (돌보기 미션)
   if v_done and v_row.last_mission_date is distinct from v_today then
     update public.care_progress cp
        set today_date        = v_today,
            today_actions     = v_actions,
-           points            = cp.points + 1,
-           monthly_points    = case when cp.points_month = v_month then cp.monthly_points + 1 else 1 end,
+           points            = cp.points + 3,
+           monthly_points    = case when cp.points_month = v_month then cp.monthly_points + 3 else 3 end,
            points_month      = v_month,
            streak            = case
                                  when cp.last_mission_date = v_today or cp.last_pet_mission_date = v_today then cp.streak
@@ -183,9 +184,35 @@ revoke all on function public.record_care_action(text) from public, anon, authen
 grant execute on function public.record_care_action(text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
--- 2-2) public.record_pet_strokes(p_delta integer) — 쓰다듬기 횟수 기록 + 50회 미션 완료 시 +1점
+-- 2-1) public.pet_daily_target(p_date date) — 그날(KST)의 쓰다듬기 목표 횟수 (50~100 랜덤, 날짜마다 고정)
+--    FNV-1a 32bit 해시('YYYY-MM-DD') % 51 + 50 — index.html 의 petDailyTarget() 과 완전히 같은 공식.
+--    날짜 문자열로만 결정되므로 폰·PC 어디서 열어도 같은 날엔 같은 숫자가 나옴.
+-- ---------------------------------------------------------------------------
+create or replace function public.pet_daily_target(p_date date)
+returns integer
+language plpgsql
+immutable
+as $$
+declare
+  v_s text    := to_char(p_date, 'YYYY-MM-DD');
+  h   bigint  := 2166136261;
+  i   integer;
+begin
+  for i in 1..length(v_s) loop
+    h := ((h # ascii(substr(v_s, i, 1))) & 4294967295);
+    h := ((h * 16777619) & 4294967295);
+  end loop;
+  return 50 + (h % 51);
+end;
+$$;
+
+revoke all on function public.pet_daily_target(date) from public, anon, authenticated;
+grant execute on function public.pet_daily_target(date) to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- 2-2) public.record_pet_strokes(p_delta integer) — 쓰다듬기 횟수 기록 + 오늘의 목표(50~100 랜덤) 달성 시 +1점
 --    security definer. authenticated 전용. KST 서버 시각 기준. p_delta 는 1~250 (배치 동기화 한 번에).
---    하루 최대 1점(돌봄 미션 +1점과 별개 → 하루 최대 +2점). 누적 점수는 절대 줄지 않음.
+--    하루 최대 1점(돌봄 미션 +3점과 별개 → 하루 최대 +4점). 누적 점수는 절대 줄지 않음.
 -- ---------------------------------------------------------------------------
 create or replace function public.record_pet_strokes(p_delta integer)
 returns jsonb
@@ -201,6 +228,7 @@ declare
   v_delta  integer := coalesce(p_delta, 0);
   v_row    public.care_progress%rowtype;
   v_count  integer;
+  v_target integer;
   v_just   boolean := false;
 begin
   if v_uid is null then
@@ -219,12 +247,15 @@ begin
    where user_id = v_uid
    for update;
 
+  -- 오늘의 목표 횟수 (KST 날짜로 결정되는 50~100 랜덤 — JS petDailyTarget() 과 같은 FNV-1a 공식)
+  v_target := public.pet_daily_target(v_today);
+
   -- 오늘이 아니면 0부터, 오늘이면 이어서 누적 (하루 상한 5000회)
   v_count := case when v_row.pet_count_date is distinct from v_today then 0 else coalesce(v_row.pet_count_today, 0) end;
   v_count := least(5000, v_count + v_delta);
 
-  if v_count >= 50 and v_row.last_pet_mission_date is distinct from v_today then
-    -- 50회 달성 && 오늘 아직 쓰다듬기 미션 보상 전 → +1점
+  if v_count >= v_target and v_row.last_pet_mission_date is distinct from v_today then
+    -- 오늘의 목표 달성 && 오늘 아직 쓰다듬기 미션 보상 전 → +1점
     update public.care_progress cp
        set pet_count_today        = v_count,
            pet_count_date         = v_today,
@@ -259,7 +290,7 @@ begin
     returning cp.* into v_row;
   end if;
 
-  return to_jsonb(v_row) || jsonb_build_object('pet_mission_just_completed', v_just);
+  return to_jsonb(v_row) || jsonb_build_object('pet_mission_just_completed', v_just, 'pet_target', v_target);
 end;
 $$;
 
@@ -419,5 +450,5 @@ grant execute on function public.get_care_leaderboard(text, integer) to anon, au
 --    collab_star 🎬 스타 데뷔        합동 영상 완료(approved/published) 패스포트
 --
 -- 5) 돌봄 행동 키 8종 — feed · water · bath · clean · pet_head · kiss · toy · sleep
---    쓰다듬기 미션: record_pet_strokes(p_delta 1~250) 누적 pet_count_today >= 50 → 하루 +1점
+--    쓰다듬기 미션: record_pet_strokes(p_delta 1~250) 누적 pet_count_today >= pet_daily_target(오늘, 50~100 랜덤) → 하루 +1점
 -- ---------------------------------------------------------------------------
