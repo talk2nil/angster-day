@@ -2635,18 +2635,20 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .care-rules-arrow { font-size: 13px; color: var(--muted); transition: transform 0.2s ease; }
 .care-rules[open] .care-rules-arrow { transform: rotate(180deg); }
 .care-rules-body { padding: 2px 16px 16px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--ink); line-height: 1.55; }
-.care-rule-sec { margin-top: 12px; }
-.care-rule-sec h4 { margin: 0 0 4px; font-family: Jua, Pretendard, sans-serif; font-size: 14.5px; font-weight: 400; color: var(--accent); }
-.care-rule-sec p { margin: 0; color: var(--ink); word-break: keep-all; }
-.care-rule-sec strong { color: var(--accent); }
-.care-rule-table { display: grid; gap: 5px; margin-top: 6px; }
-.care-rule-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--surface-soft); font-size: 12.5px; font-weight: 700; flex-wrap: wrap; }
-.care-badge-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.care-rules-list { margin: 10px 0 0; padding: 0 0 0 18px; display: grid; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.5; }
+.care-rules-list li { word-break: keep-all; }
+.care-rules-list strong { color: var(--accent); font-weight: 800; }
+.care-rules-list .care-rules-badge { list-style: none; margin-left: -18px; }
+.care-rules-badge > strong { display: block; }
+.care-badge-track { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 2px; margin-top: 5px; }
+.care-badge-next { display: inline-flex; align-items: center; gap: 1px; }
+.care-badge-arrow { color: rgba(217, 78, 0, 0.5); font-size: 14px; font-weight: 900; line-height: 1; padding: 0 2px; }
+@media (prefers-color-scheme: dark) { .care-badge-arrow { color: rgba(255, 159, 28, 0.72); } }
+.care-badge-step { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--surface-soft); border: 1px solid rgba(217, 78, 0, 0.16); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .care-badge-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--surface-soft); border: 1px solid rgba(217, 78, 0, 0.16); font-size: 12px; font-weight: 800; }
 .care-badge-chip.special { background: rgba(35, 58, 94, 0.08); border-color: rgba(35, 58, 94, 0.22); }
 @media (prefers-color-scheme: dark) { .care-badge-chip.special { background: rgba(107, 142, 194, 0.14); border-color: rgba(107, 142, 194, 0.3); } }
-.care-rule-list { margin: 4px 0 0; padding-left: 18px; }
-.care-rule-list li { margin-bottom: 4px; word-break: keep-all; }
+.care-badge-special { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 
 /* 실시간 TOP 10 랭킹 */
 .care-lb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -3339,49 +3341,26 @@ html[lang="en"] .tab { letter-spacing: 0; }
       <details class="care-rules" id="careRules">
         <summary><span data-i18n="care_rules_title">📖 게임 규칙 &amp; 배지 안내</span><span class="care-rules-arrow" aria-hidden="true">▾</span></summary>
         <div class="care-rules-body">
-          <section class="care-rule-sec">
-            <h4 data-i18n="care_rule1_h">1. 쓰다듬기 자유 놀이</h4>
-            <p data-i18n="care_rule1_p">위의 앵무새 무대에서 머리·볼·배·날개를 살살 쓰다듬고, 재주 칩으로 기지개·한 발 들기·고개 갸웃·부르르 털기를 시켜 보세요. 쓰다듬기는 점수와 상관없이 언제든 자유롭게 즐길 수 있어요!</p>
-          </section>
-          <section class="care-rule-sec">
-            <h4 data-i18n="care_rule2_h">2. 하루 8가지 돌봄 미션 → 매일 +3점</h4>
-            <p data-i18n="care_rule2_p">돌봄 미션을 누르면 놀이 무대에서 앵무새와 직접 손으로 놀며 미션을 하나씩 완성해요! 밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+3점</strong>을 받아요. KST 자정 기준 하루 3점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요.</p>
-          </section>
-          <section class="care-rule-sec">
-            <h4 data-i18n="care_pet_rule_h">✋ 쓰다듬기 미션 (매일 50~100회 랜덤) → +1점</h4>
-            <p data-i18n="care_pet_rule_p">위 무대에서 쓰다듬기 목표를 채우면 <strong>+1점</strong>을 더 받아요! 오늘의 목표는 날마다 <strong>50~100회 사이에서 랜덤</strong>으로 정해지고(폰·PC 같은 날 같은 숫자), 무대 위 ‘쓰다듬기 N / 목표회’ 칸에 바로 보여요. (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌보기 +3점과 합쳐 하루 최대 <strong>+4점</strong>까지 모을 수 있어요.</p>
-          </section>
-          <section class="care-rule-sec">
-            <h4 data-i18n="care_rule3_h">3. 포인트별 난이도</h4>
-            <div class="care-rule-table">
-              <div class="care-rule-row"><span data-i18n="care_tier_0_name">🥚 입문 (0~2점)</span><span data-i18n="care_tier_0_desc">시간 제한 없음 · 자유 순서</span></div>
-              <div class="care-rule-row"><span data-i18n="care_tier_1_name">🐣 초급 (3~6점)</span><span data-i18n="care_tier_1_desc">150초 · 자유 순서</span></div>
-              <div class="care-rule-row"><span data-i18n="care_tier_2_name">✨ 중급 (7~29점)</span><span data-i18n="care_tier_2_desc">100초 · 랜덤 순서 힌트</span></div>
-              <div class="care-rule-row"><span data-i18n="care_tier_3_name">🌻 고수 (30점+)</span><span data-i18n="care_tier_3_desc">60초 · 랜덤 순서 힌트</span></div>
-            </div>
-            <p data-i18n="care_tier_note">시간이 다 돼도 점수는 그대로예요. ‘다시 도전하기’로 언제든 다시 해 볼 수 있어요!</p>
-          </section>
-          <section class="care-rule-sec">
-            <h4 data-i18n="care_rule4_h">4. 배지 8종</h4>
-            <div class="care-badge-grid">
-              <span class="care-badge-chip" data-i18n="care_badge_egg">🥚 1점 · 알에서 콕!</span>
-              <span class="care-badge-chip" data-i18n="care_badge_chick">🐣 3점 · 삐약이 집사</span>
-              <span class="care-badge-chip" data-i18n="care_badge_feather">✨ 7점 · 깃털 친구</span>
-              <span class="care-badge-chip" data-i18n="care_badge_sunflower">🌻 30점 · 해씨 마스터</span>
-              <span class="care-badge-chip" data-i18n="care_badge_crown">👑 100점 · 황금 횃대</span>
-              <span class="care-badge-chip" data-i18n="care_badge_rainbow">🌈 365점 · 올스타 집사</span>
-              <span class="care-badge-chip special" data-i18n="care_badge_founder">🛂 1세대 파운더 (NO. 001~010)</span>
-              <span class="care-badge-chip special" data-i18n="care_badge_collab_star">🎬 스타 데뷔 · AI 영상 친구 출연</span>
-            </div>
-          </section>
-          <section class="care-rule-sec">
-            <h4 data-i18n="care_rule5_h">5. 랭킹 규칙</h4>
-            <ul class="care-rule-list">
-              <li data-i18n="care_rule5_li1"><strong>이달의 TOP 10</strong> — 매달 1일(KST) 0부터 다시 시작해요.</li>
-              <li data-i18n="care_rule5_li2"><strong>전체 누적 TOP 10</strong> — 지금까지 모은 포인트 순위예요.</li>
-              <li data-i18n="care_rule5_li3">실명·이메일은 절대 보이지 않고, <strong>앵무새 이름</strong>만 공개돼요. (패스포트가 없으면 ‘익명 집사’)</li>
-            </ul>
-          </section>
+          <ul class="care-rules-list">
+            <li data-i18n="care_rules_li1"><strong>✋ 게임 1 · 쓰다듬기</strong> — 매일 정해진 횟수(50~100회) 쓰다듬으면 <strong>+1점</strong>!</li>
+            <li data-i18n="care_rules_li2"><strong>🌻 게임 2 · 돌보기</strong> — 8가지 돌봄을 모두 마치면 <strong>+3점</strong>!</li>
+            <li data-i18n="care_rules_li3"><strong>⭐ 하루 최대 +4점!</strong> 시간 안에 못 하거나 쉬는 날이 있어도 <strong>점수는 절대 안 줄어요.</strong></li>
+            <li class="care-rules-badge">
+              <strong data-i18n="care_rules_li4_h">🏅 배지</strong>
+              <div class="care-badge-track" aria-label="배지 단계" data-i18n-aria-label="care_badge_track_label">
+                <span class="care-badge-step" data-i18n="care_badge_step_egg">🥚 1점</span>
+                <span class="care-badge-next"><span class="care-badge-arrow" aria-hidden="true">→</span><span class="care-badge-step" data-i18n="care_badge_step_chick">🐣 3점</span></span>
+                <span class="care-badge-next"><span class="care-badge-arrow" aria-hidden="true">→</span><span class="care-badge-step" data-i18n="care_badge_step_feather">✨ 7점</span></span>
+                <span class="care-badge-next"><span class="care-badge-arrow" aria-hidden="true">→</span><span class="care-badge-step" data-i18n="care_badge_step_sunflower">🌻 30점</span></span>
+                <span class="care-badge-next"><span class="care-badge-arrow" aria-hidden="true">→</span><span class="care-badge-step" data-i18n="care_badge_step_crown">👑 100점</span></span>
+                <span class="care-badge-next"><span class="care-badge-arrow" aria-hidden="true">→</span><span class="care-badge-step" data-i18n="care_badge_step_rainbow">🌈 365점</span></span>
+              </div>
+              <div class="care-badge-special">
+                <span class="care-badge-chip special" data-i18n="care_badge_founder">🛂 1세대 파운더 (NO. 001~010)</span>
+                <span class="care-badge-chip special" data-i18n="care_badge_collab_star">🎬 스타 데뷔 (AI 영상 친구 출연)</span>
+              </div>
+            </li>
+          </ul>
         </div>
       </details>
 
@@ -4340,21 +4319,17 @@ const EP_I18N = {
   care_login_btn: { ko: "로그인하고 포인트 저장하기", en: "Sign in to save my points" },
   care_login_prompt: { ko: "로그인하면 돌봐주기 포인트가 계정에 저장돼 폰·PC 어디서든 이어져요!", en: "Sign in to save your care points to your account and continue on any phone or PC!" },
   care_rules_title: { ko: "📖 게임 규칙 & 배지 안내", en: "📖 How to Play & Badges" },
-  care_rule1_h: { ko: "1. 쓰다듬기 자유 놀이", en: "1. Petting (free play)" },
-  care_rule1_p: { ko: "위의 앵무새 무대에서 머리·볼·배·날개를 살살 쓰다듬고, 재주 칩으로 기지개·한 발 들기·고개 갸웃·부르르 털기를 시켜 보세요. 쓰다듬기는 점수와 상관없이 언제든 자유롭게 즐길 수 있어요!", en: "On the stage above, stroke the parrot's head, cheeks, belly and wings, or tap the trick chips to stretch, stand on one foot, tilt its head or ruffle its feathers. Petting is always free and doesn't affect your points!" },
-  care_rule2_h: { ko: "2. 하루 8가지 돌봄 미션 → 매일 +3점", en: "2. 8 daily care tasks → +3 points a day" },
-  care_rule2_p: { ko: "돌봄 미션을 누르면 놀이 무대에서 앵무새와 직접 손으로 놀며 미션을 하나씩 완성해요! 밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+3점</strong>을 받아요. KST 자정 기준 하루 3점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요. (돌보기 +3점 · 쓰다듬기 +1점 = 하루 최대 <strong>+4점</strong>)", en: "Tap a care mission and play it by hand on the mini-game stage with your parrot! Complete all 8 — Feed, Water, Bath, Clean, Pet head, Kiss, Toy, Sleep — to earn <strong>+3 points</strong>. One completion per day (KST midnight), and <strong>your points never go down</strong> if you run out of time or skip a day. Sign in and your points are saved on the server so you can continue on any phone or PC. (Care +3 pts · Pet +1 pt = up to <strong>+4/day</strong>)" },
-  care_rule3_h: { ko: "3. 포인트별 난이도", en: "3. Difficulty by points" },
-  care_tier_0_name: { ko: "🥚 입문 (0~2점)", en: "🥚 Beginner (0–2 pts)" },
-  care_tier_0_desc: { ko: "시간 제한 없음 · 자유 순서", en: "No time limit · Any order" },
-  care_tier_1_name: { ko: "🐣 초급 (3~6점)", en: "🐣 Easy (3–6 pts)" },
-  care_tier_1_desc: { ko: "150초 · 자유 순서", en: "150 sec · Any order" },
-  care_tier_2_name: { ko: "✨ 중급 (7~29점)", en: "✨ Normal (7–29 pts)" },
-  care_tier_2_desc: { ko: "100초 · 랜덤 순서 힌트", en: "100 sec · Random order hint" },
-  care_tier_3_name: { ko: "🌻 고수 (30점+)", en: "🌻 Master (30+ pts)" },
-  care_tier_3_desc: { ko: "60초 · 랜덤 순서 힌트", en: "60 sec · Random order hint" },
-  care_tier_note: { ko: "시간이 다 돼도 점수는 그대로예요. ‘다시 도전하기’로 언제든 다시 해 볼 수 있어요!", en: "Even if time runs out, your points stay safe. Tap ‘Try Again’ whenever you are ready!" },
-  care_rule4_h: { ko: "4. 배지 8종", en: "4. 8 Badges" },
+  care_rules_li1: { ko: "<strong>✋ 게임 1 · 쓰다듬기</strong> — 매일 정해진 횟수(50~100회) 쓰다듬으면 <strong>+1점</strong>!", en: "<strong>✋ Game 1 · Pet</strong> — Pet the daily goal (50–100 taps) for <strong>+1 pt</strong>!" },
+  care_rules_li2: { ko: "<strong>🌻 게임 2 · 돌보기</strong> — 8가지 돌봄을 모두 마치면 <strong>+3점</strong>!", en: "<strong>🌻 Game 2 · Care</strong> — Finish all 8 care tasks for <strong>+3 pts</strong>!" },
+  care_rules_li3: { ko: "<strong>⭐ 하루 최대 +4점!</strong> 시간 안에 못 하거나 쉬는 날이 있어도 <strong>점수는 절대 안 줄어요.</strong>", en: "<strong>⭐ Up to +4 pts/day!</strong> Your points <strong>never go down</strong> — even if you run out of time or take a day off." },
+  care_rules_li4_h: { ko: "🏅 배지", en: "🏅 Badges" },
+  care_badge_track_label: { ko: "배지 단계", en: "Badge steps" },
+  care_badge_step_egg: { ko: "🥚 1점", en: "🥚 1 pt" },
+  care_badge_step_chick: { ko: "🐣 3점", en: "🐣 3 pts" },
+  care_badge_step_feather: { ko: "✨ 7점", en: "✨ 7 pts" },
+  care_badge_step_sunflower: { ko: "🌻 30점", en: "🌻 30 pts" },
+  care_badge_step_crown: { ko: "👑 100점", en: "👑 100 pts" },
+  care_badge_step_rainbow: { ko: "🌈 365점", en: "🌈 365 pts" },
   care_badge_egg: { ko: "🥚 1점 · 알에서 콕!", en: "🥚 1 pt · Out of the Egg!" },
   care_badge_chick: { ko: "🐣 3점 · 삐약이 집사", en: "🐣 3 pts · Chick Caretaker" },
   care_badge_feather: { ko: "✨ 7점 · 깃털 친구", en: "✨ 7 pts · Feather Friend" },
@@ -4362,7 +4337,7 @@ const EP_I18N = {
   care_badge_crown: { ko: "👑 100점 · 황금 횃대", en: "👑 100 pts · Golden Perch" },
   care_badge_rainbow: { ko: "🌈 365점 · 올스타 집사", en: "🌈 365 pts · All-Star Keeper" },
   care_badge_founder: { ko: "🛂 1세대 파운더 (NO. 001~010)", en: "🛂 Founding Keeper (No. 001–010)" },
-  care_badge_collab_star: { ko: "🎬 스타 데뷔 · AI 영상 친구 출연", en: "🎬 Video Star · AI Video Friend" },
+  care_badge_collab_star: { ko: "🎬 스타 데뷔 (AI 영상 친구 출연)", en: "🎬 Video Star (AI Video Friend)" },
   care_bname_egg: { ko: "알에서 콕!", en: "Out of the Egg!" },
   care_bname_chick: { ko: "삐약이 집사", en: "Chick Caretaker" },
   care_bname_feather: { ko: "깃털 친구", en: "Feather Friend" },
@@ -4371,10 +4346,6 @@ const EP_I18N = {
   care_bname_rainbow: { ko: "올스타 집사", en: "All-Star Keeper" },
   care_bname_founder: { ko: "1세대 파운더", en: "Founding Keeper" },
   care_bname_collab_star: { ko: "스타 데뷔", en: "Video Star" },
-  care_rule5_h: { ko: "5. 랭킹 규칙", en: "5. Ranking rules" },
-  care_rule5_li1: { ko: "<strong>이달의 TOP 10</strong> — 매달 1일(KST) 0부터 다시 시작해요.", en: "<strong>Monthly TOP 10</strong> — resets to 0 on the 1st of every month (KST)." },
-  care_rule5_li2: { ko: "<strong>전체 누적 TOP 10</strong> — 지금까지 모은 포인트 순위예요.", en: "<strong>All-Time TOP 10</strong> — ranked by every point ever earned." },
-  care_rule5_li3: { ko: "실명·이메일은 절대 보이지 않고, <strong>앵무새 이름</strong>만 공개돼요. (패스포트가 없으면 ‘익명 집사’)", en: "Real names and emails are never shown — only the <strong>parrot's name</strong>. (No passport yet? You appear as ‘Parrot Friend’.)" },
   care_lb_title: { ko: "🏆 TOP 10 랭킹", en: "🏆 TOP 10 Leaderboard" },
   care_lb_tabs_label: { ko: "랭킹 종류", en: "Leaderboard type" },
   care_lb_monthly: { ko: "이달의 TOP 10", en: "Monthly TOP 10" },
@@ -4385,8 +4356,6 @@ const EP_I18N = {
   care_pet_progress: { ko: "🤲 쓰다듬기 미션 {0} / {1} (+1점)", en: "🤲 Pet mission {0} / {1} (+1 pt)" },
   care_pet_win: { ko: "🎉 오늘의 미션 달성! +1점!", en: "🎉 Today's mission complete! +1 point!" },
   care_pet_dance: { ko: "🎉 오늘의 미션 달성! (+1점)", en: "🎉 Mission complete! (+1 pt)" },
-  care_pet_rule_h: { ko: "✋ 쓰다듬기 미션 (매일 50~100회 랜덤) → +1점", en: "✋ Petting Mission (random 50–100 a day) → +1 point" },
-  care_pet_rule_p: { ko: "위 무대에서 쓰다듬기 목표를 채우면 <strong>+1점</strong>을 더 받아요! 오늘의 목표는 날마다 <strong>50~100회 사이에서 랜덤</strong>으로 정해지고(폰·PC 같은 날 같은 숫자), 무대 위 ‘쓰다듬기 N / 목표회’ 칸에 바로 보여요. (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌보기 +3점과 합쳐 하루 최대 <strong>+4점</strong>까지 모을 수 있어요.", en: "Fill today's petting goal on the stage above to earn <strong>+1 more point</strong>! The goal is a <strong>random number between 50 and 100 each day</strong> (same number on phone and PC) and shows right on the stage as ‘Pet N / goal’. (Once per KST day, saved on the server when signed in.) Together with Care +3 points, you can collect up to <strong>+4 points a day</strong>." },
   pet_bub_ruffle: { ko: "부르르!", en: "Ruffle!" },
   pet_bub_tilt: { ko: "고개 갸웃?", en: "Head tilt?" },
   pet_bub_stretch: { ko: "날개 쫙!", en: "Big stretch!" },
