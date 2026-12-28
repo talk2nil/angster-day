@@ -2,9 +2,10 @@
 <html lang="ko"><head><meta charset="utf-8"><title>MyPage preview harness (temp)</title>
 <style>html,body{margin:0;background:#e5e7eb}iframe{border:0;display:block;margin:0 auto;background:#fff}</style></head>
 <body>
-<iframe id="fr" src="/index.html?lang=ko"></iframe>
+<iframe id="fr"></iframe>
 <script>
 var fr = document.getElementById('fr');
+fr.src = '/index.html?lang=ko&cb=' + Date.now();
 var w = Number(new URLSearchParams(location.search).get('w') || 0);
 fr.style.width = w ? (w + 'px') : '100%';
 fr.style.height = (w ? 950 : 1200) + 'px';
