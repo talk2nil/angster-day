@@ -3128,8 +3128,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
   <section class="panel" id="panel-pet" role="tabpanel" aria-labelledby="tab-pet">
     <div class="game-subtabs" id="gameSubTabs" role="tablist" aria-label="게임 종류" data-i18n-aria-label="game_subtabs_label">
-      <button type="button" class="game-subtab is-active" id="gameSubTabCare" role="tab" aria-selected="true" data-game="care"><span class="game-subtab-emoji" aria-hidden="true">🌻</span><span data-i18n="game_sub_care">게임 1 · 돌보기</span></button>
-      <button type="button" class="game-subtab" id="gameSubTabPet" role="tab" aria-selected="false" data-game="pet"><span class="game-subtab-emoji" aria-hidden="true">🪶</span><span data-i18n="game_sub_pet">게임 2 · 쓰다듬기</span></button>
+      <button type="button" class="game-subtab is-active" id="gameSubTabPet" role="tab" aria-selected="true" data-game="pet"><span class="game-subtab-emoji" aria-hidden="true">🪶</span><span data-i18n="game_sub_pet">게임 1 · 쓰다듬기</span></button>
+      <button type="button" class="game-subtab" id="gameSubTabCare" role="tab" aria-selected="false" data-game="care"><span class="game-subtab-emoji" aria-hidden="true">🌻</span><span data-i18n="game_sub_care">게임 2 · 돌보기</span></button>
     </div>
 
       <div class="pet-species-row" id="petSpeciesRow" role="tablist" aria-label="앵무새 종류" data-i18n-aria-label="pet_species_label">
@@ -3140,7 +3140,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <button type="button" class="pet-sp" data-species="cockatoo" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FFFFFF;--d2:#FFE98A"></span><span data-i18n="pet_sp_cockatoo">코카투</span></button>
       </div>
 
-    <div class="game-sub" id="gameSubPet" role="tabpanel" aria-labelledby="gameSubTabPet" hidden>
+    <div class="game-sub is-active" id="gameSubPet" role="tabpanel" aria-labelledby="gameSubTabPet">
     <article class="info-card story" style="margin-bottom:12px;">
       <h2 class="info-title" data-i18n="pet_title">🪶 앵무새 쓰다듬기</h2>
       <p class="info-lead" style="margin:0;" data-i18n="pet_lead">손가락으로 머리·볼·배를 살살 쓰다듬고, 재주도 시켜 보세요. 기분이 좋아지면 볼이 빵빵해지고 관우가 쫑긋 서요!</p>
@@ -3179,7 +3179,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
       </div>
     </div>
 
-    <div class="game-sub is-active" id="gameSubCare" role="tabpanel" aria-labelledby="gameSubTabCare">
+    <div class="game-sub" id="gameSubCare" role="tabpanel" aria-labelledby="gameSubTabCare" hidden>
       <div class="care-wrap" id="careGame">
       <section class="care-card care-mission" id="careMission" aria-labelledby="careMissionTitle">
         <div class="care-head">
@@ -4298,8 +4298,8 @@ const EP_I18N = {
   pet_bub_pet2: { ko: "더 쓰다듬어 줘!", en: "More scritches!" },
   /* 🎮 게임 탭 · 서브탭 · 미니게임 무대 */
   game_subtabs_label: { ko: "게임 종류", en: "Game types" },
-  game_sub_pet: { ko: "게임 2 · 쓰다듬기", en: "Game 2 · Pet" },
-  game_sub_care: { ko: "게임 1 · 돌보기", en: "Game 1 · Care" },
+  game_sub_pet: { ko: "게임 1 · 쓰다듬기", en: "Game 1 · Pet" },
+  game_sub_care: { ko: "게임 2 · 돌보기", en: "Game 2 · Care" },
   care_stage_label: { ko: "직접 손으로 노는 돌봄 놀이 무대", en: "Hands-on care mini-game stage" },
   pet_pill_progress: { ko: "쓰다듬기 {0} / {1}회", en: "Pet {0} / {1}" },
   pet_pill_done: { ko: "🎉 오늘의 미션 달성! ({0} / {1})", en: "🎉 Mission complete! ({0} / {1})" },
@@ -11848,18 +11848,18 @@ applyLanguage();
 
   /* 🔗 ?tab=games · ?tab=pet · ?game=pet|care · ?pet= 딥링크 → 게임 탭 · 서브탭 자동 선택 + 스크롤 */
   (function autoScrollToStage() {
-    var wantSub = null;
+    var wantSub = null, wantTabs = false;
     try {
       var q = new URLSearchParams(location.search);
       var t = q.get("tab"), g = q.get("game"), p = q.get("pet");
-      if (g === "care") wantSub = "care";
-      else if (g === "pet" || p || t === "pet") wantSub = "pet";
-      else if (t === "games") wantSub = "care";   // ?tab=games = 첫 번째 게임(게임 1 · 돌보기)
+      if (g === "care") { wantSub = "care"; wantTabs = true; }
+      else if (g === "pet" || p || t === "pet") wantSub = "pet";   // ?tab=pet · ?pet= → #petStage 로 스크롤
+      else if (t === "games") { wantSub = "pet"; wantTabs = true; }   // ?tab=games = 첫 번째 게임(게임 1 · 쓰다듬기)
     } catch (err) {}
     if (!wantSub) return;
     function scrollNow() {
       if (!panel || !panel.classList.contains("active")) return;
-      var target = wantSub === "care" ? (document.getElementById("gameSubTabs") || stage) : (stage || document.getElementById("petStage"));
+      var target = (wantSub === "care" || wantTabs) ? (document.getElementById("gameSubTabs") || stage) : (stage || document.getElementById("petStage"));
       if (!target) return;
       var rect = target.getBoundingClientRect();
       var top = Math.max(0, rect.top + (window.pageYOffset || window.scrollY || 0) - 8);
@@ -13423,11 +13423,11 @@ applyLanguage();
     window.addEventListener("pointerup", function (e) { if (MG.ptr.down && e.pointerId === MG.ptr.id) mgPointerUp(e); });
   }
 
-  /* ================= 🎮 게임 서브탭 (게임 1 · 돌보기 | 게임 2 · 쓰다듬기) ================= */
+  /* ================= 🎮 게임 서브탭 (게임 1 · 쓰다듬기 | 게임 2 · 돌보기) ================= */
   var gameSubTabs = Array.prototype.slice.call(document.querySelectorAll(".game-subtab"));
   var gameSubPetEl = document.getElementById("gameSubPet");
   var gameSubCareEl = document.getElementById("gameSubCare");
-  window.EP_GAME_SUB = "care";
+  window.EP_GAME_SUB = "pet";
 
   function setGameSub(name, opts) {
     name = name === "care" ? "care" : "pet";
@@ -13437,8 +13437,8 @@ applyLanguage();
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    if (gameSubPetEl) gameSubPetEl.hidden = name !== "pet";
-    if (gameSubCareEl) gameSubCareEl.hidden = name !== "care";
+    if (gameSubPetEl) { gameSubPetEl.hidden = name !== "pet"; gameSubPetEl.classList.toggle("is-active", name === "pet"); }
+    if (gameSubCareEl) { gameSubCareEl.hidden = name !== "care"; gameSubCareEl.classList.toggle("is-active", name === "care"); }
     if (!opts || opts.updateUrl !== false) {
       try {
         var u = new URL(location.href);
@@ -13457,7 +13457,7 @@ applyLanguage();
   });
 
   (function initGameSub() {
-    var sub = "care";   // 기본 = 첫 번째 게임(게임 1 · 돌보기)
+    var sub = "pet";   // 기본 = 첫 번째 게임(게임 1 · 쓰다듬기)
     try {
       var q = new URLSearchParams(location.search);
       var g = q.get("game");
