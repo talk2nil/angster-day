@@ -2482,47 +2482,64 @@ html[lang="en"] .tab { letter-spacing: 0; }
 }
 
 .pet-wrap { display: grid; gap: 10px; min-width: 0; }
+/* 🐦 종류 선택 칩 — 모바일에선 작고 납작한 한 줄(가로 스크롤)로 압축해 게임 무대를 위로 끌어올림 */
 .pet-species-row {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  padding: 2px 2px 4px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 0 2px 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
+.pet-species-row::-webkit-scrollbar { display: none; }
 .pet-sp {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 5px 14px 5px 8px;
+  gap: 4px;
+  min-height: 30px;
+  padding: 2px 10px 2px 4px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
   background: var(--surface);
   color: var(--ink);
   font-family: Jua, Pretendard, sans-serif;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 400;
+  line-height: 1.1;
   letter-spacing: 0.01em;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(138, 66, 0, 0.07);
+  box-shadow: 0 1px 5px rgba(138, 66, 0, 0.07);
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
+/* 한 줄에 다 들어가면 가운데 정렬, 넘치면 왼쪽부터 자연스럽게 가로 스크롤 */
+.pet-species-row > .pet-sp:first-child { margin-left: auto; }
+.pet-species-row > .pet-sp:last-child { margin-right: auto; }
 .pet-sp:active { transform: scale(0.95); }
 .pet-sp .pet-dot {
-  width: 22px;
-  height: 22px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   flex: 0 0 auto;
   background: linear-gradient(135deg, var(--d1), var(--d2));
-  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.18), inset 0 2px 2px rgba(255, 255, 255, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
 }
 .pet-sp.is-active {
   border-color: var(--accent);
   background: #FFF1DE;
   color: var(--accent);
-  box-shadow: 0 4px 12px rgba(217, 78, 0, 0.2);
+  box-shadow: 0 3px 9px rgba(217, 78, 0, 0.2);
+}
+@media (min-width: 680px) {
+  .pet-species-row { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 2px 2px 4px; overflow-x: visible; }
+  .pet-sp { gap: 6px; min-height: 38px; padding: 4px 14px 4px 7px; font-size: 14px; }
+  .pet-species-row > .pet-sp:first-child { margin-left: 0; }
+  .pet-species-row > .pet-sp:last-child { margin-right: 0; }
+  .pet-sp .pet-dot { width: 20px; height: 20px; }
 }
 @media (prefers-color-scheme: dark) {
   .pet-sp.is-active { background: #3A2A1B; }
@@ -2945,6 +2962,25 @@ html[lang="en"] .tab { letter-spacing: 0; }
 @keyframes careWinBubbleBounce { 0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-1.2deg); } 50% { transform: translate(-50%, -54%) scale(1.06) rotate(1.2deg); } }
 @media (min-width: 680px) { .care-win-bubble { font-size: 26px; padding: 14px 30px; border-radius: 30px; } }
 .care-score-note { margin: 7px 0 0; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1.4; word-break: keep-all; }
+/* 📱 390px 폰에서 돌보기 무대 + 8개 미션 버튼이 한 화면에 모두 들어오도록 간격·버튼·무대를 압축 */
+@media (max-width: 679px) {
+  .game-subtabs { margin-bottom: 8px; }
+  .care-wrap { margin-top: 8px; gap: 8px; }
+  .care-card { padding: 11px 12px; border-radius: 18px; }
+  .care-title { font-size: 16.5px; }
+  .care-points { font-size: 12px; padding: 3px 9px; }
+  .care-tier-row { margin-top: 5px; gap: 6px; }
+  .care-score-note { margin-top: 4px; font-size: 11px; }
+  .care-stage { margin-top: 7px; height: 250px; }
+  .care-grid { gap: 5px; margin-top: 7px; }
+  .care-btn { min-height: 56px; padding: 4px 2px; border-radius: 14px; gap: 1px; }
+  .care-emoji { font-size: 20px; }
+  .care-label { font-size: 10.5px; }
+  .care-check { top: 2px; right: 3px; min-width: 14px; height: 14px; font-size: 10px; line-height: 14px; }
+  .care-status { margin-top: 6px; font-size: 12.5px; }
+  .care-timer-row { margin-top: 6px; }
+  .care-guest { margin-top: 8px; gap: 6px; }
+}
 .pet-count.is-done { background: linear-gradient(135deg, #FFE08A, #FFB25C); color: #7A2E00; }
 .pet-count.pulse { animation: careWinPop 0.7s cubic-bezier(.2,1.6,.4,1) 1; }
 
@@ -5854,7 +5890,21 @@ function setTab(name) {
   syncMyPageUrl(name);
   if (name === "mypage" && myPageReady) renderMyPage();
 }
-tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
+/* 🎮 게임 탭(#tab-pet)을 누르면 게임 무대가 화면 맨 위에 바로 보이도록 부드럽게 스크롤 */
+function scrollGamesIntoView() {
+  const target = document.getElementById("gameSubTabs") || document.getElementById("petStage") || document.getElementById("careStage");
+  if (!target) return;
+  const go = () => {
+    const rect = target.getBoundingClientRect();
+    const top = Math.max(0, rect.top + (window.pageYOffset || window.scrollY || 0) - 8);
+    try { window.scrollTo({ top, behavior: "smooth" }); } catch (e) { window.scrollTo(0, top); }
+  };
+  if (window.requestAnimationFrame) requestAnimationFrame(go); else go();
+}
+tabs.forEach(t => t.addEventListener("click", () => {
+  setTab(t.dataset.panel);
+  if (t.dataset.panel === "pet") scrollGamesIntoView();
+}));
 
 /* 📢 AD / NOTICE BANNER: internal Beta notice → opens the Passport tab.
    If href becomes an external URL (or data-tab is removed), the browser follows the link normally. */
