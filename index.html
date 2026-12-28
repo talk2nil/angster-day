@@ -1803,28 +1803,13 @@ html, body {
 .login-btn-kakao { background: #FEE500; color: #191919; border: 1.5px solid #F0D800; }
 .login-ico { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: 0 0 auto; }
 .login-ico svg { display: block; width: 19px; height: 19px; }
-.login-security-note {
-  margin: -1px 0 0;
-  padding: 8px 11px;
-  border-radius: 10px;
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  text-align: center;
-  word-break: keep-all;
-}
-.login-security-note strong { font-weight: 800; color: var(--ink); }
 .login-hint { margin-top: -2px; }
-/* KO: 카카오가 위(주 버튼), 구글은 아래 보조 버튼 + 안내 문구 */
+/* KO: 카카오가 위(주 버튼), 구글은 아래 보조 버튼 */
 html[lang="ko"] #loginRealKakaoBtn { order: 1; min-height: 52px; font-size: 16px; font-weight: 800; box-shadow: 0 4px 12px rgba(254, 229, 0, 0.4); }
 html[lang="ko"] #loginRealGoogleBtn { order: 2; }
-html[lang="ko"] #loginSecurityNote { order: 3; }
-/* EN: Google이 위(주 버튼) + 안내 문구, 카카오는 아래 보조 버튼 */
+/* EN: Google이 위(주 버튼), 카카오는 아래 보조 버튼 */
 html[lang="en"] #loginRealGoogleBtn { order: 1; min-height: 52px; font-size: 15.5px; font-weight: 800; border-color: #9CA3AF; box-shadow: 0 2px 10px rgba(35, 58, 94, 0.12); }
-html[lang="en"] #loginSecurityNote { order: 2; }
-html[lang="en"] #loginRealKakaoBtn { order: 3; }
+html[lang="en"] #loginRealKakaoBtn { order: 2; }
 /* EN auth-bar: Google이 주 버튼(진한 테두리), 카카오는 조용한 보조 필 */
 html[lang="en"] .auth-bar.is-guest .google-btn { border-color: #9CA3AF; box-shadow: 0 1px 4px rgba(35, 58, 94, 0.10); }
 html[lang="en"] .auth-bar.is-guest .auth-kakao-btn { background: var(--surface-soft); border-color: var(--line); color: var(--ink); font-weight: 700; }
@@ -3924,7 +3909,6 @@ html[lang="en"] .tab { letter-spacing: 0; }
           <span class="login-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.78 1.84 5.23 4.62 6.65-.14.54-.95 3.33-.99 3.54 0 0-.02.17.09.24.11.06.24.01.24.01.32-.04 3.66-2.42 4.24-2.83.56.08 1.14.11 1.74.11 5.52 0 10-3.58 10-7.99C22 6.58 17.52 3 12 3z"/></svg></span>
           <span data-i18n="btn_kakao_real">카카오로 1초 시작하기</span>
         </button>
-        <p class="login-security-note" id="loginSecurityNote" data-i18n="login_google_note">구글 로그인 시 보안 주소(<strong>supabase.co</strong>)가 보여도 정상 EveryParrot 연결이에요.</p>
       </div>
       <p class="upload-hint login-hint" data-i18n="login_hint">→ 구글·카카오 모두 무료로 바로 로그인돼요. 카카오는 이메일 없이도 가입할 수 있어요.</p>
       <button class="btn-ghost" type="button" id="loginCancelBtn" data-i18n="close">닫기</button>
@@ -4222,7 +4206,6 @@ const EP_I18N = {
   login_sub: { ko: "<strong>카카오</strong> 또는 Google 계정으로 로그인해 패스포트·사진·댓글을 남겨 보세요.", en: "Sign in with Google or <strong>Kakao</strong> to create a passport and leave photos and comments." },
   btn_google_real: { ko: "Google 로그인", en: "Sign in with Google" },
   btn_kakao_real: { ko: "카카오로 1초 시작하기", en: "Sign in with Kakao" },
-  login_google_note: { ko: "구글 로그인 시 보안 주소(<strong>supabase.co</strong>)가 보여도 정상 EveryParrot 연결이에요.", en: "You may briefly see <strong>supabase.co</strong> on Google sign-in — that's our secure EveryParrot server." },
   login_hint: { ko: "→ 구글·카카오 모두 무료로 바로 로그인돼요. 카카오는 이메일 없이도 가입할 수 있어요.", en: "→ Both Google and Kakao sign-in are free and instant. Kakao lets you join without an email." },
   bw_title: { ko: "자유 게시판 글쓰기", en: "Write a Board Post" },
   bw_sub: { ko: "집사님들과 나누고 싶은 이야기를 편하게 적어 주세요.", en: "Share whatever you'd like with fellow parrot parents." },
@@ -7337,8 +7320,6 @@ function applyProviderUI() {
   if (k) k.style.display = EP_STATE.kakaoEnabled ? "flex" : "none";
   const g = document.getElementById("loginRealGoogleBtn");
   if (g) g.style.display = EP_STATE.googleEnabled ? "flex" : "none";
-  const note = document.getElementById("loginSecurityNote");
-  if (note) note.style.display = EP_STATE.googleEnabled ? "" : "none";
 }
 
 /* 💛 게스트 auth-bar: KO는 카카오가 주 버튼(먼저), EN은 Google이 주 버튼 */
@@ -7351,26 +7332,28 @@ function guestAuthActionsHtml() {
   return siteLang === "en" ? (googleBtn + kakaoBtn) : (kakaoBtn + googleBtn);
 }
 
-/* auth-bar의 카카오 주 버튼: 실서버면 바로 카카오 로그인으로 이동, 오프라인이면 로그인 모달 */
-async function startKakaoLoginFromBar() {
-  if (!(EP_STATE.live && window.EP_SUPABASE && typeof window.EP_SUPABASE.signInWithKakao === "function")) {
+/* auth-bar의 카카오·Google 버튼: 실서버면 해당 로그인으로 바로 이동, 오프라인이면 로그인 모달 */
+async function startProviderLoginFromBar(provider) {
+  const fn = provider === "google" ? "signInWithGoogle" : "signInWithKakao";
+  if (!(EP_STATE.live && window.EP_SUPABASE && typeof window.EP_SUPABASE[fn] === "function")) {
     openLoginModal();
     return;
   }
+  const koName = provider === "google" ? "구글" : "카카오";
+  const enName = provider === "google" ? "Google" : "Kakao";
   try {
-    const res = await window.EP_SUPABASE.signInWithKakao();
-    if (res && res.error) alert(L("카카오 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Kakao: ") + res.error.message);
+    const res = await window.EP_SUPABASE[fn]();
+    if (res && res.error) alert(L(koName + " 로그인 중 문제가 생겼어요: ", "There was a problem signing in with " + enName + ": ") + res.error.message);
   } catch (e) {
-    alert(L("카카오 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Kakao: ") + ((e && e.message) || e));
+    alert(L(koName + " 로그인 중 문제가 생겼어요: ", "There was a problem signing in with " + enName + ": ") + ((e && e.message) || e));
   }
 }
 
-/* auth-bar의 Google 버튼: supabase.co 안내 문구가 있는 로그인 모달을 열어요 */
 function bindGuestAuthActions() {
   const kb = document.getElementById("openKakaoLoginBtn");
-  if (kb) kb.addEventListener("click", startKakaoLoginFromBar);
+  if (kb) kb.addEventListener("click", () => startProviderLoginFromBar("kakao"));
   const gb = document.getElementById("openGoogleLoginBtn");
-  if (gb) gb.addEventListener("click", () => openLoginModal());
+  if (gb) gb.addEventListener("click", () => startProviderLoginFromBar("google"));
 }
 
 function renderAuthUI() {
