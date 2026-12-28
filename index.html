@@ -2057,6 +2057,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
 @media (max-width: 679px) {
   html[lang="ko"] .tabs .tab, html[lang="ko"] .tabs.has-admin .tab { font-size: 14px; padding: 8px 6px; }
   html[lang="en"] .tabs .tab, html[lang="en"] .tabs.has-admin .tab { font-size: 13.5px; padding: 8px 6px; }
+  /* "AI Video Friends" is the longest tab label — slightly tighter on 390px phones so it never crowds the button edge */
+  html[lang="en"] .tabs #tab-collab { font-size: 12px; letter-spacing: -0.01em; }
 }
 
 .pet-wrap { display: grid; gap: 10px; min-width: 0; }
