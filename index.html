@@ -137,37 +137,61 @@ html, body {
   text-shadow: 0 1px 6px rgba(50, 18, 0, 0.6);
 }
 
-/* Compact external channel boxes (smaller than main menu) */
+/* Slim 2-up channel banner strip — sits right under the hero, above login bar & menu.
+   Kept at ~40px with a subtle border so the same slot can carry a banner later. */
 .channel-strip {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
 }
 .channel-box {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 10px;
+  gap: 6px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 8px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 11px;
   text-decoration: none;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(138, 66, 0, 0.06);
   transition: transform 0.12s ease;
 }
 .channel-box:active { transform: scale(0.97); }
 .channel-box strong {
-  font-size: 13px;
+  min-width: 0;
+  font-size: 12.5px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .channel-box span {
-  font-size: 11px;
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 700;
   color: var(--muted);
-  margin-top: 2px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 520px) {
+  .channel-box span { display: none; }
+}
+@media (min-width: 680px) {
+  .channel-box { height: 42px; padding: 0 12px; gap: 8px; }
+  .channel-box strong { font-size: 13.5px; }
+  .channel-box span { font-size: 11.5px; }
 }
 
 /* Stats strip */
@@ -2468,7 +2492,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
 /* ===== 🎮 게임 서브탭 (쓰다듬기 | 돌보기) ===== */
 .game-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; padding: 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
-.game-subtab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: Jua, Pretendard, sans-serif; font-size: 16px; line-height: 1.1; cursor: pointer; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; -webkit-user-select: none; user-select: none; }
+.game-subtab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: Jua, Pretendard, sans-serif; font-size: 15.5px; line-height: 1.1; white-space: nowrap; cursor: pointer; transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; -webkit-user-select: none; user-select: none; }
 .game-subtab:active { transform: scale(0.96); }
 .game-subtab .game-subtab-emoji { font-size: 17px; line-height: 1; }
 .game-subtab.is-active { background: linear-gradient(135deg, #FF9F1C, #E8580C); color: #FFFFFF; box-shadow: 0 4px 12px rgba(217, 78, 0, 0.32); }
@@ -2480,13 +2504,22 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .care-stage { position: relative; margin-top: 11px; height: 290px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(120, 70, 20, 0.16); box-shadow: 0 8px 22px rgba(120, 60, 10, 0.14); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; background: #FFE7C2; isolation: isolate; }
 @media (min-width: 680px) { .care-stage { height: 300px; } }
 #careCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.care-guide { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 14px); padding: 5px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.95); border: 1.5px solid rgba(217, 78, 0, 0.34); box-shadow: 0 3px 10px rgba(120, 60, 10, 0.18); color: #7A2E00; font-family: Jua, Pretendard, sans-serif; font-size: 12.5px; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 3; }
+/* TOP-CENTER stack inside the care stage: 1-line guide pill, then the compact translucent progress pill right below it
+   (kept away from the bottom-right thumb zone and never over the parrot / floor) */
+.care-top { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: calc(100% - 14px); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }
+.care-guide { max-width: 100%; min-width: 0; padding: 5px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.95); border: 1.5px solid rgba(217, 78, 0, 0.34); box-shadow: 0 3px 10px rgba(120, 60, 10, 0.18); color: #7A2E00; font-family: Jua, Pretendard, sans-serif; font-size: 12.5px; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .care-guide.pop { animation: careWinPop 0.45s cubic-bezier(.2,1.6,.4,1) 1; }
 @media (min-width: 680px) { .care-guide { font-size: 14px; padding: 6px 16px; } }
-.care-prog { position: absolute; right: 8px; bottom: 8px; z-index: 3; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); border: 1.5px solid rgba(217, 78, 0, 0.3); box-shadow: 0 2px 8px rgba(70, 35, 0, 0.16); color: #7A2E00; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.care-prog { padding: 3px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border: 1.5px solid rgba(217, 78, 0, 0.3); box-shadow: 0 2px 8px rgba(70, 35, 0, 0.14); color: #7A2E00; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
 .care-prog[hidden] { display: none; }
-.care-done-pop { position: absolute; left: 50%; top: 27%; z-index: 4; transform: translate(-50%, -50%) scale(0.6); opacity: 0; padding: 9px 20px; border-radius: 999px; background: linear-gradient(135deg, #4CAF6D, #2F9E63); color: #FFFFFF; font-family: Jua, Pretendard, sans-serif; font-size: 20px; line-height: 1.2; white-space: nowrap; box-shadow: 0 8px 22px rgba(20, 90, 50, 0.35); border: 2.5px solid rgba(255, 255, 255, 0.9); pointer-events: none; transition: opacity 0.18s ease, transform 0.28s cubic-bezier(.2, 1.7, .4, 1); }
+.care-done-pop { position: absolute; left: 50%; top: 34%; z-index: 4; width: max-content; transform: translate(-50%, -50%) scale(0.6); opacity: 0; max-width: calc(100% - 16px); padding: 8px 18px; border-radius: 999px; background: linear-gradient(135deg, #4CAF6D, #2F9E63); color: #FFFFFF; font-family: Jua, Pretendard, sans-serif; font-size: 18px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 8px 22px rgba(20, 90, 50, 0.35); border: 2.5px solid rgba(255, 255, 255, 0.9); pointer-events: none; transition: opacity 0.18s ease, transform 0.28s cubic-bezier(.2, 1.7, .4, 1); }
 .care-done-pop.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@media (min-width: 680px) { .care-done-pop { font-size: 21px; padding: 9px 22px; } }
+/* 🎉 8/8 all-care mission complete — BIG joyful bubble inside the stage (shown while the parrot dances) */
+.care-win-bubble { position: absolute; left: 50%; top: 31%; z-index: 5; width: max-content; transform: translate(-50%, -50%) scale(0.5); opacity: 0; max-width: calc(100% - 24px); padding: 12px 20px; border-radius: 26px; background: linear-gradient(135deg, #FF9F1C 0%, #FF7A14 45%, #D94E00 100%); color: #FFFFFF; font-family: Jua, Pretendard, sans-serif; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; text-align: center; word-break: keep-all; text-shadow: 0 1px 2px rgba(120, 40, 0, 0.4); border: 3px solid #FFFFFF; box-shadow: 0 12px 30px rgba(170, 66, 0, 0.45), 0 0 0 5px rgba(255, 176, 46, 0.32); pointer-events: none; transition: opacity 0.2s ease, transform 0.32s cubic-bezier(.2, 1.7, .4, 1); }
+.care-win-bubble.show { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: careWinBubbleBounce 1.05s ease-in-out 0.34s 2; }
+@keyframes careWinBubbleBounce { 0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-1.2deg); } 50% { transform: translate(-50%, -54%) scale(1.06) rotate(1.2deg); } }
+@media (min-width: 680px) { .care-win-bubble { font-size: 26px; padding: 14px 30px; border-radius: 30px; } }
 .care-score-note { margin: 7px 0 0; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1.4; word-break: keep-all; }
 .pet-count.is-done { background: linear-gradient(135deg, #FFE08A, #FFB25C); color: #7A2E00; }
 .pet-count.pulse { animation: careWinPop 0.7s cubic-bezier(.2,1.6,.4,1) 1; }
@@ -2505,6 +2538,17 @@ html[lang="en"] .tab { letter-spacing: 0; }
       <button type="button" class="lang-btn" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
     </div>
   </header>
+
+  <div class="channel-strip" aria-label="연결된 채널" data-i18n-aria-label="channels_label">
+    <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
+      <strong data-i18n="ch_youtube">유튜브 쇼츠 채널</strong>
+      <span data-i18n="ch_youtube_sub">13편 공개 · 매일 10시</span>
+    </a>
+    <a class="channel-box" href="https://essay70066.tistory.com" target="_blank" rel="noopener noreferrer">
+      <strong data-i18n="ch_tistory">티스토리 블로그</strong>
+      <span>essay70066.tistory.com</span>
+    </a>
+  </div>
 
   <div class="auth-bar" id="authBar" aria-label="로그인 상태" data-i18n-aria-label="auth_bar_label">
     <div class="auth-status" id="authStatusText">
@@ -2527,17 +2571,6 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <button class="tab" role="tab" id="tab-pet" aria-selected="false" data-panel="pet" data-i18n="tab_pet">게임</button>
     <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-panel="admin" hidden><span data-i18n="tab_admin">관리자</span><span class="admin-badge" id="adminTabBadge" hidden>0</span></button>
   </nav>
-
-  <div class="channel-strip" aria-label="연결된 채널" data-i18n-aria-label="channels_label">
-    <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
-      <strong data-i18n="ch_youtube">유튜브 쇼츠 채널</strong>
-      <span data-i18n="ch_youtube_sub">13편 공개 · 매일 10시</span>
-    </a>
-    <a class="channel-box" href="https://essay70066.tistory.com" target="_blank" rel="noopener noreferrer">
-      <strong data-i18n="ch_tistory">티스토리 블로그</strong>
-      <span>essay70066.tistory.com</span>
-    </a>
-  </div>
 
   <section class="panel active" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery">
     <div class="teaser">
@@ -2822,8 +2855,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
   <section class="panel" id="panel-pet" role="tabpanel" aria-labelledby="tab-pet">
     <div class="game-subtabs" id="gameSubTabs" role="tablist" aria-label="게임 종류" data-i18n-aria-label="game_subtabs_label">
-      <button type="button" class="game-subtab is-active" id="gameSubTabPet" role="tab" aria-selected="true" data-game="pet"><span class="game-subtab-emoji" aria-hidden="true">🪶</span><span data-i18n="game_sub_pet">쓰다듬기</span></button>
-      <button type="button" class="game-subtab" id="gameSubTabCare" role="tab" aria-selected="false" data-game="care"><span class="game-subtab-emoji" aria-hidden="true">🌻</span><span data-i18n="game_sub_care">돌보기</span></button>
+      <button type="button" class="game-subtab is-active" id="gameSubTabCare" role="tab" aria-selected="true" data-game="care"><span class="game-subtab-emoji" aria-hidden="true">🌻</span><span data-i18n="game_sub_care">게임 1 · 돌보기</span></button>
+      <button type="button" class="game-subtab" id="gameSubTabPet" role="tab" aria-selected="false" data-game="pet"><span class="game-subtab-emoji" aria-hidden="true">🪶</span><span data-i18n="game_sub_pet">게임 2 · 쓰다듬기</span></button>
     </div>
 
       <div class="pet-species-row" id="petSpeciesRow" role="tablist" aria-label="앵무새 종류" data-i18n-aria-label="pet_species_label">
@@ -2834,7 +2867,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <button type="button" class="pet-sp" data-species="cockatoo" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FFFFFF;--d2:#FFE98A"></span><span data-i18n="pet_sp_cockatoo">코카투</span></button>
       </div>
 
-    <div class="game-sub is-active" id="gameSubPet" role="tabpanel" aria-labelledby="gameSubTabPet">
+    <div class="game-sub" id="gameSubPet" role="tabpanel" aria-labelledby="gameSubTabPet" hidden>
     <article class="info-card story" style="margin-bottom:12px;">
       <h2 class="info-title" data-i18n="pet_title">🪶 앵무새 쓰다듬기</h2>
       <p class="info-lead" style="margin:0;" data-i18n="pet_lead">손가락으로 머리·볼·배를 살살 쓰다듬고, 재주도 시켜 보세요. 기분이 좋아지면 볼이 빵빵해지고 관우가 쫑긋 서요!</p>
@@ -2873,7 +2906,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
       </div>
     </div>
 
-    <div class="game-sub" id="gameSubCare" role="tabpanel" aria-labelledby="gameSubTabCare" hidden>
+    <div class="game-sub is-active" id="gameSubCare" role="tabpanel" aria-labelledby="gameSubTabCare">
       <div class="care-wrap" id="careGame">
       <section class="care-card care-mission" id="careMission" aria-labelledby="careMissionTitle">
         <div class="care-head">
@@ -2892,9 +2925,12 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
         <div class="care-stage" id="careStage" role="application" aria-label="직접 손으로 노는 돌봄 놀이 무대" data-i18n-aria-label="care_stage_label">
           <canvas id="careCanvas" aria-hidden="true"></canvas>
-          <div class="care-guide" id="careGuide" role="status" aria-live="polite">미션을 골라 직접 놀아 보세요!</div>
-          <div class="care-prog" id="careProg" hidden>0 / 3</div>
+          <div class="care-top">
+            <div class="care-guide" id="careGuide" role="status" aria-live="polite">미션을 골라 직접 놀아 보세요!</div>
+            <div class="care-prog" id="careProg" hidden>0 / 3</div>
+          </div>
           <div class="care-done-pop" id="careDonePop" aria-hidden="true">✓ 완료!</div>
+          <div class="care-win-bubble" id="careWinBubble" role="status" aria-live="polite"></div>
         </div>
 
         <div class="care-grid" id="careGrid" role="group" aria-label="돌봄 행동 8가지" data-i18n-aria-label="care_grid_label">
@@ -3889,7 +3925,7 @@ const EP_I18N = {
   care_score_note: { ko: "돌보기 +3점 · 쓰다듬기 +1점 (하루 최대 +4점)", en: "Care +3 pts · Pet +1 pt (up to +4/day)" },
   care_progress_hint: { ko: "잘하고 있어요! 남은 돌봄 {0}가지", en: "Nice going! {0} care task(s) left" },
   care_saving: { ko: "✨ 모두 완료! 점수를 저장하고 있어요…", en: "✨ All done! Saving your point…" },
-  care_win: { ko: "🎉 오늘의 미션 성공! +3점!", en: "🎉 Today's mission complete! +3 points!" },
+  care_win: { ko: "🎉 오늘의 미션 성공! +3점!", en: "🎉 Today's mission complete! +3 pts!" },
   care_expired: { ko: "⏰ 시간이 다 됐어요! 점수는 그대로예요. 다시 도전해 볼까요?", en: "⏰ Time's up! Your points are safe. Ready to try again?" },
   care_retry_btn: { ko: "다시 도전하기", en: "Try Again" },
   care_retry_toast: { ko: "타이머를 다시 시작했어요! 화이팅!", en: "Timer restarted — you've got this!" },
@@ -3964,8 +4000,8 @@ const EP_I18N = {
   pet_bub_pet2: { ko: "더 쓰다듬어 줘!", en: "More scritches!" },
   /* 🎮 게임 탭 · 서브탭 · 미니게임 무대 */
   game_subtabs_label: { ko: "게임 종류", en: "Game types" },
-  game_sub_pet: { ko: "쓰다듬기", en: "Pet" },
-  game_sub_care: { ko: "돌보기", en: "Care" },
+  game_sub_pet: { ko: "게임 2 · 쓰다듬기", en: "Game 2 · Pet" },
+  game_sub_care: { ko: "게임 1 · 돌보기", en: "Game 1 · Care" },
   care_stage_label: { ko: "직접 손으로 노는 돌봄 놀이 무대", en: "Hands-on care mini-game stage" },
   pet_pill_progress: { ko: "쓰다듬기 {0} / {1}회", en: "Pet {0} / {1}" },
   pet_pill_done: { ko: "🎉 오늘의 미션 달성! ({0} / {1})", en: "🎉 Mission complete! ({0} / {1})" },
@@ -3981,7 +4017,14 @@ const EP_I18N = {
   mg_hint_sleep: { ko: "벽의 스위치를 눌러 불을 꺼요!", en: "Tap the wall switch to turn off the light!" },
   mg_hint_replay: { ko: "한 번 더 놀거나 다음 미션을 골라요!", en: "Play again or pick the next mission!" },
   mg_done: { ko: "✓ 완료!", en: "✓ Done!" },
-  mg_done_free: { ko: "✓ 신나게 놀았어요!", en: "✓ Playtime!" },
+  mg_done_feed: { ko: "✓ 밥을 맛있게 먹었어요!", en: "✓ All fed & happy!" },
+  mg_done_water: { ko: "✓ 깨끗한 물을 마셨어요!", en: "✓ Fresh water refilled!" },
+  mg_done_bath: { ko: "✓ 샤워가 끝났어요!", en: "✓ Bath all done!" },
+  mg_done_clean: { ko: "✓ 똥을 깨끗이 치웠어요!", en: "✓ All clean & sparkling!" },
+  mg_done_pet_head: { ko: "✓ 머리 쓰다듬기 끝!", en: "✓ Lovely head scritches!" },
+  mg_done_kiss: { ko: "✓ 뽀뽀 완료! 쪽쪽!", en: "✓ Kisses all done!" },
+  mg_done_toy: { ko: "✓ 신나게 잘 놀았어요!", en: "✓ Great playtime!" },
+  mg_done_sleep: { ko: "✓ 포근하게 잠들었어요!", en: "✓ Sweet dreams!" },
   mg_f_peck: { ko: "콕콕!", en: "Peck peck!" },
   mg_f_yum: { ko: "냠냠!", en: "Nom nom!" },
   mg_f_plop: { ko: "똑!", en: "Plop!" },
@@ -10564,6 +10607,24 @@ applyLanguage();
     })();
   }
 
+  /* ---------- 🎉 8/8 완료 축하 버블 (#careStage 안) ---------- */
+  var careWinBubbleEl = document.getElementById("careWinBubble");
+  var careWinBubbleTimer = 0;
+  function careWinBubbleHide() {
+    if (careWinBubbleTimer) { clearTimeout(careWinBubbleTimer); careWinBubbleTimer = 0; }
+    if (careWinBubbleEl) careWinBubbleEl.classList.remove("show");
+  }
+  function careWinBubbleShow(holdMs) {
+    if (!careWinBubbleEl) return;
+    careWinBubbleEl.textContent = T("care_win");
+    // 미션 성공이 더 큰 소식 — 작은 완료 배지와 진행 pill 은 이 순간 치운다
+    if (mgDoneEl) mgDoneEl.classList.remove("show");
+    if (mgProgEl) mgProgEl.hidden = true;
+    careWinBubbleEl.classList.remove("show"); void careWinBubbleEl.offsetWidth; careWinBubbleEl.classList.add("show");
+    if (careWinBubbleTimer) clearTimeout(careWinBubbleTimer);
+    careWinBubbleTimer = setTimeout(function () { careWinBubbleTimer = 0; if (careWinBubbleEl) careWinBubbleEl.classList.remove("show"); }, holdMs || 8000);
+  }
+
   /* ---------- 액션 처리 ---------- */
   function carePulseWin() {
     startCareFx("dance", 2.4);
@@ -10576,6 +10637,7 @@ applyLanguage();
       void careStatus.offsetWidth;
       careStatus.classList.add("pulse");
     }
+    careWinBubbleShow();
   }
   function careMaybeFinish() {
     if (C.doneToday || C.actions.length < CARE_KEYS.length) return;
@@ -10863,12 +10925,13 @@ applyLanguage();
       var q = new URLSearchParams(location.search);
       var t = q.get("tab"), g = q.get("game"), p = q.get("pet");
       if (g === "care") wantSub = "care";
-      else if (g === "pet" || p || t === "pet" || t === "games") wantSub = "pet";
+      else if (g === "pet" || p || t === "pet") wantSub = "pet";
+      else if (t === "games") wantSub = "care";   // ?tab=games = 첫 번째 게임(게임 1 · 돌보기)
     } catch (err) {}
     if (!wantSub) return;
     function scrollNow() {
       if (!panel || !panel.classList.contains("active")) return;
-      var target = wantSub === "care" ? (document.getElementById("gameSubTabs") || stage) : (document.getElementById("petSpeciesRow") || stage);
+      var target = wantSub === "care" ? (document.getElementById("gameSubTabs") || stage) : (stage || document.getElementById("petStage"));
       if (!target) return;
       var rect = target.getBoundingClientRect();
       var top = Math.max(0, rect.top + (window.pageYOffset || window.scrollY || 0) - 8);
@@ -11154,6 +11217,10 @@ applyLanguage();
     mgGuideEl.textContent = txt;
     mgGuideEl.classList.remove("pop"); void mgGuideEl.offsetWidth; mgGuideEl.classList.add("pop");
   }
+  function mgDoneText(kind) {
+    var k = kind || MG.kind || "";
+    return k ? T("mg_done_" + k) : T("mg_done");
+  }
   function mgProgText() {
     if (!MG.kind) return "";
     if (MG.kind === "feed" || MG.kind === "clean" || MG.kind === "kiss" || MG.kind === "toy") return MG.pIcon + " " + MG.count + " / " + MG.pMax;
@@ -11166,6 +11233,7 @@ applyLanguage();
   }
   function mgStart(kind) {
     if (!mgCtx || !careActionOf(kind)) return;
+    careWinBubbleHide();
     mgResize();
     if (!MG.bird) MG.bird = mgNewBird();
     var b = MG.bird;
@@ -11249,7 +11317,7 @@ applyLanguage();
     if (!C.ready) MG.pendingAward = kind;
     MG.awarded = canAward;
     if (mgDoneEl) {
-      mgDoneEl.textContent = T(canAward ? "mg_done" : "mg_done_free");
+      mgDoneEl.textContent = mgDoneText(kind);
       mgDoneEl.classList.remove("show"); void mgDoneEl.offsetWidth; mgDoneEl.classList.add("show");
     }
     mgGuideSet(T("mg_hint_replay"));
@@ -11275,7 +11343,8 @@ applyLanguage();
     if (MG.phase === "done") mgGuideSet(T("mg_hint_replay"));
     else if (MG.phase === "play" && MG.kind) mgGuideSet(T("mg_hint_" + MG.kind));
     else mgGuideSet(T(C && C.doneToday ? "mg_idle_done" : "mg_idle"));
-    if (MG.phase === "done" && mgDoneEl) mgDoneEl.textContent = T(MG.awarded ? "mg_done" : "mg_done_free");
+    if (MG.phase === "done" && mgDoneEl) mgDoneEl.textContent = mgDoneText(MG.kind);
+    if (careWinBubbleEl && careWinBubbleEl.classList.contains("show")) careWinBubbleEl.textContent = T("care_win");
   }
   function mgShiver(big) {
     mgSfx("sparkle");
@@ -11691,7 +11760,7 @@ applyLanguage();
       var pk = MG.pendingAward;
       if (!C.doneToday && C.actions.indexOf(pk) === -1 && !C.expired) {
         MG.pendingAward = null; MG.awarded = true;
-        if (mgDoneEl) { mgDoneEl.textContent = T("mg_done"); mgDoneEl.classList.remove("show"); void mgDoneEl.offsetWidth; mgDoneEl.classList.add("show"); }
+        if (mgDoneEl) { mgDoneEl.textContent = mgDoneText(pk); mgDoneEl.classList.remove("show"); void mgDoneEl.offsetWidth; mgDoneEl.classList.add("show"); }
         careOnAction(pk);
       } else if (MG.phase !== "done") MG.pendingAward = null;
     }
@@ -12426,11 +12495,11 @@ applyLanguage();
     window.addEventListener("pointerup", function (e) { if (MG.ptr.down && e.pointerId === MG.ptr.id) mgPointerUp(e); });
   }
 
-  /* ================= 🎮 게임 서브탭 (쓰다듬기 | 돌보기) ================= */
+  /* ================= 🎮 게임 서브탭 (게임 1 · 돌보기 | 게임 2 · 쓰다듬기) ================= */
   var gameSubTabs = Array.prototype.slice.call(document.querySelectorAll(".game-subtab"));
   var gameSubPetEl = document.getElementById("gameSubPet");
   var gameSubCareEl = document.getElementById("gameSubCare");
-  window.EP_GAME_SUB = "pet";
+  window.EP_GAME_SUB = "care";
 
   function setGameSub(name, opts) {
     name = name === "care" ? "care" : "pet";
@@ -12445,8 +12514,7 @@ applyLanguage();
     if (!opts || opts.updateUrl !== false) {
       try {
         var u = new URL(location.href);
-        if (name === "care") u.searchParams.set("game", "care");
-        else u.searchParams.delete("game");
+        u.searchParams.set("game", name);
         history.replaceState(history.state, "", u.pathname + u.search + u.hash);
       } catch (e) {}
     }
@@ -12461,14 +12529,14 @@ applyLanguage();
   });
 
   (function initGameSub() {
-    var sub = "pet";
+    var sub = "care";   // 기본 = 첫 번째 게임(게임 1 · 돌보기)
     try {
       var q = new URLSearchParams(location.search);
       var g = q.get("game");
       var t = q.get("tab");
       if (g === "care" || g === "pet") sub = g;
       else if (q.get("pet")) sub = "pet";
-      else if (t === "pet" || t === "games") sub = "pet";
+      else if (t === "pet") sub = "pet";
     } catch (e) {}
     setGameSub(sub, { updateUrl: false });
   })();
