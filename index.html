@@ -2286,6 +2286,37 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .pet-dance-state { font-size: 12.5px; font-weight: 800; color: var(--accent); }
 .pet-dance-state[hidden] { display: none; }
 
+/* 💬 무대 안 말풍선 (앵무새 옆에 잠깐 나타났다 사라짐) */
+.pet-stage-bubble {
+  position: absolute;
+  top: 28%;
+  right: 8px;
+  z-index: 2;
+  max-width: 43%;
+  padding: 6px 11px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid rgba(217, 78, 0, 0.38);
+  box-shadow: 0 4px 14px rgba(120, 60, 10, 0.22);
+  color: #7A2E00;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  white-space: normal;
+  opacity: 0;
+  transform: scale(0.6) translateY(6px);
+  transform-origin: 80% 100%;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(.2, 1.7, .4, 1);
+}
+.pet-stage-bubble.show { opacity: 1; transform: scale(1) translateY(0); }
+@media (min-width: 680px) {
+  .pet-stage-bubble { top: 26%; right: 5%; max-width: 30%; font-size: 15px; padding: 8px 14px; border-radius: 18px; }
+}
+
 </style>
 </head>
 <body>
@@ -2645,6 +2676,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
             <button type="button" class="pet-tool" id="petShareBtn" aria-label="이 앵무새 링크 공유" data-i18n-aria-label="pet_share_label" title="공유">🔗</button>
           </div>
         </div>
+        <div class="pet-stage-bubble" id="petStageBubble" role="status" aria-live="polite"></div>
         <div class="pet-toast" id="petToast" role="status" aria-live="polite"></div>
       </div>
 
@@ -2665,9 +2697,9 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <!-- ================= 🎮 돌봐주기 게임 · 배지 · 랭킹 ================= -->
     <div class="care-wrap" id="careGame">
       <div class="pet-mission" id="petMission">
-        <span class="pet-mission-label" id="petMissionLabel">🤲 쓰다듬기 미션 0 / 100 (+1점)</span>
+        <span class="pet-mission-label" id="petMissionLabel">🤲 쓰다듬기 미션 0 / 50 (+1점)</span>
         <span class="pet-dance-state" id="petDanceState" data-i18n="care_pet_dance" hidden>🎉 신나서 통통 춤춰요! (+1점)</span>
-        <div class="pet-mission-bar" id="petMissionBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pet-mission-fill" id="petMissionFill"></div></div>
+        <div class="pet-mission-bar" id="petMissionBar" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><div class="pet-mission-fill" id="petMissionFill"></div></div>
       </div>
       <section class="care-card care-mission" id="careMission" aria-labelledby="careMissionTitle">
         <div class="care-head">
@@ -2720,8 +2752,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
             <p data-i18n="care_rule2_p">밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+1점</strong>을 받아요. KST 자정 기준 하루 1점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요.</p>
           </section>
           <section class="care-rule-sec">
-            <h4 data-i18n="care_pet_rule_h">✋ 쓰다듬기 100회 미션 → 매일 +1점</h4>
-            <p data-i18n="care_pet_rule_p">위 무대에서 앵무새를 100번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.</p>
+            <h4 data-i18n="care_pet_rule_h">✋ 쓰다듬기 50회 미션 → 매일 +1점</h4>
+            <p data-i18n="care_pet_rule_p">위 무대에서 앵무새를 50번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.</p>
           </section>
           <section class="care-rule-sec">
             <h4 data-i18n="care_rule3_h">3. 포인트별 난이도</h4>
@@ -3708,11 +3740,27 @@ const EP_I18N = {
   care_lb_loading: { ko: "랭킹을 불러오는 중…", en: "Loading the leaderboard…" },
   care_lb_empty: { ko: "아직 첫 번째 집사가 없어요! 오늘 미션을 성공하고 1등을 차지해 보세요 🌻", en: "No keepers on the board yet — finish today's mission and take first place! 🌻" },
   care_lb_error: { ko: "랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Couldn't load the leaderboard. Please try again in a moment." },
-  care_pet_progress: { ko: "🤲 쓰다듬기 미션 {0} / 100 (+1점)", en: "🤲 Pet mission {0} / 100 (+1 pt)" },
+  care_pet_progress: { ko: "🤲 쓰다듬기 미션 {0} / 50 (+1점)", en: "🤲 Pet mission {0} / 50 (+1 pt)" },
   care_pet_win: { ko: "🎉 쓰다듬기 미션 성공! +1점!", en: "🎉 Pet mission complete! +1 point!" },
   care_pet_dance: { ko: "🎉 신나서 통통 춤춰요! (+1점)", en: "🎉 Happy dance! (+1 pt)" },
-  care_pet_rule_h: { ko: "✋ 쓰다듬기 100회 미션 → 매일 +1점", en: "✋ Pet 100-Stroke Mission → +1 point a day" },
-  care_pet_rule_p: { ko: "위 무대에서 앵무새를 100번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.", en: "Stroke the parrot 100 times on the stage above to earn <strong>+1 more point</strong>! (Once per KST day, saved on the server when signed in.) Together with the 8-task care mission, you can collect up to <strong>+2 points a day</strong>." },
+  care_pet_rule_h: { ko: "✋ 쓰다듬기 50회 미션 → 매일 +1점", en: "✋ Pet 50-Stroke Mission → +1 point a day" },
+  care_pet_rule_p: { ko: "위 무대에서 앵무새를 50번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.", en: "Stroke the parrot 50 times on the stage above to earn <strong>+1 more point</strong>! (Once per KST day, saved on the server when signed in.) Together with the 8-task care mission, you can collect up to <strong>+2 points a day</strong>." },
+  pet_bub_ruffle: { ko: "부르르!", en: "Ruffle!" },
+  pet_bub_tilt: { ko: "고개 갸웃?", en: "Head tilt?" },
+  pet_bub_stretch: { ko: "날개 쫙!", en: "Big stretch!" },
+  pet_bub_foot: { ko: "한 발 쏙!", en: "One-foot tuck!" },
+  pet_bub_bliss: { ko: "기분 최고! 🧡", en: "Pure bliss! 🧡" },
+  pet_bub_feed: { ko: "얌얌 맛있어! 🌻", en: "Yummy seeds! 🌻" },
+  pet_bub_water: { ko: "물 시원해! 💧", en: "Fresh water! 💧" },
+  pet_bub_bath: { ko: "시원해요! 💦", en: "So fresh! 💦" },
+  pet_bub_clean: { ko: "깨끗해졌어! ✨", en: "All clean! ✨" },
+  pet_bub_pet_head: { ko: "쓰담쓰담 좋아! 🤲", en: "Scritch-scratch! 🤲" },
+  pet_bub_kiss: { ko: "쪽! 뽀뽀 좋아! 😘", en: "Kisses! 😘" },
+  pet_bub_toy: { ko: "신나게 놀자! 🧸", en: "Let's play! 🧸" },
+  pet_bub_sleep: { ko: "잘 자요~ 🌙", en: "Good night~ 🌙" },
+  pet_bub_dance: { ko: "신나게 춤춰요! 💃", en: "Happy dance! 💃" },
+  pet_bub_pet1: { ko: "기분 좋아! ☺️", en: "Feels nice! ☺️" },
+  pet_bub_pet2: { ko: "더 쓰다듬어 줘!", en: "More scritches!" },
 };
 
 let passportLang = siteLang;
@@ -7626,6 +7674,7 @@ applyLanguage();
   var soundLine = document.getElementById("petSoundLine");
   var soundText = document.getElementById("petSoundText");
   var toastEl = document.getElementById("petToast");
+  var stageBubble = document.getElementById("petStageBubble");
   var moodEl = document.getElementById("petMood");
   var moodEmojiEl = document.getElementById("petMoodEmoji");
   var moodTextEl = document.getElementById("petMoodText");
@@ -8672,7 +8721,10 @@ applyLanguage();
     if (!action.dir) action.dir = Math.random() < 0.5 ? -1 : 1;
     if (!action.side) action.side = Math.random() < 0.5 ? -1 : 1;
     if (!action.legSide) action.legSide = Math.random() < 0.5 ? -1 : 1;
-    if (type === "tilt") { S.eyeClose = Math.min(S.eyeClose, 0.2); S.happyHold = 0; }
+    if (type === "tilt") { S.eyeClose = Math.min(S.eyeClose, 0.2); S.happyHold = 0; petBubble("pet_bub_tilt"); }
+    else if (type === "wingstretch") petBubble("pet_bub_stretch");
+    else if (type === "foottuck") petBubble("pet_bub_foot");
+    else if (type === "ruffle") petBubble("pet_bub_ruffle");
     if (S.sound) playVoice(type === "ruffle" ? 0.92 : 1.04, 0.62);
   }
   function finishAction() { action = null; }
@@ -8763,7 +8815,7 @@ applyLanguage();
       if (moodEl) moodEl.className = "pet-mood lvl-" + lvl;
       if (moodEmojiEl) moodEmojiEl.textContent = lvl === 1 ? "😊" : (lvl === 2 ? "🥰" : "🧡");
       if (moodTextEl) moodTextEl.textContent = T("pet_mood_" + lvl);
-      if (hudReady && lvl === 3 && prev < 3) burstJoy(SPECIES[S.species]);
+      if (hudReady && lvl === 3 && prev < 3) { burstJoy(SPECIES[S.species]); petBubble("pet_bub_bliss"); }
     }
     if (S.strokes !== hudCount) {
       hudCount = S.strokes;
@@ -9139,6 +9191,18 @@ applyLanguage();
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1500);
   }
+  var bubbleTimer = 0;
+  function petBubble(key) {
+    if (!stageBubble) return;
+    var txt = T(key);
+    if (!txt || txt === key) return;
+    stageBubble.textContent = txt;
+    stageBubble.classList.remove("show");
+    void stageBubble.offsetWidth;
+    stageBubble.classList.add("show");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { stageBubble.classList.remove("show"); }, 1900);
+  }
   var SOUND_SVG_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.9L12 5.1v13.8l-5.1-4.1H3z" fill="#3a2e22" stroke="#3a2e22" stroke-width="2.3" stroke-linejoin="round"/><path d="M15.2 9l5.8 6M21 9l-5.8 6" fill="none" stroke="#d9483b" stroke-width="2.3" stroke-linecap="round"/></svg>';
   var SOUND_SVG_ON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.9L12 5.1v13.8l-5.1-4.1H3z" fill="#ffffff" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/><path d="M14.4 8.6a5.2 5.2 0 010 6.8" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/><path d="M17.6 5.9a8.8 8.8 0 010 12.2" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/></svg>';
   function updateSoundUI() {
@@ -9318,6 +9382,7 @@ applyLanguage();
 
   function startCareFx(kind, dur) {
     CF = { kind: kind, t: 0, dur: dur || CARE_FX_DUR[kind] || 1.8, acc: 0, acc2: 0, toy: null, fired: {} };
+    if (typeof petBubble === "function") petBubble("pet_bub_" + kind);
     S.idleT = 3.5 + Math.random() * 2.5;
     S.happyHold = Math.max(S.happyHold, 0.35);
     if (kind === "feed") {
@@ -9724,10 +9789,10 @@ applyLanguage();
     el.setAttribute("aria-label", info.title);
   }
 
-  /* ---------- ✋ 쓰다듬기 100회 미션 ---------- */
+  /* ---------- ✋ 쓰다듬기 50회 미션 ---------- */
   function careRenderPetMission() {
     if (!petMissionLabel || !petMissionFill) return;
-    var total = 100;
+    var total = 50;
     var n = C.petDoneToday ? total : Math.min(total, C.petCount + (C.loggedIn ? C.petPending : 0));
     petMissionFill.style.width = Math.round(n / total * 100) + "%";
     petMissionFill.classList.toggle("is-win", !!C.petDoneToday);
@@ -9784,7 +9849,7 @@ applyLanguage();
     cnt = Math.min(5000, cnt + d);
     g.petCount = cnt; g.petDate = today;
     var just = false;
-    if (cnt >= 100 && prevPet !== today) {
+    if (cnt >= 50 && prevPet !== today) {
       g.lastPetDate = today;
       g.points = Math.max(0, Number(g.points) || 0) + 1;
       g.monthly = (g.month === month ? Math.max(0, Number(g.monthly) || 0) : 0) + 1;
@@ -9817,7 +9882,7 @@ applyLanguage();
     if (C.loggedIn) {
       C.petPending += d;
       var shown = C.petCount + C.petPending;
-      if (C.petPending >= 10 || shown >= 100) careFlushPetStrokes();
+      if (C.petPending >= 10 || shown >= 50) careFlushPetStrokes();
       careRenderPetMission();
     } else {
       careGuestAddStrokes(d);
@@ -9860,9 +9925,12 @@ applyLanguage();
     if (C.ready) {
       var d = S.strokes - careLastStrokes;
       if (d > 0) {
+        var prevBucket = Math.floor((S.strokes - d) / 8);
+        var newBucket = Math.floor(S.strokes / 8);
         careLastStrokes = S.strokes;
         careIdle = 0;
         careAddStrokes(d);
+        if (newBucket > prevBucket && typeof petBubble === "function") petBubble(newBucket % 2 === 1 ? "pet_bub_pet1" : "pet_bub_pet2");
       }
     } else {
       careLastStrokes = S.strokes;

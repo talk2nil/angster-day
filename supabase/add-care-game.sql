@@ -6,7 +6,7 @@
 -- 확정 정책 (2026-12-28 남일님 확정 · 같은 날 8종으로 확장)
 --  - 매일 KST(Asia/Seoul) 기준 8가지 완료 → +1점 (하루 최대 1점)
 --    밥(feed)·물(water)·목욕(bath)·똥 치우기(clean)·머리 쓰다듬기(pet_head)·뽀뽀하기(kiss)·장난감(toy)·재우기(sleep)
---  - 추가 미션: 매일 KST 기준 '쓰다듬기 100회'(record_pet_strokes) 완료 → +1점 (하루 최대 1점)
+--  - 추가 미션: 매일 KST 기준 '쓰다듬기 50회'(record_pet_strokes) 완료 → +1점 (하루 최대 1점)
 --    → 하루 최대 +2점 (돌봄 미션 +1점, 쓰다듬기 미션 +1점). 연속일(streak)은 하루에 한 번만 늘어남.
 --  - 누적 점수(points)는 빠진 날이 있어도 줄지 않음
 --  - 월간 점수(monthly_points)는 KST 'YYYY-MM'(points_month) 기준으로 새 달이면 0부터 다시 쌓임
@@ -183,7 +183,7 @@ revoke all on function public.record_care_action(text) from public, anon, authen
 grant execute on function public.record_care_action(text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
--- 2-2) public.record_pet_strokes(p_delta integer) — 쓰다듬기 횟수 기록 + 100회 미션 완료 시 +1점
+-- 2-2) public.record_pet_strokes(p_delta integer) — 쓰다듬기 횟수 기록 + 50회 미션 완료 시 +1점
 --    security definer. authenticated 전용. KST 서버 시각 기준. p_delta 는 1~250 (배치 동기화 한 번에).
 --    하루 최대 1점(돌봄 미션 +1점과 별개 → 하루 최대 +2점). 누적 점수는 절대 줄지 않음.
 -- ---------------------------------------------------------------------------
@@ -223,8 +223,8 @@ begin
   v_count := case when v_row.pet_count_date is distinct from v_today then 0 else coalesce(v_row.pet_count_today, 0) end;
   v_count := least(5000, v_count + v_delta);
 
-  if v_count >= 100 and v_row.last_pet_mission_date is distinct from v_today then
-    -- 100회 달성 && 오늘 아직 쓰다듬기 미션 보상 전 → +1점
+  if v_count >= 50 and v_row.last_pet_mission_date is distinct from v_today then
+    -- 50회 달성 && 오늘 아직 쓰다듬기 미션 보상 전 → +1점
     update public.care_progress cp
        set pet_count_today        = v_count,
            pet_count_date         = v_today,
@@ -419,5 +419,5 @@ grant execute on function public.get_care_leaderboard(text, integer) to anon, au
 --    collab_star 🎬 스타 데뷔        합동 영상 완료(approved/published) 패스포트
 --
 -- 5) 돌봄 행동 키 8종 — feed · water · bath · clean · pet_head · kiss · toy · sleep
---    쓰다듬기 미션: record_pet_strokes(p_delta 1~250) 누적 pet_count_today >= 100 → 하루 +1점
+--    쓰다듬기 미션: record_pet_strokes(p_delta 1~250) 누적 pet_count_today >= 50 → 하루 +1점
 -- ---------------------------------------------------------------------------
