@@ -1267,6 +1267,123 @@ html, body {
   border: 1px solid rgba(34, 84, 61, 0.2);
   font-weight: 700;
 }
+
+/* ===== 합동 영상 신청: 하루 한도 안내 · 신청 완료 카드 ===== */
+.collab-limit-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+  font-weight: 700;
+}
+.collab-limit-note.is-full { color: var(--danger); }
+.collab-limit-msg {
+  display: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--danger-bg);
+  border: 1px solid rgba(201, 28, 28, 0.22);
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+}
+.collab-limit-msg.show { display: block; }
+#collabDoneView {
+  padding: 18px 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  justify-items: center;
+}
+.collab-done-check {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 8px 20px rgba(34, 84, 61, 0.28);
+  animation: collabPop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes collabPop {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.collab-done-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 800;
+}
+.collab-done-title {
+  margin: 0;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 23px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.collab-done-sub {
+  margin: -4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.collab-done-summary {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+.collab-done-row { display: grid; gap: 2px; }
+.collab-done-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.collab-done-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  word-break: break-word;
+}
+.collab-done-usage {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--green);
+}
+.collab-done-again {
+  border: 0;
+  background: none;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font-family: inherit;
+}
 .upload-actions { display: grid; gap: 8px; }
 .btn-ghost {
   display: flex;
@@ -3547,6 +3664,20 @@ const EP_I18N = {
   ca_note_preview: { ko: "※ 신청 내역은 이 브라우저에만 저장돼요.", en: "※ Requests are saved only in this browser." },
   ca_note_live: { ko: "※ 신청하면 관리자 확인 후 8초 영상을 만들어 드려요.", en: "※ Once you apply, we'll review it and make your 8-second video." },
   ca_submit: { ko: "합동 영상 신청하기", en: "Request a Collab Video" },
+  ca_daily_note: { ko: "하루에 3번까지 신청할 수 있어요. (오늘 {0} / {1}건)", en: "Up to 3 requests per day. ({0} / {1} today)" },
+  ca_daily_note_admin: { ko: "하루에 3번까지 신청할 수 있어요. (오늘 {0} / {1}건 · 관리자는 한도 없음)", en: "Up to 3 requests per day. ({0} / {1} today · no limit for admins)" },
+  ca_limit_reached: { ko: "오늘 신청 한도(3건)를 모두 사용했어요! 내일 다시 신청해 주세요.", en: "You've used all 3 requests for today! Please come back tomorrow." },
+  ca_dup_blocked: { ko: "이미 같은 내용으로 신청하셨어요! 관리자 탭에서 확인해 주세요.", en: "You've already requested the same thing! Please check the Admin tab." },
+  ca_done_badge: { ko: "✅ 신청 완료!", en: "✅ Request sent!" },
+  ca_done_title: { ko: "합동 영상 신청이 완료됐어요!", en: "Your collab video request is complete!" },
+  ca_done_sub: { ko: "관리자 확인 후 8초 합동 영상을 만들어 드려요.", en: "We'll review it and make your 8-second collab video." },
+  ca_done_label_mine: { ko: "내 앵무새", en: "My parrot" },
+  ca_done_label_friend: { ko: "함께 찍을 친구", en: "Friend" },
+  ca_done_label_dialogue: { ko: "하고 싶은 대사", en: "Dialogue" },
+  ca_done_usage: { ko: "오늘 {0} / {1}건 사용", en: "{0} / {1} used today" },
+  ca_done_usage_admin: { ko: "오늘 {0} / {1}건 사용 · 관리자는 한도 없음", en: "{0} / {1} used today · no limit for admins" },
+  ca_done_close: { ko: "닫기", en: "Close" },
+  ca_done_again: { ko: "다른 영상 신청하기", en: "Request another video" },
   msg_login_like: { ko: "좋아요를 누르려면 먼저 로그인해 주세요.", en: "Please sign in to like." },
   msg_like_fail: { ko: "좋아요를 저장하지 못했어요.", en: "Couldn't save your like." },
   confirm_del_comment: { ko: "이 댓글을 삭제할까요?", en: "Delete this comment?" },
@@ -4057,6 +4188,8 @@ const UPLOAD_RETRY_QUALITY = 0.68; // 300KB 초과 시 2차 품질
 const UPLOAD_MAX_BYTES = 300 * 1024; // 300KB
 const DAILY_PHOTO_LIMIT = 5;
 const DAILY_BOARD_LIMIT = 10;
+const DAILY_COLLAB_LIMIT = 3; // 합동 영상 신청 하루 한도 (KST 자정 기준, 관리자 예외)
+const COLLAB_DUP_WINDOW_MS = 10 * 60 * 1000; // 같은 내용을 최근 10분 안에 다시 신청해도 중복으로 막음
 
 const POSTS = [
   {
@@ -6732,7 +6865,7 @@ function myTodayCount(kind) {
   if (!EP_STATE.user) return 0;
   const uid = EP_STATE.user.id;
   const start = startOfTodayKSTMs();
-  const rows = kind === "photos" ? EP_STATE.db.photos : EP_STATE.db.boardPosts;
+  const rows = kind === "photos" ? EP_STATE.db.photos : kind === "boardPosts" ? EP_STATE.db.boardPosts : (EP_STATE.db.collabRequests || []);
   let n = 0;
   for (const r of rows) {
     if (!r || r.user_id !== uid) continue;
@@ -6773,6 +6906,12 @@ function refreshAllViews() {
   if (typeof boardDetailModal !== "undefined" && boardDetailModal.classList.contains("open") && activeBoardId) {
     updateBdLike(activeBoardId);
     renderBoardComments(activeBoardId);
+  }
+  const collabModalEl = document.getElementById("collabApplyModal");
+  const collabFormEl = document.getElementById("collabFormView");
+  if (typeof refreshCollabLimit === "function" && collabModalEl && collabModalEl.classList.contains("open") &&
+      collabFormEl && collabFormEl.style.display !== "none" && !collabSubmitBusy) {
+    refreshCollabLimit();
   }
 }
 
@@ -7409,16 +7548,162 @@ collabApplyModal.innerHTML = `
       </div>
       <p id="collabFormMsg" style="margin:0; font-size:13px; display:none;"></p>
       <p id="collabApiNote" style="margin:0; font-size:12px; color:var(--muted); text-align:center;" data-i18n="ca_note_preview">※ 신청 내역은 이 브라우저에만 저장돼요.</p>
+      <p class="collab-limit-note" id="collabLimitNote"></p>
+      <p class="collab-limit-msg" id="collabLimitMsg" role="alert"></p>
       <button class="btn-full" type="submit" data-i18n="ca_submit">합동 영상 신청하기</button>
     </form>
+    <div id="collabDoneView" style="display:none;" aria-live="polite">
+      <div class="collab-done-check" aria-hidden="true">✓</div>
+      <div class="collab-done-badge" data-i18n="ca_done_badge">✅ 신청 완료!</div>
+      <h3 class="collab-done-title" data-i18n="ca_done_title">합동 영상 신청이 완료됐어요!</h3>
+      <p class="collab-done-sub" data-i18n="ca_done_sub">관리자 확인 후 8초 합동 영상을 만들어 드려요.</p>
+      <div class="collab-done-summary" id="collabDoneSummary"></div>
+      <p class="collab-done-usage" id="collabDoneUsage"></p>
+      <button class="btn-full" type="button" id="collabDoneCloseBtn" data-i18n="ca_done_close">닫기</button>
+      <button class="collab-done-again" type="button" id="collabDoneAgainBtn" data-i18n="ca_done_again">다른 영상 신청하기</button>
+    </div>
   </div>`;
 document.body.appendChild(collabApplyModal);
+
+/* ===== 합동 영상 신청: 하루 3건 한도 · 중복 방지 · 신청 완료 카드 ===== */
+let collabTodayCount = 0;
+let collabSubmitBusy = false;
+let collabDoneInfo = null;
+
+function loadLocalCollabRequests() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(LOCAL_COLLAB_REQ_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function collabIsAdminLike() {
+  return EP_STATE.live ? !!EP_STATE.isAdmin : getAuthRole() === "admin";
+}
+function normalizeCollabDialogue(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+function localCollabUsedToday() {
+  const start = startOfTodayKSTMs();
+  let n = 0;
+  for (const r of loadLocalCollabRequests()) {
+    const t = r && r.createdAt ? new Date(r.createdAt).getTime() : 0;
+    if (t && t >= start) n += 1;
+  }
+  return n;
+}
+async function fetchCollabTodayCount() {
+  if (!EP_STATE.live) return localCollabUsedToday();
+  let serverCount = 0;
+  try {
+    if (window.EP_SUPABASE && typeof window.EP_SUPABASE.countMyToday === "function") {
+      serverCount = await window.EP_SUPABASE.countMyToday("collab_requests");
+    }
+  } catch (e) {}
+  return Math.max(Number(serverCount) || 0, myTodayCount("collabRequests"));
+}
+function findDuplicateCollabRequest(mineId, friendId, dialogue) {
+  const norm = normalizeCollabDialogue(dialogue);
+  const now = Date.now();
+  if (EP_STATE.live) {
+    const uid = EP_STATE.user ? EP_STATE.user.id : null;
+    for (const r of (EP_STATE.db.collabRequests || [])) {
+      if (!r) continue;
+      if (uid && r.user_id && r.user_id !== uid) continue;
+      if (String(r.my_passport_id) !== String(mineId) || String(r.target_passport_id) !== String(friendId)) continue;
+      if (normalizeCollabDialogue(r.dialogue) !== norm) continue;
+      const t = r.created_at ? new Date(r.created_at).getTime() : 0;
+      if (r.status === "pending" || (t && now - t <= COLLAB_DUP_WINDOW_MS)) return r;
+    }
+    return null;
+  }
+  for (const r of loadLocalCollabRequests()) {
+    if (String(r.mine) !== String(mineId) || String(r.friend) !== String(friendId)) continue;
+    if (normalizeCollabDialogue(r.dialogue) !== norm) continue;
+    const t = r.createdAt ? new Date(r.createdAt).getTime() : 0;
+    if (t && now - t <= COLLAB_DUP_WINDOW_MS) return r;
+  }
+  return null;
+}
+function refreshCollabLimitUI() {
+  const formView = document.getElementById("collabFormView");
+  const noteEl = document.getElementById("collabLimitNote");
+  const limitMsg = document.getElementById("collabLimitMsg");
+  const friendSel = document.getElementById("collabFriendPassport");
+  const submitBtn = formView ? formView.querySelector('button[type="submit"]') : null;
+  const admin = collabIsAdminLike();
+  const used = collabTodayCount;
+  const atLimit = !admin && used >= DAILY_COLLAB_LIMIT;
+  if (noteEl) {
+    noteEl.textContent = admin
+      ? T("ca_daily_note_admin", used, DAILY_COLLAB_LIMIT)
+      : T("ca_daily_note", used, DAILY_COLLAB_LIMIT);
+    noteEl.classList.toggle("is-full", atLimit);
+  }
+  if (limitMsg) {
+    limitMsg.textContent = atLimit ? T("ca_limit_reached") : "";
+    limitMsg.classList.toggle("show", atLimit);
+  }
+  const hasFriends = !!(friendSel && friendSel.options.length > 0);
+  if (submitBtn) submitBtn.disabled = !hasFriends || atLimit || collabSubmitBusy;
+}
+async function refreshCollabLimit() {
+  const formView = document.getElementById("collabFormView");
+  const submitBtn = formView ? formView.querySelector('button[type="submit"]') : null;
+  if (submitBtn) submitBtn.disabled = true; // 오늘 사용량을 확인하는 동안에는 잠시 엄어 둠
+  collabTodayCount = await fetchCollabTodayCount();
+  refreshCollabLimitUI();
+  return collabTodayCount;
+}
+function renderCollabDoneView() {
+  const info = collabDoneInfo;
+  if (!info) return;
+  const summaryEl = document.getElementById("collabDoneSummary");
+  const usageEl = document.getElementById("collabDoneUsage");
+  if (summaryEl) {
+    summaryEl.innerHTML =
+      '<div class="collab-done-row"><span class="collab-done-label">' + escapeHtml(T("ca_done_label_mine")) + '</span><span class="collab-done-value">' + escapeHtml(info.mineLabel) + '</span></div>' +
+      '<div class="collab-done-row"><span class="collab-done-label">' + escapeHtml(T("ca_done_label_friend")) + '</span><span class="collab-done-value">' + escapeHtml(info.friendLabel) + '</span></div>' +
+      '<div class="collab-done-row"><span class="collab-done-label">' + escapeHtml(T("ca_done_label_dialogue")) + '</span><span class="collab-done-value">“' + escapeHtml(info.dialogue) + '”</span></div>';
+  }
+  if (usageEl) {
+    usageEl.textContent = collabIsAdminLike()
+      ? T("ca_done_usage_admin", info.used, DAILY_COLLAB_LIMIT)
+      : T("ca_done_usage", info.used, DAILY_COLLAB_LIMIT);
+  }
+}
+function showCollabDoneView(info) {
+  collabDoneInfo = info;
+  const noView = document.getElementById("collabNoPassportView");
+  const formView = document.getElementById("collabFormView");
+  const doneView = document.getElementById("collabDoneView");
+  if (noView) noView.style.display = "none";
+  if (formView) formView.style.display = "none";
+  if (doneView) doneView.style.display = "grid";
+  renderCollabDoneView();
+  const card = document.querySelector("#collabApplyModal .upload-card");
+  if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: "start" }); } catch (e) {} }
+}
+function hideCollabDoneView() {
+  const doneView = document.getElementById("collabDoneView");
+  if (doneView) doneView.style.display = "none";
+}
+function resetCollabForm() {
+  const formView = document.getElementById("collabFormView");
+  const msgEl = document.getElementById("collabFormMsg");
+  const dlg = document.getElementById("collabDialogue");
+  hideCollabDoneView();
+  if (dlg) dlg.value = "";
+  if (msgEl) { msgEl.style.display = "none"; msgEl.textContent = ""; }
+  if (formView) formView.style.display = "grid";
+  refreshCollabLimit();
+}
 
 function openCollabApplyModal() {
   const noView = document.getElementById("collabNoPassportView");
   const formView = document.getElementById("collabFormView");
   const msgEl = document.getElementById("collabFormMsg");
   const noteEl = document.getElementById("collabApiNote");
+  hideCollabDoneView();
   msgEl.style.display = "none";
   msgEl.textContent = "";
   const mySel = document.getElementById("collabMyPassport");
@@ -7454,16 +7739,13 @@ function openCollabApplyModal() {
       opt.textContent = passportOptionText(p);
       frSel.appendChild(opt);
     }
-    const submitBtn = formView.querySelector('button[type="submit"]');
     if (!friends.length) {
       msgEl.style.color = "var(--danger)";
       msgEl.textContent = T("ca_no_friends");
       msgEl.style.display = "block";
-      if (submitBtn) submitBtn.disabled = true;
-    } else if (submitBtn) {
-      submitBtn.disabled = false;
     }
     collabApplyModal.classList.add("open");
+    refreshCollabLimit();
     return;
   }
 
@@ -7477,8 +7759,6 @@ function openCollabApplyModal() {
   } else {
     noView.style.display = "none";
     formView.style.display = "grid";
-    const submitBtn = formView.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = false;
     const allChoices = [
       { id: "NO001", label: T("ca_label_angster"), aiConsent: true },
       ...approvedMine.map((p) => ({ id: p.id, label: p.noLabel + " " + p.name + (p.breedAge ? " · " + p.breedAge : ""), aiConsent: p.aiConsent !== false }))
@@ -7501,6 +7781,7 @@ function openCollabApplyModal() {
       opt.textContent = item.label;
       frSel.appendChild(opt);
     }
+    refreshCollabLimit();
   }
   collabApplyModal.classList.add("open");
 }
@@ -7518,16 +7799,45 @@ document.getElementById("goToPassportFromCollab").addEventListener("click", () =
   setTab("friends");
   document.getElementById("openUploadBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
 });
+document.getElementById("collabDoneCloseBtn").addEventListener("click", () => {
+  collabApplyModal.classList.remove("open");
+});
+document.getElementById("collabDoneAgainBtn").addEventListener("click", () => {
+  resetCollabForm();
+});
 document.getElementById("collabFormView").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const mine = document.getElementById("collabMyPassport").value;
-  const friend = document.getElementById("collabFriendPassport").value;
+  if (collabSubmitBusy) return;
+  const mySelEl = document.getElementById("collabMyPassport");
+  const frSelEl = document.getElementById("collabFriendPassport");
+  const mine = mySelEl.value;
+  const friend = frSelEl.value;
   const dialogue = document.getElementById("collabDialogue").value.trim();
   const msgEl = document.getElementById("collabFormMsg");
-  if (!dialogue) {
-    msgEl.style.color = "var(--danger)";
-    msgEl.textContent = T("ca_err_need_dialogue");
+  const showMsg = (text, color) => {
+    msgEl.style.color = color;
+    msgEl.textContent = text;
     msgEl.style.display = "block";
+  };
+  const mineLabel = mySelEl.options[mySelEl.selectedIndex] ? mySelEl.options[mySelEl.selectedIndex].textContent : mine;
+  const friendLabel = frSelEl.options[frSelEl.selectedIndex] ? frSelEl.options[frSelEl.selectedIndex].textContent : friend;
+
+  msgEl.style.display = "none";
+  msgEl.textContent = "";
+
+  if (!dialogue) {
+    showMsg(T("ca_err_need_dialogue"), "var(--danger)");
+    return;
+  }
+
+  /* ===== 하루 한도(3건·KST·관리자 예외) · 같은 내용 중복 방지 ===== */
+  if (!collabIsAdminLike() && collabTodayCount >= DAILY_COLLAB_LIMIT) {
+    showMsg(T("ca_limit_reached"), "var(--danger)");
+    refreshCollabLimitUI();
+    return;
+  }
+  if (findDuplicateCollabRequest(mine, friend, dialogue)) {
+    showMsg(T("ca_dup_blocked"), "var(--danger)");
     return;
   }
 
@@ -7535,42 +7845,45 @@ document.getElementById("collabFormView").addEventListener("submit", async (e) =
   if (EP_STATE.live) {
     if (!EP_STATE.session) { promptLogin(T("msg_login_collab")); return; }
     if (!mine || !friend) {
-      msgEl.style.color = "var(--danger)";
-      msgEl.textContent = T("ca_err_choose");
-      msgEl.style.display = "block";
+      showMsg(T("ca_err_choose"), "var(--danger)");
       return;
     }
+    collabSubmitBusy = true;
     const submitBtn = document.querySelector('#collabFormView button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
-    const res = await window.EP_SUPABASE.createCollabRequest({
-      my_passport_id: mine,
-      target_passport_id: friend,
-      dialogue: dialogue.slice(0, 80)
-    });
-    if (submitBtn) submitBtn.disabled = false;
+    let res = null;
+    try {
+      res = await window.EP_SUPABASE.createCollabRequest({
+        my_passport_id: mine,
+        target_passport_id: friend,
+        dialogue: dialogue.slice(0, 80)
+      });
+    } finally {
+      collabSubmitBusy = false;
+    }
     if (!res || !res.ok) {
-      msgEl.style.color = "var(--danger)";
-      msgEl.textContent = (res && res.message) || T("ca_err_save");
-      msgEl.style.display = "block";
+      if (res && res.limitReached) collabTodayCount = DAILY_COLLAB_LIMIT;
+      showMsg((res && res.message) || T("ca_err_save"), "var(--danger)");
+      refreshCollabLimitUI();
       return;
     }
+    const used = await fetchCollabTodayCount();
+    collabTodayCount = used;
     document.getElementById("collabDialogue").value = "";
-    msgEl.style.color = "var(--green)";
-    msgEl.textContent = T("ca_done_live");
-    msgEl.style.display = "block";
+    showCollabDoneView({ mineLabel, friendLabel, dialogue: dialogue.slice(0, 80), used });
     return;
   }
 
   /* ===== 오프라인 모드 ===== */
   try {
-    const reqs = JSON.parse(localStorage.getItem(LOCAL_COLLAB_REQ_KEY) || "[]");
+    const reqs = loadLocalCollabRequests();
     reqs.unshift({ id: "req-" + Date.now(), mine, friend, dialogue, createdAt: new Date().toISOString() });
     localStorage.setItem(LOCAL_COLLAB_REQ_KEY, JSON.stringify(reqs));
   } catch {}
   document.getElementById("collabDialogue").value = "";
-  msgEl.style.color = "var(--green)";
-  msgEl.textContent = T("ca_done_preview");
-  msgEl.style.display = "block";
+  const usedLocal = localCollabUsedToday();
+  collabTodayCount = usedLocal;
+  showCollabDoneView({ mineLabel, friendLabel, dialogue, used: usedLocal });
 });
 
 try {
@@ -7634,6 +7947,13 @@ function refreshOpenModalsLang() {
   updatePhotoUploadSub();
   if (photoUploadModal.classList.contains("open") && photoPassportChoices.length) {
     setPhotoPassportChoices(photoPassportChoices.slice(), getPhotoPassportChoice(), photoPassportChoicesLive);
+  }
+  if (typeof refreshCollabLimitUI === "function") {
+    const collabModalEl = document.getElementById("collabApplyModal");
+    if (collabModalEl && collabModalEl.classList.contains("open")) {
+      refreshCollabLimitUI();
+      renderCollabDoneView();
+    }
   }
 }
 
@@ -12182,6 +12502,6 @@ applyLanguage();
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase/client.js?v=5"></script>
+<script src="supabase/client.js?v=6"></script>
 </body>
 </html>

@@ -17,6 +17,12 @@
   const DAILY_PHOTO_MSG_EN = "You've uploaded all 5 photos for today! Please come back tomorrow.";
   const DAILY_BOARD_MSG = "오늘은 게시판 글을 10개까지 다 쓰셨어요! 내일 다시 올려 주세요.";
   const DAILY_BOARD_MSG_EN = "You've written all 10 board posts for today! Please come back tomorrow.";
+  const DAILY_COLLAB_LIMIT = 3; // 1인 하루 합동 영상 신청 한도 (KST 자정 기준, 관리자 예외)
+  const DAILY_COLLAB_MSG = "오늘 신청 한도(3건)를 모두 사용했어요! 내일 다시 신청해 주세요.";
+  const DAILY_COLLAB_MSG_EN = "You've used all 3 requests for today! Please come back tomorrow.";
+  const COLLAB_DUP_MSG = "이미 같은 내용으로 신청하셨어요! 관리자 탭에서 확인해 주세요.";
+  const COLLAB_DUP_MSG_EN = "You've already requested the same thing! Please check the Admin tab.";
+  const COLLAB_DUP_WINDOW_MS = 10 * 60 * 1000; // 최근 10분 안의 같은 신청도 중복으로 간주
 
   /* Language helper — follows the site-wide language toggle (window.EP_LANG set by index.html) */
   function L(ko, en) {
@@ -500,14 +506,51 @@
   }
 
   /* ----- collab requests ----- */
+  function normalizeCollabDialogue(s) {
+    return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+  /* 같은 (내 패스포트, 친구 패스포트, 정규화한 대사) 신청이 이미 대기 중이거나 최근 몇 분 안에 들어와 있으면 그 행을 돌려줌 */
+  async function findDuplicateCollabRequest(userId, myPassportId, targetPassportId, dialogue) {
+    try {
+      const { data, error } = await client
+        .from("collab_requests")
+        .select("id, my_passport_id, target_passport_id, dialogue, status, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) {
+        console.warn("[EveryParrot] findDuplicateCollabRequest failed:", error.message || error);
+        return null;
+      }
+      const norm = normalizeCollabDialogue(dialogue);
+      const now = Date.now();
+      for (const r of (Array.isArray(data) ? data : [])) {
+        if (String(r.my_passport_id) !== String(myPassportId) || String(r.target_passport_id) !== String(targetPassportId)) continue;
+        if (normalizeCollabDialogue(r.dialogue) !== norm) continue;
+        const t = r.created_at ? new Date(r.created_at).getTime() : 0;
+        if (r.status === "pending" || (t && now - t <= COLLAB_DUP_WINDOW_MS)) return r;
+      }
+      return null;
+    } catch (e) {
+      console.warn("[EveryParrot] findDuplicateCollabRequest error:", e);
+      return null;
+    }
+  }
   async function createCollabRequest(fields) {
     const user = requireUser();
     if (!user) return { ok: false, message: L("로그인이 필요해요.", "Please sign in.") };
+    const dialogue = String(fields.dialogue || "").trim();
+    if (!state.isAdmin) {
+      const today = await countMyToday("collab_requests");
+      if (today >= DAILY_COLLAB_LIMIT) return { ok: false, limitReached: true, message: L(DAILY_COLLAB_MSG, DAILY_COLLAB_MSG_EN) };
+    }
+    const dup = await findDuplicateCollabRequest(user.id, fields.my_passport_id, fields.target_passport_id, dialogue);
+    if (dup) return { ok: false, duplicate: true, message: L(COLLAB_DUP_MSG, COLLAB_DUP_MSG_EN), existing: dup };
     const row = {
       user_id: user.id,
       my_passport_id: fields.my_passport_id,
       target_passport_id: fields.target_passport_id,
-      dialogue: fields.dialogue || "",
+      dialogue: dialogue,
       youtube_url: fields.youtube_url || "",
       status: "pending",
     };

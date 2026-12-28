@@ -82,8 +82,9 @@ grant execute on function public.get_care_leaderboard(text, integer) to anon, au
 - **하루 한도 (KST 자정 기준, 관리자 `is_admin() === true`는 예외)**
   - `public.photos`: **1인 하루 5장** — 초과 시 "오늘은 사진을 5장까지 다 올리셨어요! 내일 다시 올려 주세요."
   - `public.board_posts`: **1인 하루 10개** — 초과 시 "오늘은 게시판 글을 10개까지 다 쓰셨어요! 내일 다시 올려 주세요."
-  - 클라이언트(`countMyToday`)와 서버(`createPhoto`/`createBoardPost` 내부 `count=exact` head 쿼리, `created_at >= startOfTodayKST`) 둘 다에서 검사
-  - 안내 문구: `#photoUploadModal` "하루 최대 5장까지 올릴 수 있어요. 사진은 가볍게 자동 최적화(최대 1280px)되어 저장돼요. · 오늘 N/5장 사용", `#boardWriteModal` "하루 최대 10개까지 글을 작성할 수 있어요. · 오늘 N/10개 사용", `#uploadModal` "사진은 보기 좋게 자동 최적화(최대 1280px)되어 저장돼요."
+  - `public.collab_requests`: **1인 하루 3건** (2026-12-28 추가) — 초과 시 "오늘 신청 한도(3건)를 모두 사용했어요! 내일 다시 신청해 주세요." · 같은 `(my_passport_id, target_passport_id, 정규화한 dialogue)`가 이미 대기 중이거나 최근 10분 안에 신청됐으면 "이미 같은 내용으로 신청하셨어요! 관리자 탭에서 확인해 주세요."로 차단
+  - 클라이언트(`countMyToday`)와 서버(`createPhoto`/`createBoardPost`/`createCollabRequest` 내부 `count=exact` head 쿼리, `created_at >= startOfTodayKST`) 둘 다에서 검사
+  - 안내 문구: `#photoUploadModal` "하루 최대 5장까지 올릴 수 있어요. 사진은 가볍게 자동 최적화(최대 1280px)되어 저장돼요. · 오늘 N/5장 사용", `#boardWriteModal` "하루 최대 10개까지 글을 작성할 수 있어요. · 오늘 N/10개 사용", `#uploadModal` "사진은 보기 좋게 자동 최적화(최대 1280px)되어 저장돼요.", `#collabApplyModal` "하루에 3번까지 신청할 수 있어요. (오늘 N / 3건)" + 신청 성공 시 `#collabDoneView` 완료 카드(큰 ✓ · 두 앵무새 이름 · 대사 · 오늘 N / 3건 사용 · 닫기 / 다른 영상 신청하기)
 
 ## OAuth 연결 상태
 - **Google OAuth**: **활성화 완료 (`Enabled`) · 프로덕션 게시됨** (모든 구글 계정 로그인 가능)
