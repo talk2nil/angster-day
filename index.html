@@ -878,6 +878,28 @@ html, body {
     color: #FF8E8E;
   }
 }
+/* 바로 발생하는 안내 토스트 (로그인 필요 등) */
+.site-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  max-width: calc(100vw - 32px);
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: rgba(35, 30, 24, 0.92);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 200;
+}
+.site-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .queue-note {
   margin-top: 18px;
@@ -1974,8 +1996,25 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-size: 12px;
   color: var(--muted);
+}
+.board-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.board-foot .bd-comment-count {
+  font-size: 12px;
+  font-weight: 700;
+}
+.board-foot .like-btn {
+  min-width: auto;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 .board-cat-select {
   width: 100%;
@@ -3687,6 +3726,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
     </div>
   </div>
 </div>
+<div class="site-toast" id="siteToast" role="status" aria-live="polite"></div>
 
 <script src="vendor/qrcode.min.js"></script>
 <script>
@@ -4017,6 +4057,7 @@ const EP_I18N = {
   ca_done_close: { ko: "닫기", en: "Close" },
   ca_done_again: { ko: "다른 영상 신청하기", en: "Request another video" },
   msg_login_like: { ko: "좋아요를 누르려면 먼저 로그인해 주세요.", en: "Please sign in to like." },
+  msg_login_like_board: { ko: "로그인이 필요합니다.", en: "Please sign in to like posts." },
   msg_like_fail: { ko: "좋아요를 저장하지 못했어요.", en: "Couldn't save your like." },
   confirm_del_comment: { ko: "이 댓글을 삭제할까요?", en: "Delete this comment?" },
   msg_comment_del_fail: { ko: "댓글을 삭제하지 못했어요.", en: "Couldn't delete the comment." },
@@ -5029,7 +5070,8 @@ function getLikeInfo(type, id) {
   return { count: liked ? 1 : 0, mine: liked };
 }
 
-/* ===== 좋아요 토글: 중복 탭 경합 방지 + 반환 후 최신 상태로 UI 갱신 ===== */
+/* ===== 좋아요: 게시판 하트 = 1인 1하트(취소 없음, +1만) · 갤러리 하트 = 토글 =====
+   중복 탭 경합 방지(LIKE_PENDING) + 반환 후 최신 상태로 UI 갱신 */
 const LIKE_PENDING = new Set();
 function likePendingKey(type, id) { return String(type) + ":" + String(id); }
 function setLikeBusy(type, id, busy) {
@@ -5042,23 +5084,32 @@ function setLikeBusy(type, id, busy) {
   };
   if (type === "board") {
     if (String(activeBoardId) === String(id)) mark(document.getElementById("bdLikeBtn"));
+    document.querySelectorAll(".board-card .like-btn[data-bd-like]").forEach((btn) => {
+      if (btn.getAttribute("data-bd-like") === String(id)) mark(btn);
+    });
   } else if (activePostId && String(activePostTargetId) === String(id) && String(activePostType) === String(type)) {
     mark(document.getElementById("modalLike"));
   }
 }
 
 async function toggleLike(type, id) {
+  const isBoard = type === "board"; /* 게시판 = 1인 1하트(한 방향, 취소 없음) */
   if (EP_STATE.live) {
-    if (!EP_STATE.session) { promptLogin(T("msg_login_like")); return; }
+    if (!EP_STATE.session) {
+      if (isBoard) showSiteToast(T("msg_login_like_board"));
+      else promptLogin(T("msg_login_like"));
+      return;
+    }
     const key = likePendingKey(type, id);
     if (LIKE_PENDING.has(key)) return; /* 처리 중 중복 탭 무시 (중복 INSERT 409·요청 경합 방지) */
+    const info = getLikeInfo(type, id);
+    if (isBoard && info.mine) return; /* 이미 누른 게시판 하트는 취소하지 않아요 */
     setLikeBusy(type, id, true);
     try {
-      const info = getLikeInfo(type, id);
-      const res = await window.EP_SUPABASE.setLike({ target_type: type, target_id: String(id), like: !info.mine });
+      const res = await window.EP_SUPABASE.setLike({ target_type: type, target_id: String(id), like: isBoard ? true : !info.mine });
       if (!res || !res.ok) { alert((res && res.message) || T("msg_like_fail")); return; }
       /* setLike는 afterWrite → loadAll → notifyApp을 마친 뒤 반환하므로 EP_STATE.db는 최신 상태 */
-      if (type === "board") {
+      if (isBoard) {
         if (activeBoardId === id) updateBdLike(id);
         renderBoard();
       } else {
@@ -5070,9 +5121,13 @@ async function toggleLike(type, id) {
     }
     return;
   }
-  const next = !isLiked(id);
+  const next = isBoard ? true : !isLiked(id);
   try { localStorage.setItem("like_" + id, next ? "1" : "0"); } catch {}
   renderGallery();
+  if (isBoard) {
+    renderBoard();
+    if (activeBoardId && String(activeBoardId) === String(id)) updateBdLike(id);
+  }
   if (activePostId === id) updateModalLike();
 }
 
@@ -6953,6 +7008,16 @@ function openLoginModal(promptMessage) {
 }
 function promptLogin(message) { openLoginModal(message); }
 function closeLoginModal() { loginModal.classList.remove("open"); }
+/* 🔔 화면 아래 잠깐 보여 주는 안내 토스트 (로그인이 필요합니다 등) */
+let siteToastTimer = 0;
+function showSiteToast(message) {
+  const el = document.getElementById("siteToast");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(siteToastTimer);
+  siteToastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
 document.getElementById("loginClose").addEventListener("click", closeLoginModal);
 document.getElementById("loginCancelBtn").addEventListener("click", closeLoginModal);
 loginModal.addEventListener("click", (e) => { if (e.target === loginModal) closeLoginModal(); });
@@ -8207,9 +8272,10 @@ function renderBoard() {
     const post = boardPostView(raw);
     const likeInfo = getLikeInfo("board", raw.id);
     const cCount = getPostComments("board", raw.id).length;
-    const card = document.createElement("button");
-    card.type = "button";
+    const card = document.createElement("div");
     card.className = "board-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
     const catCls = raw.category === "공지" ? "board-cat notice" : "board-cat";
     card.innerHTML = `
       <div class="board-top">
@@ -8220,7 +8286,10 @@ function renderBoard() {
       <p class="board-preview"></p>
       <div class="board-foot">
         <span class="bd-author-label"></span>
-        <span>💬 ${cCount} · ${likeInfo.mine ? "♥" : "♡"} ${likeInfo.count}</span>
+        <span class="board-foot-right">
+          <span class="bd-comment-count">💬 ${cCount}</span>
+          <button class="like-btn${likeInfo.mine ? " liked" : ""}" type="button" data-bd-like="${escapeHtml(String(raw.id))}" aria-label="${escapeHtml(T("aria_like", post.title || ""))}" aria-pressed="${likeInfo.mine ? "true" : "false"}">${likeInfo.mine ? "♥" : "♡"} ${likeInfo.count}</button>
+        </span>
       </div>`;
     card.querySelector("." + (raw.category === "공지" ? "notice" : "board-cat")).textContent = post.viewCategory;
     card.querySelector(".board-meta").textContent = raw.date;
@@ -8228,6 +8297,17 @@ function renderBoard() {
     card.querySelector(".board-preview").textContent = post.body;
     card.querySelector(".bd-author-label").textContent = post.author || T("guest");
     card.addEventListener("click", () => openBoardDetail(raw));
+    card.addEventListener("keydown", (e) => {
+      if (e.target !== card) return; /* 카드 안 하트 버튼의 키 입력은 따로 처리 */
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBoardDetail(raw); }
+    });
+    const cardLikeBtn = card.querySelector(".board-foot .like-btn");
+    if (cardLikeBtn) {
+      cardLikeBtn.addEventListener("click", (e) => {
+        e.stopPropagation(); /* 카드 상세 팝업을 열지 않고 바로 하트 +1 */
+        toggleLike("board", raw.id);
+      });
+    }
     listEl.appendChild(card);
   }
   const writeBtn = document.getElementById("openBoardWriteBtn");
@@ -8354,10 +8434,7 @@ boardDetailModal.addEventListener("click", (e) => {
 });
 document.getElementById("bdLikeBtn").addEventListener("click", () => {
   if (!activeBoardId) return;
-  if (EP_STATE.live) { toggleLike("board", activeBoardId); return; }
   toggleLike("board", activeBoardId);
-  updateBdLike(activeBoardId);
-  renderBoard();
 });
 document.getElementById("bdShareBtn").addEventListener("click", () => {
   const rawPost = loadBoardPosts().find((p) => p.id === activeBoardId);
