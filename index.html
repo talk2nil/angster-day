@@ -3597,7 +3597,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <button class="btn-full" type="button" id="openUploadBtn">NO. 002 패스포트 발급하기</button>
         <button class="btn-outline" type="button" id="openPhotoUploadBtn" style="display:none;">내 앵무새 사진 올리기</button>
       </div>
-      <p class="info-lead" style="margin:10px 0 0; font-size:12px; text-align:center;" id="previewCounterNote">※ 로그인 후 패스포트·사진을 신청하면 관리자 승인 뒤 사진첩과 패스포트에 공개돼요.</p>
+      <p class="info-lead" style="margin:10px 0 0; font-size:12px; text-align:center;" id="previewCounterNote">※ 로그인 후 신청할 수 있어요. 패스포트는 관리자 승인 뒤 공개되고, 사진은 사진첩에 바로 공개돼요.</p>
     </article>
 
     <div class="passport-grid" id="passportGrid" aria-label="앵무새 패스포트 목록" data-i18n-aria-label="passport_grid_label">
@@ -3811,7 +3811,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <div class="upload-head">
       <div>
         <h2 class="upload-title" id="uploadTitle" data-i18n="upload_title">내 앵무새 패스포트 만들기</h2>
-        <p class="upload-sub" data-i18n="upload_sub">사진과 소개를 올리면 확인 후 패스포트를 발급해 드려요.</p>
+        <p class="upload-sub" data-i18n="upload_sub">사진과 소개를 올리면 패스포트는 관리자 승인 뒤 공개되고, 첫 사진은 사진첩에 바로 공개돼요.</p>
       </div>
       <button class="upload-close" id="uploadClose" type="button" aria-label="닫기" data-i18n-aria-label="close">×</button>
     </div>
@@ -4200,7 +4200,7 @@ const EP_I18N = {
   comment_submit: { ko: "등록", en: "Post" },
   char_count: { ko: "{0}/30자", en: "{0}/30" },
   upload_title: { ko: "내 앵무새 패스포트 만들기", en: "Create Parrot Passport" },
-  upload_sub: { ko: "사진과 소개를 올리면 확인 후 패스포트를 발급해 드려요.", en: "Add a photo and short intro — we'll issue your passport after review." },
+  upload_sub: { ko: "사진과 소개를 올리면 패스포트는 관리자 승인 뒤 공개되고, 첫 사진은 사진첩에 바로 공개돼요.", en: "Add a photo and short intro — your passport appears after admin approval, and your first photo goes live in the gallery right away." },
   f_pet_name: { ko: "앵무새 이름", en: "Parrot Name" },
   ph_pet_name: { ko: "예: 앵스터", en: "e.g. Angster" },
   f_pet_breed: { ko: "품종 / 나이", en: "Species / Age" },
@@ -4389,7 +4389,7 @@ const EP_I18N = {
   issue_passport_live: { ko: "{0} 패스포트 발급하기", en: "Issue Passport {0}" },
   issue_passport_preview: { ko: "{0} 패스포트 발급하기", en: "Issue Passport {0}" },
   my_photo_upload_preview: { ko: "내 앵무새 사진 올리기", en: "+ Add Photo" },
-  preview_counter_live: { ko: "※ 로그인 후 패스포트·사진을 신청하면 관리자 승인 뒤 사진첩과 패스포트에 공개돼요.", en: "※ After signing in, passports and photos you submit appear in the gallery and passport list once an admin approves them." },
+  preview_counter_live: { ko: "※ 로그인 후 신청할 수 있어요. 패스포트는 관리자 승인 뒤 공개되고, 사진은 사진첩에 바로 공개돼요.", en: "※ Sign in to apply. Passports appear after admin approval, and photos appear in the gallery right away." },
   preview_counter_offline: { ko: "※ 등록한 패스포트와 사진은 이 브라우저에만 저장돼요 ({0} / {1}장 사용 중).", en: "※ Passports and photos you add are saved only in this browser ({0} / {1} used)." },
   admin_managers_count: { ko: "({0} / {1}명)", en: "({0} / {1})" },
   admin_managers_load_fail: { ko: "관리자 명단을 불러오지 못했어요.", en: "Couldn't load the admin list." },
@@ -5875,12 +5875,14 @@ if (adBannerEl) {
 let initialTab = "gallery";
 try {
   const qTabInit = new URLSearchParams(location.search);
-  const qTabName = qTabInit.get("tab");
+  const qTabRaw = qTabInit.get("tab");
+  const qTabName = qTabRaw === "passport" ? "friends" : qTabRaw;
   const qPetName = qTabInit.get("pet");
   const saved = sessionStorage.getItem("active_tab");
-  if (qTabName === "mypage") initialTab = "mypage";
-  else if (qTabName === "pet" || qTabName === "games" || qPetName || qTabInit.get("game")) initialTab = "pet";
-  else if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "board" || saved === "friends" || saved === "pet") initialTab = saved;
+  const VALID_TABS = ["gallery", "friends", "collab", "guide", "board", "pet", "mypage"];
+  if (qTabName && VALID_TABS.includes(qTabName)) initialTab = qTabName;
+  else if (qTabRaw === "games" || qPetName || qTabInit.get("game")) initialTab = "pet";
+  else if (saved && saved !== "mypage" && VALID_TABS.includes(saved)) initialTab = saved;
 } catch {}
 setTab(initialTab);
 try {
@@ -6106,7 +6108,7 @@ uploadForm.addEventListener("submit", async (e) => {
       const noLabel = formatPassportNo(Number(row.no_seq || 0) + 1);
       const passportId = row.id;
 
-      // 첫 사진도 사진첩(public.photos)에 '승인 대기'로 함께 접수해요.
+      // 첫 사진은 사진첩(public.photos)에 '승인 완료(approved)'로 바로 공개돼요. (패스포트만 관리자 승인 대기)
       let photoSaved = false;
       if (passportId) {
         try {
