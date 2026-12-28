@@ -10921,7 +10921,8 @@ applyLanguage();
   function mgFinish() {
     if (MG.phase !== "play") return;
     var kind = MG.kind;
-    MG.phase = "done"; MG.doneT = 0; MG.cheerT = 0; MG.sprayOn = false;
+    MG.phase = "done"; MG.doneT = 0; MG.cheerT = 0;
+    if (kind !== "bath") MG.sprayOn = false;
     MG.prog = 1; if (MG.pMax === 3) MG.count = 3;
     mgRefreshProg();
     var canAward = !!(C && C.ready && !C.doneToday && C.actions.indexOf(kind) === -1 && !C.expired);
@@ -11202,9 +11203,9 @@ applyLanguage();
         b.wingOutT = 0; b.flapSpeed = 0; b.eyeT = 0; b.blushT = 0.25; b.tailWagT = 0.4; b.tiltT = 0;
         if (!spraying) b.wetT = 0.55;
       }
-      MG.prog = mgClamp(MG.bathAcc / 230, 0, 1);
+      MG.prog = mgClamp(MG.bathAcc / 180, 0, 1);
       mgRefreshProg();
-      if (MG.bathAcc >= 230) mgFinish();
+      if (MG.bathAcc >= 180) mgFinish();
     } else if (MG.kind === "clean") {
       var times = [0.3, 0.8, 1.3];
       if (MG.dropped < 3 && MG.pt >= times[MG.dropped]) {
@@ -11824,7 +11825,7 @@ applyLanguage();
   }
   function mgDrawSpray(c) {
     var active = MG.sprayOn && (MG.ptr.down || MG.ptr.mouse);
-    if (!active || MG.phase !== "play" || MG.kind !== "bath") return;
+    if (!active || MG.kind !== "bath") return;
     var px = MG.ptr.x, py = mgClamp(MG.ptr.y, 16, MG_GY - 4);
     c.save();
     c.translate(px, py);
