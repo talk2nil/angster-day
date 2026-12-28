@@ -12,10 +12,13 @@ var uid = "53702287-8383-4a91-bd59-ac12e936844b";
 function tryInject() {
   try {
     var win = fr.contentWindow;
-    if (!win || !win.EP_STATE || !win.EP_STATE.live || !win.EP_STATE.db || win.EP_STATE.db.passports.length < 2) { setTimeout(tryInject, 250); return; }
+    if (!win || !win.EP_APP) { setTimeout(tryInject, 250); return; }
+    var ok = win.eval('typeof EP_STATE !== "undefined" && EP_STATE.live && EP_STATE.db && EP_STATE.db.passports && EP_STATE.db.passports.length >= 2');
+    if (!ok) { setTimeout(tryInject, 250); return; }
+    var data = JSON.parse(win.eval('JSON.stringify(EP_STATE.db)'));
     var user = { id: uid, email: "parrot.mom@example.com", created_at: "2026-12-27T12:10:00Z", app_metadata: { provider: "google", providers: ["kakao", "google"] }, user_metadata: { name: "토실이 집사" } };
     win.EP_CARE_SNAPSHOT = function () { return { loggedIn: true, uid: uid, ready: true, points: 7, monthly: 7, streak: 2, tier: 2, careCount: 8, careTotal: 8, careDoneToday: true, petCount: 34, petTarget: 75, petDoneToday: false }; };
-    win.EP_APP.onServerState({ live: true, session: { user: user, access_token: "demo-preview" }, user: user, isAdmin: false, isOwner: false, googleEnabled: true, kakaoEnabled: true, errors: [], data: win.EP_STATE.db });
+    win.EP_APP.onServerState({ live: true, session: { user: user, access_token: "demo-preview" }, user: user, isAdmin: false, isOwner: false, googleEnabled: true, kakaoEnabled: true, errors: [], data: data });
     win.openMyPage({ scroll: false });
     setTimeout(function () { try { win.scrollTo(0, 250); } catch (e) {} document.title = "READY-" + (w || "desktop"); }, 200);
   } catch (e) { document.title = "ERR " + e.message; }
