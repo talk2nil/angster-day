@@ -1956,6 +1956,48 @@ html[lang="en"] .auth-bar.is-guest .auth-kakao-btn { background: var(--surface-s
   font-family: inherit;
   cursor: pointer;
 }
+/* 관리자 탭 맨 위: GA4 방문자 분석 바로가기 (관리자에게만 보임) */
+.ga4-card { padding: 14px 16px; }
+.ga4-title {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+.ga4-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ga4-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(217, 78, 0, 0.35);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease;
+}
+.ga4-btn.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.ga4-btn:active { transform: scale(0.98); }
+@media (prefers-color-scheme: dark) {
+  .ga4-btn { border-color: rgba(255, 138, 61, 0.38); }
+}
+@media (max-width: 520px) {
+  .ga4-links { grid-template-columns: 1fr; }
+}
 .tabs.has-admin {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -3620,6 +3662,13 @@ html[lang="en"] .tab { letter-spacing: 0; }
   </section>
 
   <section class="panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin">
+    <article class="info-card ga4-card" id="adminGa4Card">
+      <h2 class="info-title ga4-title" data-i18n="admin_ga4_title">방문자 분석 (GA4)</h2>
+      <div class="ga4-links">
+        <a class="ga4-btn primary" href="https://analytics.google.com/analytics/web/#/a96564832p571692765/realtime/overview" target="_blank" rel="noopener noreferrer" data-i18n="admin_ga4_realtime">📊 실시간 방문자 보기</a>
+        <a class="ga4-btn" href="https://analytics.google.com/analytics/web/#/a96564832p571692765/reports/intelligenthome" target="_blank" rel="noopener noreferrer" data-i18n="admin_ga4_home">📈 전체 통계 홈</a>
+      </div>
+    </article>
     <article class="info-card">
       <h2 class="info-title" data-i18n="admin_queue_title">관리자 승인 대기함</h2>
       <p class="info-lead" style="margin-bottom:0;" data-i18n="admin_queue_lead">실제 서비스에서는 <strong>leenamil@gmail.com</strong> 구글 계정으로 로그인했을 때만 이 탭이 보여요. 여기서 <strong>승인</strong>하면 사진첩과 패스포트에 바로 공개돼요!</p>
@@ -4125,6 +4174,9 @@ const EP_I18N = {
   coming_soon_title: { ko: "앞으로 추가될 패스포트 혜택", en: "Upcoming Passport Perks" },
   coming_soon_badge: { ko: "준비 중", en: "Coming Soon" },
   coming_soon_list: { ko: "<li><strong>🆘 미아 방지 포스터</strong> — 급할 때 패스포트 정보로 \"찾아 주세요!\" 포스터 PNG 즉시 생성</li><li><strong>✈️ 입국 스탬프 모으기</strong> — 다른 나라 친구와 AI 영상 친구를 만들면 국가 도장 적립</li><li><strong>🎂 기념일 · 1,000일 카드</strong> — 입양일·생일마다 기념 스탬프 축하 PNG 카드 발급</li><li><strong>🩺 병원 · 펫시터 한 장 프로필</strong> — 사료·성격·주의사항을 한 장 이미지로 간편 공유</li>", en: "<li><strong>🆘 Lost-Bird Poster PNG</strong> — Instant \"Please Help Find\" poster from your passport</li><li><strong>✈️ Travel Stamp Collection</strong> — Collect country stamps with every AI Video Friend clip</li><li><strong>🎂 1,000-Day & Adoption Cards</strong> — Celebrate milestones with shareable PNG cards</li><li><strong>🩺 Vet & Sitter One-Sheet</strong> — Share diet, quirks, and care notes as one image</li>" },
+  admin_ga4_title: { ko: "방문자 분석 (GA4)", en: "Visitor Analytics (GA4)" },
+  admin_ga4_realtime: { ko: "📊 실시간 방문자 보기", en: "📊 Live Visitors" },
+  admin_ga4_home: { ko: "📈 전체 통계 홈", en: "📈 Analytics Home" },
   admin_queue_title: { ko: "관리자 승인 대기함", en: "Admin Approval Queue" },
   admin_queue_lead: { ko: "실제 서비스에서는 <strong>leenamil@gmail.com</strong> 구글 계정으로 로그인했을 때만 이 탭이 보여요. 여기서 <strong>승인</strong>하면 사진첩과 패스포트에 바로 공개돼요!", en: "In the live service, this tab appears only when signed in with the <strong>leenamil@gmail.com</strong> Google account. Approve items here to publish them straight to the gallery and passports!" },
   admin_approved_title: { ko: "승인 완료된 항목", en: "Approved Items" },
@@ -7609,11 +7661,13 @@ function renderAdminRejected() {
 function renderAdminPanelLive(listEl, summaryEl, badge) {
   const managersCard = document.getElementById("adminManagersCard");
   const rejectedCard = document.getElementById("adminRejectedCard");
+  const ga4Card = document.getElementById("adminGa4Card");
   if (!EP_STATE.isAdmin) {
     listEl.innerHTML = "";
     badge.hidden = true;
     if (managersCard) managersCard.hidden = true;
     if (rejectedCard) rejectedCard.hidden = true;
+    if (ga4Card) ga4Card.hidden = true;
     summaryEl.textContent = EP_STATE.session
       ? T("admin_summary_admin_needed")
       : T("admin_summary_session");
@@ -7621,6 +7675,7 @@ function renderAdminPanelLive(listEl, summaryEl, badge) {
   }
   if (managersCard) managersCard.hidden = false;
   if (rejectedCard) rejectedCard.hidden = false;
+  if (ga4Card) ga4Card.hidden = false;
   const pendingPassports = EP_STATE.db.passports.filter((r) => r.status === "pending");
   const pendingCollab = EP_STATE.db.collabRequests.filter((r) => r.status === "pending");
   const totalPending = pendingPassports.length + pendingCollab.length;
@@ -7717,6 +7772,8 @@ function renderAdminPanel() {
   if (managersCard) managersCard.hidden = true;
   const rejectedCard = document.getElementById("adminRejectedCard");
   if (rejectedCard) rejectedCard.hidden = true;
+  const ga4Card = document.getElementById("adminGa4Card");
+  if (ga4Card) ga4Card.hidden = getAuthRole() !== "admin";
 
   const passports = loadPreviewPassports();
   const photos = loadPreviewPhotos();
