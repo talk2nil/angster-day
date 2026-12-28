@@ -23,6 +23,8 @@
   const COLLAB_DUP_MSG = "이미 같은 내용으로 신청하셨어요! 관리자 탭에서 확인해 주세요.";
   const COLLAB_DUP_MSG_EN = "You've already requested the same thing! Please check the Admin tab.";
   const COLLAB_DUP_WINDOW_MS = 10 * 60 * 1000; // 최근 10분 안의 같은 신청도 중복으로 간주
+  const REF_STORAGE_KEY = "ep_ref_code"; // 친구 초대 링크(?ref=CODE)로 들어온 코드를 가입·로그인까지 잠깐 보관
+  const REF_DAILY_CAP = 100; // 초대한 사람 1명당 하루(KST) 가입 보너스 한도 (서버 claim_referral 과 동일)
 
   /* Language helper — follows the site-wide language toggle (window.EP_LANG set by index.html) */
   function L(ko, en) {
@@ -54,6 +56,9 @@
       available: false,
       signInWithGoogle: async () => ({ error: { message: L("Supabase SDK를 불러오지 못했어요.", "Couldn't load the Supabase SDK.") } }),
       signInWithKakao: async () => ({ error: { message: L("Supabase SDK를 불러오지 못했어요.", "Couldn't load the Supabase SDK.") } }),
+      getMyReferral: async () => null,
+      refreshReferral: async () => null,
+      claimReferral: async () => ({ status: "unavailable", recorded: false, rewarded: false, reward: 0 }),
     };
     return;
   }
@@ -79,6 +84,7 @@
     googleEnabled: true,
     kakaoEnabled: true, // default visible; refreshed from /auth/v1/settings
     data: emptyData(),
+    referral: null, // 내 친구 초대 현황 { uid, code, total_signups, today_signups, total_passports, total_points_earned }
     errors: [],
   };
 
@@ -110,6 +116,7 @@
       googleEnabled: state.googleEnabled,
       kakaoEnabled: state.kakaoEnabled,
       data: state.data,
+      referral: state.referral,
       errors: state.errors,
     };
   }
@@ -221,6 +228,7 @@
       console.warn("[EveryParrot] getSession failed", e);
     }
     if (state.live) await loadAll();
+    await syncReferral();
     notifyApp();
     return snapshot();
   }
@@ -567,6 +575,133 @@
     return afterWrite(res);
   }
 
+  /* ---------- friend referral (?ref=CODE invite link) ----------
+     - 페이지에 ?ref=<8자리 코드> 가 있으면 localStorage(ep_ref_code)에 저장해 두고 주소창에서는 지운다.
+     - 로그인한 회원이면 로그인 직후 claim_referral(code) 를 1회 호출하고, 서버가 답하면 보관 코드를 지운다.
+     - 마이페이지 '친구 초대하기' 카드용 내 코드·현황은 get_or_create_my_referral() 로 불러온다. */
+  function captureReferralFromUrl() {
+    try {
+      const url = new URL(window.location.href);
+      const raw = url.searchParams.get("ref");
+      if (!raw) return;
+      const code = String(raw).trim().toUpperCase();
+      if (/^[A-Z0-9]{8}$/.test(code)) {
+        window.localStorage.setItem(REF_STORAGE_KEY, code);
+      }
+      url.searchParams.delete("ref");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  function getPendingReferralCode() {
+    try { return window.localStorage.getItem(REF_STORAGE_KEY) || ""; } catch (e) { return ""; }
+  }
+  function clearPendingReferralCode() {
+    try { window.localStorage.removeItem(REF_STORAGE_KEY); } catch (e) { /* ignore */ }
+  }
+
+  let referralClaimInFlight = null;
+  let referralClaimedFor = ""; // 이 페이지에서 이미 claim 결과를 받은 회원 id
+
+  async function claimReferral(code) {
+    const c = String(code || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{8}$/.test(c)) return { status: "invalid_code", recorded: false, rewarded: false, reward: 0 };
+    const user = requireUser();
+    if (!user) return { status: "not_signed_in", recorded: false, rewarded: false, reward: 0 };
+    try {
+      const { data, error } = await client.rpc("claim_referral", { p_code: c });
+      if (error) {
+        console.warn("[EveryParrot] claim_referral failed:", error.message || error);
+        return { status: "error", message: friendlyError(error) };
+      }
+      const d = (data && typeof data === "object") ? data : {};
+      return {
+        status: d.status || "invalid_code",
+        recorded: !!d.recorded,
+        rewarded: !!d.rewarded,
+        reward: Number(d.reward) || 0,
+      };
+    } catch (e) {
+      console.warn("[EveryParrot] claim_referral error", e);
+      return { status: "error", message: friendlyError(e) };
+    }
+  }
+
+  async function claimPendingReferral() {
+    const user = requireUser();
+    if (!user) return { status: "not_signed_in" };
+    const code = getPendingReferralCode();
+    if (!code) return { status: "none" };
+    if (referralClaimedFor === user.id) return { status: "none" };
+    if (referralClaimInFlight) return referralClaimInFlight;
+    referralClaimInFlight = (async () => {
+      try {
+        const result = await claimReferral(code);
+        if (result && result.status === "error") {
+          // 네트워크/일시 오류 → 보관한 코드를 남겨 두고 다음 로그인·새로고침 때 다시 시도
+          return result;
+        }
+        clearPendingReferralCode();
+        referralClaimedFor = user.id;
+        try {
+          if (window.EP_APP && typeof window.EP_APP.onReferralClaimed === "function") window.EP_APP.onReferralClaimed(result);
+        } catch (e2) {
+          console.warn("[EveryParrot] EP_APP.onReferralClaimed failed", e2);
+        }
+        return result;
+      } finally {
+        referralClaimInFlight = null;
+      }
+    })();
+    return referralClaimInFlight;
+  }
+
+  async function loadMyReferral() {
+    const user = requireUser();
+    if (!user || !state.live) {
+      state.referral = null;
+      return null;
+    }
+    try {
+      const { data, error } = await client.rpc("get_or_create_my_referral");
+      if (error) {
+        console.warn("[EveryParrot] get_or_create_my_referral failed:", error.message || error);
+        state.referral = null;
+        return null;
+      }
+      if (data && typeof data === "object" && data.code) {
+        state.referral = {
+          uid: user.id,
+          code: String(data.code),
+          total_signups: Number(data.total_signups) || 0,
+          today_signups: Number(data.today_signups) || 0,
+          total_passports: Number(data.total_passports) || 0,
+          total_points_earned: Number(data.total_points_earned) || 0,
+          daily_cap: REF_DAILY_CAP,
+        };
+        return state.referral;
+      }
+      state.referral = null;
+      return null;
+    } catch (e) {
+      console.warn("[EveryParrot] get_or_create_my_referral error", e);
+      state.referral = null;
+      return null;
+    }
+  }
+
+  async function syncReferral() {
+    const user = requireUser();
+    if (!user) {
+      state.referral = null;
+      return;
+    }
+    if (state.referral && state.referral.uid && state.referral.uid !== user.id) state.referral = null;
+    if (state.live) await claimPendingReferral();
+    await loadMyReferral();
+  }
+
   /* ---------- auth actions ---------- */
   function redirectUrl() {
     return window.location.origin + window.location.pathname;
@@ -585,6 +720,8 @@
       console.warn("[EveryParrot] signOut failed", e);
     }
     await setSession(null);
+    state.referral = null;
+    referralClaimedFor = "";
     notifyApp();
   }
 
@@ -624,6 +761,13 @@
     addAdmin,
     removeAdmin,
     countMyToday,
+    getMyReferral: loadMyReferral,
+    refreshReferral: async () => {
+      await loadMyReferral();
+      notifyApp();
+      return state.referral;
+    },
+    claimReferral,
     friendlyError,
   };
 
@@ -681,6 +825,7 @@
     await setSession(session);
     cleanAuthUrl();
     if (state.live) await loadAll();
+    await syncReferral();
     notifyApp();
   }
 
@@ -694,6 +839,7 @@
   });
 
   async function init() {
+    captureReferralFromUrl();
     try {
       await client.auth.getSession();
     } catch (e) {

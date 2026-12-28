@@ -31,6 +31,13 @@
    - 함수 `public.pet_daily_target(p_date date)` (immutable, anon+authenticated 실행 가능): 그날의 쓰다듬기 목표 횟수 = `50 + (FNV-1a 32bit('YYYY-MM-DD') % 51)` → **매일 50~100 사이 랜덤, 날짜로만 결정**(폰·PC 같은 날 같은 숫자). `index.html`의 `petDailyTarget()`과 완전히 같은 공식 (2026-12-28: 75, 12-29: 71, 12-30: 81)
    - RPC `public.record_pet_strokes(p_delta integer)` (security definer, **authenticated 전용**, anon REVOKE): 쓰다듬기 횟수 배치 기록(`p_delta` 1~250). KST 날짜 기준 `pet_count_date`가 오늘이 아니면 0부터 → `pet_count_today = least(5000, pet_count_today + p_delta)`. `pet_count_today >= pet_daily_target(오늘)` && 오늘 `last_pet_mission_date`가 아직 오늘이 아니면 `+1점`(`points`+1, `monthly_points` 월 바뀌면 1부터, `last_pet_mission_date = today`). **하루 최대 1점**. 점수 규칙(2026-12-28): **돌보기 +3점 · 쓰다듬기 +1점 = 하루 최대 +4점**. `streak`는 하루에 한 번만 증가(다른 미션을 이미 오늘 달성했으면 유지, 아니면 가장 최근 달성일 = 어제일 때 +1 아니면 1). 반환 JSON = `care_progress` 행 + `pet_mission_just_completed` + `pet_target`(오늘의 목표 50~100)
    - 배지 키: `egg`(1) 🥚 · `chick`(3) 🐣 · `feather`(7) 🪶 · `sunflower`(30) 🌻 · `crown`(100) 👑 · `rainbow`(365) 🌈 · 특별 `founder`(NO.001~010) 🛂 · `collab_star`(합동 영상 출연) 🎬
+9. `public.referral_codes` — 회원별 친구 초대 코드 (2026-12-28 설치, `angster-web/supabase/add-referrals.sql`)
+   - 컬럼: `user_id`(PK, auth.users FK) · `code`(UNIQUE, 8자리 `^[A-Z0-9]{8}$`) · `created_at`
+   - 코드는 헷갈리는 0/O/1/I 를 뺀 32자 알파벳 `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` 로 만든 8글자 (`gen_random_uuid()` 기반)
+10. `public.referrals` — 친구 초대 기록 (2026-12-28 설치, 위 SQL)
+   - 컬럼: `id`(PK) · `inviter_id`(초대한 사람, auth.users FK) · `invitee_id`(초대받은 사람, **UNIQUE** auth.users FK) · `code` · `signup_rewarded`(bool) · `signup_rewarded_at` · `passport_rewarded`(bool) · `passport_rewarded_at` · `created_at`
+   - CHECK `referrals_no_self` (`inviter_id <> invitee_id`) — 본인 초대 차단
+   - RLS 활성 + 정책 없음(전부 거부) + anon/authenticated 테이블 권한 회수 → REST 직접 읽기/쓰기 불가. 오직 아래 SECURITY DEFINER RPC/트리거만 변경
 
 ## RLS 정책 요약 (2026-12-27 갱신)
 - `passports`: 승인된 여권은 공개 / 본인·관리자만 대기·거절 행 조회 / INSERT는 본인 + `status='pending'` / UPDATE는 관리자(승인·거절) 또는 본인
@@ -64,6 +71,14 @@ revoke all on function public.record_pet_strokes(integer) from public, anon, aut
 grant execute on function public.record_pet_strokes(integer) to authenticated, service_role;
 revoke all on function public.get_care_leaderboard(text, integer) from public, anon, authenticated;
 grant execute on function public.get_care_leaderboard(text, integer) to anon, authenticated, service_role;
+-- public.referral_codes / public.referrals (친구 초대, 2026-12-28 — add-referrals.sql 에 포함)
+revoke all on table public.referral_codes, public.referrals from public, anon, authenticated;
+grant all on table public.referral_codes, public.referrals to service_role;
+revoke all on function public.get_or_create_my_referral() from public, anon, authenticated;
+grant execute on function public.get_or_create_my_referral() to authenticated, service_role;
+revoke all on function public.claim_referral(text) from public, anon, authenticated;
+grant execute on function public.claim_referral(text) to authenticated, service_role;
+revoke all on function public.reward_referral_passport_approved() from public, anon, authenticated;
 ```
 
 ## 작성자 이름 보호 트리거 (2026-12-27 적용)
@@ -102,8 +117,30 @@ grant execute on function public.get_care_leaderboard(text, integer) to anon, au
 ## 스토리지 버킷
 - `parrot-media` (`Public`, 업로드 경로: `<user-uuid>/<filename>`, 로그인 사용자만 업로드 허용, 본인/관리자만 삭제)
 
+## 친구 초대 링크 — 2단계 리워드 (Referral, 2026-12-28 적용 · `add-referrals.sql`)
+- **초대 링크**: `https://everyparrot.com/?ref=<8자리 코드>` (회원마다 1개, `public.referral_codes`)
+- **1단계 +5점**: 초대 링크(`?ref=`)로 들어와 가입한 **새 회원**(`auth.users.created_at` 이 24시간 이내)이 처음 로그인하면 프론트가 `claim_referral(code)` 를 1회 호출 → 초대한 사람의 `care_progress.points` + `monthly_points` 에 **+5점**
+  - **하루(KST 자정 기준) 보상 한도: 초대한 사람 1명당 100명** (2026-12-28 남일님 결정: "회원 가입이 많을 때까지는 하루에 100명" ← 당초 3명에서 상향). 한도를 넘은 날의 가입은 `referrals` 행만 기록되고 `signup_rewarded=false`(+5점 없음), 그 친구의 패스포트 승인 +10점은 나중에 지급
+  - 초대한 사람의 `care_progress` 행이 없으면 `claim_referral` 이 자동 생성
+  - 이번 달이 아니면 `monthly_points` 는 5부터 새로 시작(`points_month` 갱신). `streak`·`last_mission_date` 는 건드리지 않음
+- **2단계 +10점**: 초대받은 회원의 패스포트가 `status='approved'` 가 될 때(`UPDATE OF status` 또는 `INSERT` 트리거 `trg_passports_referral_reward` → `reward_referral_passport_approved()`) → `referrals.passport_rewarded = true` 로 표시하고 초대한 사람에게 **+10점**. 초대받은 회원 1명당 평생 1회(두 번째 패스포트·재승인은 지급 안 함). 오류가 나도 패스포트 승인 자체는 막지 않음(exception 처리)
+- **RPC `public.get_or_create_my_referral()`** (security definer, **authenticated 전용**, anon REVOKE): 내 코드를 없으면 만들어 반환. 반환 `{ code, total_signups, today_signups, total_passports, total_points_earned }`
+  - `total_signups` = 내 링크로 가입한 친구 수(한도 초과로 +5점 못 받은 가입 포함) · `today_signups` = 오늘(KST) +5점이 적립된 수(하루 한도 100 중 사용량) · `total_passports` = 승인 보너스를 받은 친구 수 · `total_points_earned` = 초대 보너스 누적 점수(가입 +5 / 승인 +10)
+- **RPC `public.claim_referral(p_code text)`** (security definer, **authenticated 전용**, anon REVOKE): 반환 `{ status, recorded, rewarded, reward }`
+  - `status`: `claimed`(기록 +5점) · `capped`(기록, 오늘 100명 한도 초과로 +5점 없음) · `already_claimed`(이미 초대 등록된 회원) · `self_referral`(본인 코드) · `invalid_code`(없는/형식 오류 코드) · `not_eligible`(가입 24시간 지난 기존 회원 — 소급 불가)
+  - 코드는 대소문자 무시(`abc12345` → `ABC12345`). 동시 요청은 초대한 사람의 `care_progress` 행 잠금(`FOR UPDATE`)으로 한도 검사를 직렬화
+- **악용 방지(서버 강제)**: 본인 초대 체크 + CHECK 제약 / `invitee_id UNIQUE`(평생 한 명의 초대자) / 가입 24시간 지난 회원 소급 불가 / `referral_codes`·`referrals` 직접 접근 전면 차단 / `care_progress` 는 SELECT 만 허용(포인트는 RPC·트리거로만)
+- **프론트엔드 (`index.html` + `client.js`)**
+  - 페이지 로드 시 `?ref=<코드>` → `localStorage.ep_ref_code` 에 대문자로 저장하고 주소창에서 `ref` 제거(`captureReferralFromUrl`)
+  - 로그인 상태가 되면 `claim_referral(code)` 1회 호출 → 서버가 응답하면(`claimed`/`capped`/`already_claimed`/`not_eligible`/`invalid_code`/`self_referral`) `ep_ref_code` 삭제, 네트워크 오류만 남겨 다음 로그인·새로고침 때 재시도. 결과는 `EP_APP.onReferralClaimed(result)` → 하단 토스트
+  - `get_or_create_my_referral()` 결과는 `snapshot.referral` 로 `EP_APP.onServerState` 에 실림 (`EP_STATE.referral`)
+  - **마이페이지 `#panel-mypage` → `💌 친구 초대하기` 카드** (내 계정 카드 바로 아래): 초대 링크 `https://everyparrot.com/?ref=XXXXXXXX` + `복사` 버튼(복사 시 `복사됐어요!` 토스트, 클립보드 API 실패 시 textarea 폴백) + 규칙 한 줄 `가입 완료 +5점 (하루 100명) · 패스포트 승인 +10점!` + 카운터 `가입 N명 (오늘 N / 100명) · 패스포트 승인 N명 · 누적 보너스 N점`. 한/영 전환 지원. 마이페이지를 열 때마다 `EP_SUPABASE.refreshReferral()` 로 현황 갱신
+  - `EP_SUPABASE.getMyReferral()` · `EP_SUPABASE.refreshReferral()` · `EP_SUPABASE.claimReferral(code)` 공개
+- **검증(2026-12-28, 전부 롤백 트랜잭션)**: 코드 생성·고정, 본인 초대 차단, 기존 회원(24시간 경과) not_eligible, 가입 +5점·`care_progress` 자동 생성, 중복 already_claimed, 잘못된 코드, 소문자 코드, 다른 초대자 차단, 월 바뀜 시 `monthly_points` 5부터, 패스포트 승인 +10점 1회(두 번째·재승인 무시), 하루 100명 한도(100명 claimed + 101번째 capped, 101번째 패스포트 승인 +10점은 지급), UNIQUE/CHECK 제약 확인. anon/authenticated 직접 테이블 접근 42501 확인. 롤백 후 테이블 0행
+- 2026-12-28 하루 한도를 3명 → **100명**으로 바꾸려면: `claim_referral` 안의 `if v_today_cnt >= 100 then` 숫자, `index.html` 의 `EP_REF_DAILY_CAP = 100` 과 `mypage_invite_rules` i18n 문구(하루 100명 / up to 100/day), `client.js` 의 `REF_DAILY_CAP = 100` 을 함께 수정
+
 ## 사이트 파일
-- `supabase/client.js?v=3` — Supabase 인증/데이터/저장소 클라이언트 (index.html 하단에서 로드)
+- `supabase/client.js?v=7` — Supabase 인증/데이터/저장소/친구 초대 클라이언트 (index.html 하단에서 로드)
 - `index.html` — 실DB 모드 + 오프라인 체험 모드(localStorage) 자동 폴백
 
 ## 새 가입 환영 메일 자동 발송 (2026-12-28 연결)

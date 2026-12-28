@@ -2944,6 +2944,32 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .mp-gate-icon { font-size: 46px; line-height: 1; margin-bottom: 10px; }
 .mp-gate-title { margin: 0 0 6px; font-family: Jua, Pretendard, sans-serif; font-size: 20px; font-weight: 400; color: var(--accent); word-break: keep-all; }
 .mp-gate-desc { margin: 0 0 6px; font-size: 13.5px; color: var(--muted); font-weight: 700; line-height: 1.55; word-break: keep-all; }
+/* 💌 친구 초대하기 카드 */
+.mp-card.mp-invite { background: linear-gradient(135deg, #FFF8EC 0%, #FFEFD9 60%, #FFE6CC 100%); border-color: rgba(217, 78, 0, 0.28); }
+@media (prefers-color-scheme: dark) {
+  .mp-card.mp-invite { background: linear-gradient(135deg, #3B2B19 0%, #33251A 60%, #2C2018 100%); border-color: rgba(255, 159, 28, 0.36); }
+}
+.mp-invite-linkbox { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.mp-invite-url { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1.5px dashed rgba(217, 78, 0, 0.38); font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: 0.01em; word-break: break-all; line-height: 1.35; user-select: all; -webkit-user-select: all; }
+.mp-invite-copy { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 16px; min-height: 46px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #FF9F1C, #E8580C); color: #FFFFFF; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 9px rgba(217, 78, 0, 0.28); }
+.mp-invite-copy:active { transform: scale(0.97); }
+.mp-invite-copy.is-copied { background: linear-gradient(135deg, #3FA36A, #2E8555); box-shadow: 0 3px 9px rgba(46, 133, 85, 0.28); }
+.mp-invite-rules { margin: 10px 0 0; font-size: 12.5px; font-weight: 800; color: var(--accent); line-height: 1.45; word-break: keep-all; }
+.mp-invite-stats { margin-top: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mp-invite-stat { padding: 9px 10px; }
+.mp-invite-stat .mp-stat-value { font-size: 19px; }
+@media (max-width: 420px) {
+  .mp-invite-linkbox { gap: 6px; }
+  .mp-invite-url { font-size: 13px; padding: 9px 10px; }
+  .mp-invite-copy { padding: 0 12px; font-size: 13px; }
+  .mp-invite-stats { gap: 6px; }
+  .mp-invite-stat { padding: 8px; }
+  .mp-invite-stat .mp-stat-value { font-size: 16px; }
+  .mp-invite-stat .mp-stat-sub { font-size: 10px; }
+}
+.mp-toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px); z-index: 9999; max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 999px; background: #2E2018; color: #FFF8EC; font-size: 13.5px; font-weight: 800; text-align: center; box-shadow: 0 8px 24px rgba(46, 32, 24, 0.32); opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; }
+.mp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-color-scheme: dark) { .mp-toast { background: #FFF3E0; color: #2E2018; } }
 </style>
 </head>
 <body>
@@ -3553,6 +3579,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
     </div>
     <div class="mypage-body" id="mypageBody"></div>
   </section>
+  <div class="mp-toast" id="mpToast" role="status" aria-live="polite"></div>
 
   <div class="channel-strip" aria-label="연결된 채널" data-i18n-aria-label="channels_label">
     <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
@@ -4535,6 +4562,26 @@ const EP_I18N = {
   mypage_posts_title: { ko: "내가 쓴 게시판 글", en: "My Board Posts" },
   mypage_posts_count: { ko: "{0}개", en: "{0}" },
   mypage_posts_empty: { ko: "아직 작성한 게시판 글이 없어요.", en: "You haven't written any board posts yet." },
+  /* 💌 친구 초대하기 */
+  mypage_invite_title: { ko: "친구 초대하기", en: "Invite Friends" },
+  mypage_invite_copy: { ko: "복사", en: "Copy" },
+  mypage_invite_copied: { ko: "복사됐어요!", en: "Copied!" },
+  mypage_invite_copy_fail: { ko: "링크를 길게 눌러 복사해 주세요.", en: "Press and hold the link to copy it." },
+  mypage_invite_rules: { ko: "가입 완료 +5점 (하루 100명) · 패스포트 승인 +10점!", en: "Signup +5 pts (up to 100/day) · Passport approved +10 pts!" },
+  mypage_invite_stat_signups: { ko: "가입", en: "Joined" },
+  mypage_invite_stat_passports: { ko: "패스포트 승인", en: "Passports approved" },
+  mypage_invite_stat_bonus: { ko: "누적 보너스", en: "Bonus earned" },
+  mypage_invite_n_people: { ko: "{0}명", en: "{0}" },
+  mypage_invite_n_points: { ko: "{0}점", en: "{0} pts" },
+  mypage_invite_today: { ko: "오늘 {0} / {1}명", en: "Today {0} / {1}" },
+  mypage_invite_passports_sub: { ko: "승인될 때마다 +10점", en: "+10 pts each" },
+  mypage_invite_bonus_sub: { ko: "가입 +5 · 승인 +10", en: "+5 join · +10 approval" },
+  mypage_invite_loading: { ko: "초대 링크를 준비하는 중…", en: "Preparing your invite link…" },
+  mypage_invite_preview_note: { ko: "실서버에 연결되면 내 초대 링크가 만들어져요.", en: "Your invite link is created once connected to the live server." },
+  ref_claim_toast_claimed: { ko: "🎉 초대 링크가 적용됐어요! 환영해요.", en: "🎉 Invite link applied! Welcome aboard." },
+  ref_claim_toast_capped: { ko: "초대 링크가 기록됐어요. 환영해요!", en: "Invite link saved. Welcome!" },
+  ref_claim_toast_already: { ko: "이미 초대 링크가 적용된 계정이에요.", en: "This account already has an invite applied." },
+  ref_claim_toast_not_eligible: { ko: "초대 링크는 새로 가입한 회원에게만 적용돼요.", en: "Invite links apply to newly signed-up members only." },
 };
 
 let passportLang = siteLang;
@@ -4998,6 +5045,7 @@ const EP_STATE = {
   googleEnabled: true,
   kakaoEnabled: true,
   db: { passports: [], photos: [], collabRequests: [], boardPosts: [], comments: [], likes: [] },
+  referral: null,      // 내 친구 초대 현황 (client.js snapshot.referral)
   errors: []
 };
 
@@ -7718,6 +7766,10 @@ function syncMyPageUrl(name) {
 }
 function openMyPage(opts) {
   setTab("mypage");
+  /* 마이페이지를 열 때 친구 초대 현황을 새로 불러와요 (실서버 로그인 상태) */
+  if (EP_STATE.live && EP_STATE.user && window.EP_SUPABASE && typeof window.EP_SUPABASE.refreshReferral === "function") {
+    try { window.EP_SUPABASE.refreshReferral(); } catch (e) {}
+  }
   if (!opts || opts.scroll !== false) {
     const panelEl = document.getElementById("panel-mypage");
     if (panelEl) {
@@ -7840,10 +7892,11 @@ function getMyPageModel() {
   }
 
   const care = (typeof window.EP_CARE_SNAPSHOT === "function") ? window.EP_CARE_SNAPSHOT() : null;
+  const referral = (live && uid && EP_STATE.referral && EP_STATE.referral.uid === uid) ? EP_STATE.referral : null;
   return {
     live: live, loggedIn: true, role: role, isAdmin: role === "admin", preview: !live,
     user: user, uid: uid, passports: passports, photos: photos, collabs: collabs, posts: posts,
-    care: care, collabStar: collabStar, founder: founder
+    care: care, referral: referral, collabStar: collabStar, founder: founder
   };
 }
 
@@ -7891,6 +7944,88 @@ function myPageAccountHtml(m) {
       '<span class="mp-meta" style="margin-top:0;">' + escapeHtml(T("mypage_private_note")) + '</span>' +
       '<button class="mp-mini-btn" type="button" id="mypageLogoutBtn">' + escapeHtml(T("logout")) + '</button>' +
     '</div>' +
+  '</div>';
+}
+
+/* ---------- 1-2) 💌 친구 초대하기 ---------- */
+var EP_INVITE_BASE_URL = "https://everyparrot.com/?ref=";
+var EP_REF_DAILY_CAP = 100;
+var mpToastTimer = 0;
+function showMpToast(msg) {
+  var el = document.getElementById("mpToast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(mpToastTimer);
+  mpToastTimer = setTimeout(function () { el.classList.remove("show"); }, 2000);
+}
+function copyInviteLink(btn) {
+  var url = (btn && btn.getAttribute("data-invite-url")) || "";
+  if (!url) {
+    var el = document.getElementById("mypageInviteUrl");
+    if (el) url = (el.textContent || "").trim();
+  }
+  if (!url) return;
+  function done(ok) {
+    if (!ok) { showMpToast(T("mypage_invite_copy_fail")); return; }
+    showMpToast(T("mypage_invite_copied"));
+    if (btn) {
+      var label = btn.querySelector(".mp-invite-copy-label");
+      btn.classList.add("is-copied");
+      if (label) label.textContent = T("mypage_invite_copied");
+      setTimeout(function () {
+        btn.classList.remove("is-copied");
+        if (label) label.textContent = T("mypage_invite_copy");
+      }, 1700);
+    }
+  }
+  function legacyCopy() {
+    var ok = false;
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+      ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {}
+    done(ok);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { legacyCopy(); });
+      return;
+    }
+  } catch (e) {}
+  legacyCopy();
+}
+function myPageInviteHtml(m) {
+  const ref = m.referral && m.referral.code ? m.referral : null;
+  let inner = "";
+  if (!m.live) {
+    inner = '<div class="mp-empty">' + escapeHtml(T("mypage_invite_preview_note")) + '</div>';
+  } else if (!ref) {
+    inner = '<div class="mp-empty">' + escapeHtml(T("mypage_invite_loading")) + '</div>';
+  } else {
+    const url = EP_INVITE_BASE_URL + ref.code;
+    const today = Math.max(0, Number(ref.today_signups) || 0);
+    const signups = Math.max(0, Number(ref.total_signups) || 0);
+    const passports = Math.max(0, Number(ref.total_passports) || 0);
+    const bonus = Math.max(0, Number(ref.total_points_earned) || 0);
+    inner =
+      '<div class="mp-invite-linkbox">' +
+        '<div class="mp-invite-url" id="mypageInviteUrl">' + escapeHtml(url) + '</div>' +
+        '<button class="mp-invite-copy" type="button" id="mypageInviteCopyBtn" data-invite-url="' + escapeHtml(url) + '" aria-label="' + escapeHtml(T("mypage_invite_copy") + " " + url) + '"><span aria-hidden="true">📋</span> <span class="mp-invite-copy-label">' + escapeHtml(T("mypage_invite_copy")) + '</span></button>' +
+      '</div>' +
+      '<p class="mp-invite-rules">' + escapeHtml(T("mypage_invite_rules")) + '</p>' +
+      '<div class="mp-stats mp-invite-stats">' +
+        '<div class="mp-stat mp-invite-stat"><div class="mp-stat-label">' + escapeHtml(T("mypage_invite_stat_signups")) + '</div><div class="mp-stat-value">' + escapeHtml(T("mypage_invite_n_people", signups)) + '</div><div class="mp-stat-sub">' + escapeHtml(T("mypage_invite_today", today, EP_REF_DAILY_CAP)) + '</div></div>' +
+        '<div class="mp-stat mp-invite-stat"><div class="mp-stat-label">' + escapeHtml(T("mypage_invite_stat_passports")) + '</div><div class="mp-stat-value">' + escapeHtml(T("mypage_invite_n_people", passports)) + '</div><div class="mp-stat-sub">' + escapeHtml(T("mypage_invite_passports_sub")) + '</div></div>' +
+        '<div class="mp-stat mp-invite-stat"><div class="mp-stat-label">' + escapeHtml(T("mypage_invite_stat_bonus")) + '</div><div class="mp-stat-value">' + escapeHtml(T("mypage_invite_n_points", bonus)) + '</div><div class="mp-stat-sub">' + escapeHtml(T("mypage_invite_bonus_sub")) + '</div></div>' +
+      '</div>';
+  }
+  return '<div class="mp-card mp-invite">' +
+    '<div class="mp-head"><h3 class="mp-title"><span aria-hidden="true">💌</span> ' + escapeHtml(T("mypage_invite_title")) + '</h3></div>' +
+    inner +
   '</div>';
 }
 
@@ -8106,6 +8241,8 @@ function bindMyPage(body, m) {
       if (p && p.raw && typeof openBoardDetail === "function") openBoardDetail(p.raw);
     });
   });
+  const inviteCopyBtn = document.getElementById("mypageInviteCopyBtn");
+  if (inviteCopyBtn) inviteCopyBtn.addEventListener("click", () => copyInviteLink(inviteCopyBtn));
 }
 
 function renderMyPage() {
@@ -8119,6 +8256,7 @@ function renderMyPage() {
   }
   body.innerHTML =
     myPageAccountHtml(m) +
+    myPageInviteHtml(m) +
     myPageGameHtml(m) +
     myPagePassportsHtml(m) +
     myPageActivityHtml(m);
@@ -8200,8 +8338,19 @@ window.EP_APP = {
     EP_STATE.kakaoEnabled = !!snap.kakaoEnabled;
     EP_STATE.errors = snap.errors || [];
     EP_STATE.db = snap.data || EP_STATE.db;
+    EP_STATE.referral = snap.referral || null;
     refreshAllViews();
     tryOpenHashDeepLink();
+  },
+  onReferralClaimed(result) {
+    /* 초대 링크(?ref=)로 들어와 처음 로그인한 회원: 서버 처리 결과를 알려 줘요 */
+    const st = result && result.status;
+    try {
+      if (st === "claimed") showMpToast(T("ref_claim_toast_claimed"));
+      else if (st === "capped") showMpToast(T("ref_claim_toast_capped"));
+      else if (st === "already_claimed") showMpToast(T("ref_claim_toast_already"));
+      else if (st === "not_eligible") showMpToast(T("ref_claim_toast_not_eligible"));
+    } catch (e) {}
   },
   onCareUpdate() {
     /* 게임(돌봄·쓰다듬기) 상태가 바뀌면 열려 있는 마이페이지 점수·배지만 새로 그려요 */
@@ -13898,6 +14047,6 @@ applyLanguage();
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase/client.js?v=6"></script>
+<script src="supabase/client.js?v=7"></script>
 </body>
 </html>
