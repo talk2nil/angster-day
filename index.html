@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EveryParrot · 전 세계 앵무새 친구들의 놀이터</title>
-<meta name="description" content="우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·종류 보기·자유 게시판을 함께 즐겨 보세요.">
+<meta name="description" content="우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 영상 친구·종류 보기·자유 게시판을 함께 즐겨 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EveryParrot">
 <meta property="og:title" content="전 세계 앵무새 친구들의 놀이터">
-<meta property="og:description" content="우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 패스포트와 AI 합동 영상을 함께 즐겨 보세요!">
+<meta property="og:description" content="우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 패스포트와 AI 영상 친구를 함께 즐겨 보세요!">
 <meta property="og:url" content="https://everyparrot.com/">
 <meta property="og:image" content="https://everyparrot.com/images/hero-angster-santa.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="전 세계 앵무새 친구들의 놀이터">
-<meta name="twitter:description" content="우리 집 앵무새, 패스포트 있나요? 사진첩·패스포트·AI 합동 영상">
+<meta name="twitter:description" content="우리 집 앵무새, 패스포트 있나요? 사진첩·패스포트·AI 영상 친구">
 <meta name="twitter:image" content="https://everyparrot.com/images/hero-angster-santa.jpg">
 <style>
 /*
@@ -135,6 +135,158 @@ html, body {
   font-size: 14px;
   color: rgba(255, 250, 240, 0.96);
   text-shadow: 0 1px 6px rgba(50, 18, 0, 0.6);
+}
+
+/* ===== 📢 AD / NOTICE BANNER SLOT (between .hero and .auth-bar) =====
+   Glossy horizontal banner ad. Artwork: images/banner-beta-open.jpg (1200×200, 6:1).
+   Now an internal Beta notice → opens the Passport tab (data-tab="passport").
+   When real ads launch: swap the <img src> + copy in #adBanner and change href
+   to the advertiser URL with data-tab removed — the glossy slot stays the same. */
+.ad-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 68px;
+  margin: 0 0 8px;
+  padding: 0 11px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFF1DA;
+  border: 1.5px solid rgba(234, 88, 12, 0.32);
+  box-shadow: 0 5px 16px rgba(180, 84, 10, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  color: inherit;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+}
+.ad-banner:active { transform: scale(0.985); }
+@media (hover: hover) {
+  .ad-banner:hover { box-shadow: 0 8px 20px rgba(180, 84, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+}
+.ad-banner-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% center;
+  pointer-events: none;
+}
+/* soft cream wash behind the copy so the headline stays crisp on narrow screens */
+.ad-banner-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 243, 223, 0.96) 0%, rgba(255, 243, 223, 0.93) 40%, rgba(255, 243, 223, 0.62) 54%, rgba(255, 243, 223, 0) 70%);
+}
+/* glossy shine sweep */
+.ad-banner::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -90px;
+  width: 90px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: skewX(-18deg);
+  animation: adBannerShine 6.5s ease-in-out infinite;
+}
+@keyframes adBannerShine {
+  0%, 58% { left: -90px; }
+  90%, 100% { left: 105%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-banner::before { animation: none; display: none; }
+}
+.ad-banner-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ad-banner-title {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: clamp(14px, 2.6vw, 24px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: #B23A00;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+.ad-banner-sub {
+  font-size: clamp(9px, 1.45vw, 13px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #7A4A20;
+  white-space: nowrap;
+}
+.ad-banner-hide-sm { display: none; }
+.ad-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 3px;
+  height: 21px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FF9A1F 0%, #E8580C 100%);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(217, 78, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.ad-banner-tag {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  z-index: 3;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: #8A3A00;
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+@media (min-width: 680px) {
+  .ad-banner {
+    height: 84px;
+    margin: 0 0 10px;
+    padding: 0 20px;
+    border-radius: 18px;
+  }
+  .ad-banner-img { object-position: 100% 18%; }
+  .ad-banner-scrim { display: none; }
+  .ad-banner-cta {
+    margin-top: 4px;
+    height: 26px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+  .ad-banner-hide-sm { display: inline; }
+  .ad-banner-tag {
+    top: 6px;
+    right: 8px;
+    padding: 2px 7px;
+    font-size: 9px;
+  }
 }
 
 /* Slim 2-up channel banner strip — at the very bottom of the page, right above the footer.
@@ -1430,33 +1582,35 @@ html, body {
   color: var(--muted);
 }
 
-/* Auth bar & Admin moderation preview */
+/* Auth bar & Admin moderation preview — slimmed (compact single row, ~38px tall) */
 .auth-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 8px 12px;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.2;
 }
 .auth-status {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
 }
 .role-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   background: var(--surface-soft);
   color: var(--ink);
@@ -1474,15 +1628,16 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 12px;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
+  line-height: 1.1;
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
@@ -1508,14 +1663,15 @@ html, body {
   flex-shrink: 0;
 }
 .auth-mini-btn {
-  min-height: 34px;
-  padding: 0 10px;
+  min-height: 28px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--surface-soft);
   color: var(--ink);
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.1;
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
@@ -1844,7 +2000,7 @@ html, body {
 /* ===== Global language toggle & auth bar wrap ===== */
 .auth-bar {
   flex-wrap: wrap;
-  row-gap: 6px;
+  row-gap: 4px;
 }
 .auth-bar-right {
   display: flex;
@@ -2545,6 +2701,18 @@ html[lang="en"] .tab { letter-spacing: 0; }
     </div>
   </header>
 
+  <!-- AD / NOTICE BANNER SLOT: replace img/href when live ads launch -->
+  <a class="ad-banner" id="adBanner" href="#passport" data-tab="passport" draggable="false" aria-label="에브리패럿 베타 오픈! 전 세계 앵무새 무료 패스포트 발급 중 — 패스포트 만들기" data-i18n-aria-label="ad_banner_label">
+    <img class="ad-banner-img" src="images/banner-beta-open.jpg" alt="" width="1200" height="200" decoding="async" draggable="false">
+    <span class="ad-banner-scrim" aria-hidden="true"></span>
+    <span class="ad-banner-copy">
+      <span class="ad-banner-title" data-i18n="ad_banner_title">everyparrot.com 베타 오픈!</span>
+      <span class="ad-banner-sub" data-i18n="ad_banner_sub">전 세계 앵무새 무료 패스포트 발급 중<span class="ad-banner-hide-sm"> · Beta Notice</span></span>
+      <span class="ad-banner-cta" data-i18n="ad_banner_cta">패스포트 만들기 →</span>
+    </span>
+    <span class="ad-banner-tag" aria-hidden="true" data-i18n="ad_banner_tag">AD · NOTICE</span>
+  </a>
+
   <div class="auth-bar" id="authBar" aria-label="로그인 상태" data-i18n-aria-label="auth_bar_label">
     <div class="auth-status" id="authStatusText">
       <span class="role-pill" id="authRolePill">비회원</span>
@@ -2589,9 +2757,9 @@ html[lang="en"] .tab { letter-spacing: 0; }
 
   <section class="panel" id="panel-collab" role="tabpanel" aria-labelledby="tab-collab">
     <article class="info-card story" style="margin-bottom:14px;">
-      <h2 class="info-title" data-i18n="collab_title">AI 합동 사진 · 영상</h2>
-      <p class="info-lead" data-i18n="collab_lead">우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 합동 영상, 재밌게 즐겨 주세요.</p>
-      <button class="btn-full" type="button" id="openCollabApplyBtn" data-i18n="collab_apply_btn">합동 영상 신청하기</button>
+      <h2 class="info-title" data-i18n="collab_title">AI 영상 친구</h2>
+      <p class="info-lead" data-i18n="collab_lead">우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 AI 영상 친구, 재밌게 즐겨 주세요.</p>
+      <button class="btn-full" type="button" id="openCollabApplyBtn" data-i18n="collab_apply_btn">AI 영상 친구 신청하기</button>
     </article>
 
     <div class="grid" id="collabGrid"></div>
@@ -2992,7 +3160,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
               <span class="care-badge-chip" data-i18n="care_badge_crown">👑 100점 · 황금 횃대</span>
               <span class="care-badge-chip" data-i18n="care_badge_rainbow">🌈 365점 · 올스타 집사</span>
               <span class="care-badge-chip special" data-i18n="care_badge_founder">🛂 1세대 파운더 (NO. 001~010)</span>
-              <span class="care-badge-chip special" data-i18n="care_badge_collab_star">🎬 스타 데뷔 · 합동 영상 출연</span>
+              <span class="care-badge-chip special" data-i18n="care_badge_collab_star">🎬 스타 데뷔 · AI 영상 친구 출연</span>
             </div>
           </section>
           <section class="care-rule-sec">
@@ -3106,7 +3274,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
       </div>
       <ul class="info-list" id="comingSoonList" style="margin:0; font-size:13px;" data-i18n="coming_soon_list">
         <li><strong>🆘 미아 방지 포스터</strong> — 급할 때 패스포트 정보로 "찾아 주세요!" 포스터 PNG 즉시 생성</li>
-        <li><strong>✈️ 입국 스탬프 모으기</strong> — 다른 나라 친구와 AI 합동 영상 찍으면 국가 도장 적립</li>
+        <li><strong>✈️ 입국 스탬프 모으기</strong> — 다른 나라 친구와 AI 영상 친구를 만들면 국가 도장 적립</li>
         <li><strong>🎂 기념일 · 1,000일 카드</strong> — 입양일·생일마다 기념 스탬프 축하 PNG 카드 발급</li>
         <li><strong>🩺 병원 · 펫시터 한 장 프로필</strong> — 사료·성격·주의사항을 한 장 이미지로 간편 공유</li>
       </ul>
@@ -3278,7 +3446,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <textarea id="petIntro" name="petIntro" maxlength="120" placeholder="예: 노는 걸 제일 좋아하는 수다쟁이예요!" data-i18n-placeholder="ph_intro" required></textarea>
       </div>
       <div class="field">
-        <label for="petGreeting"><span data-i18n="f_greeting">친구에게 건넬 한마디</span> <span class="opt" data-i18n="opt_ai">(AI 합동 영상용 · 선택)</span></label>
+        <label for="petGreeting"><span data-i18n="f_greeting">친구에게 건넬 한마디</span> <span class="opt" data-i18n="opt_ai">(AI 영상 친구용 · 선택)</span></label>
         <input type="text" id="petGreeting" name="petGreeting" maxlength="40" placeholder="예: 안녕! 해씨 먹었지? 너는?" data-i18n-placeholder="ph_greeting">
       </div>
       <div class="field">
@@ -3303,7 +3471,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
       </label>
       <label class="check-row" for="petAiConsent">
         <input type="checkbox" id="petAiConsent" name="petAiConsent">
-        <span data-i18n="consent_ai">다른 친구 앵무새와 <strong>AI 합동 사진·영상</strong>(웰컴 인사)에 함께 출연하는 것에 동의합니다. <span class="opt">(선택)</span></span>
+        <span data-i18n="consent_ai">다른 친구 앵무새와 <strong>AI 영상 친구</strong>(웰컴 인사)에 함께 출연하는 것에 동의합니다. <span class="opt">(선택)</span></span>
       </label>
       <div class="upload-result" id="uploadResult" role="status" aria-live="polite"></div>
       <div class="upload-actions">
@@ -3410,13 +3578,18 @@ try {
 } catch (e) {}
 const EP_I18N = {
   meta_title: { ko: "EveryParrot · 전 세계 앵무새 친구들의 놀이터", en: "EveryParrot · A Playground for Parrots Worldwide" },
-  meta_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·종류 보기·자유 게시판을 함께 즐겨 보세요.", en: "Does your parrot have a passport? Enjoy the photo gallery, Parrot Passports, AI collab videos, species guide, and community board together." },
-  meta_og_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 패스포트와 AI 합동 영상을 함께 즐겨 보세요!", en: "Does your parrot have a passport? Create a passport and an AI collab video with just one photo!" },
-  meta_tw_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·패스포트·AI 합동 영상", en: "Does your parrot have a passport? Gallery, Passports, and AI collab videos" },
+  meta_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 영상 친구·종류 보기·자유 게시판을 함께 즐겨 보세요.", en: "Does your parrot have a passport? Enjoy the photo gallery, Parrot Passports, AI Video Friends, species guide, and community board together." },
+  meta_og_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 패스포트와 AI 영상 친구를 함께 즐겨 보세요!", en: "Does your parrot have a passport? Create a passport and an AI Video Friend clip with just one photo!" },
+  meta_tw_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·패스포트·AI 영상 친구", en: "Does your parrot have a passport? Gallery, Passports, and AI Video Friends" },
   hero_alt: { ko: "산타 모자 쓰고 방긋 웃는 앵스터", en: "Angster smiling in a Santa hat" },
   hero_title: { ko: "전 세계 앵무새 친구들의 놀이터", en: "A Playground for Parrots Worldwide" },
   hero_sub: { ko: "우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 함께 시작해요!", en: "Does your parrot have a passport? Start with just one photo!" },
   auth_bar_label: { ko: "로그인 상태", en: "Sign-in status" },
+  ad_banner_label: { ko: "에브리패럿 베타 오픈! 전 세계 앵무새 무료 패스포트 발급 중 — 패스포트 만들기", en: "EveryParrot Beta Open! Free global parrot passports — Get my passport" },
+  ad_banner_title: { ko: "everyparrot.com 베타 오픈!", en: "everyparrot.com Beta Open!" },
+  ad_banner_sub: { ko: "전 세계 앵무새 무료 패스포트 발급 중<span class=\"ad-banner-hide-sm\"> · Beta Notice</span>", en: "Free Global Parrot Passports<span class=\"ad-banner-hide-sm\"> · Beta Notice</span>" },
+  ad_banner_cta: { ko: "패스포트 만들기 →", en: "Get My Passport →" },
+  ad_banner_tag: { ko: "AD · NOTICE", en: "AD · NOTICE" },
   share: { ko: "공유", en: "Share" },
   share_site_label: { ko: "사이트 공유", en: "Share this site" },
   role_guest: { ko: "비회원", en: "Guest" },
@@ -3448,9 +3621,9 @@ const EP_I18N = {
   teaser_desc: { ko: "민트 꽃무늬 찻잔 옆 파란 수건 위에 앉은 앵스터의 포근한 아침이 내일 오전 10시에 쇼츠와 홈페이지로 올라갈 예정이에요.", en: "A cozy morning of Angster sitting on a blue towel beside a mint floral teacup goes live tomorrow at 10 AM KST on Shorts and right here." },
   gallery_add_photo: { ko: "+ 사진 올리기", en: "+ Add Photo" },
   queue_note: { ko: "<strong>2026-12-29 ~ 2027-01-29</strong> 사진·영상 32개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.", en: "<strong>2026-12-29 ~ 2027-01-29</strong> 32 photos & videos are queued in order. New photos go live every day at 10 AM KST." },
-  collab_title: { ko: "AI 합동 사진 · 영상", en: "AI Collab Photos & Videos" },
-  collab_lead: { ko: "우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 합동 영상, 재밌게 즐겨 주세요.", en: "Our parrots may never meet in real life, but AI can make them meet and chat! Enjoy one-of-a-kind collab videos made just for them." },
-  collab_apply_btn: { ko: "합동 영상 신청하기", en: "Request a Collab Video" },
+  collab_title: { ko: "AI 영상 친구", en: "AI Video Friends" },
+  collab_lead: { ko: "우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 AI 영상 친구, 재밌게 즐겨 주세요.", en: "Our parrots may never meet in real life, but AI can make them meet and chat! Enjoy one-of-a-kind AI Video Friends clips made just for them." },
+  collab_apply_btn: { ko: "AI 영상 친구 신청하기", en: "Request an AI Video Friend" },
   guide_title: { ko: "앵무새 종류 보기", en: "Parrot Types" },
   guide_lead: { ko: "패스포트 친구들이 모일 때마다 종류별 특징을 한 칸씩 채워 가는 곳이에요. 지금은 인기 반려 앵무새 <strong>11종</strong>을 담았어요!", en: "Each species comes in as passport friends join. Right now it covers <strong>11</strong> popular companion parrots!" },
   guide_next_title: { ko: "더 알고 싶은 종류가 있나요?", en: "Want to Add a Species?" },
@@ -3587,7 +3760,7 @@ const EP_I18N = {
   about_body: { ko: "2024년 6월경 생후 약 2개월 아기 때 우리 집에 온 썬코뉴어예요. 지금은 약 2살 8개월로 주황·노랑 깃털이 활짝 폈고, 2026년 12월부터 매일 오전 10시에 쇼츠와 블로그로 일상을 기록하고 있어요.", en: "A sun conure who joined our home in June 2024 at about two months old. Now around 2 years and 8 months, his orange and yellow feathers are in full bloom. Since December 2026 he's been sharing his daily life on Shorts and the blog every morning at 10 AM KST." },
   coming_soon_title: { ko: "앞으로 추가될 패스포트 혜택", en: "Upcoming Passport Perks" },
   coming_soon_badge: { ko: "준비 중", en: "Coming Soon" },
-  coming_soon_list: { ko: "<li><strong>🆘 미아 방지 포스터</strong> — 급할 때 패스포트 정보로 \"찾아 주세요!\" 포스터 PNG 즉시 생성</li><li><strong>✈️ 입국 스탬프 모으기</strong> — 다른 나라 친구와 AI 합동 영상 찍으면 국가 도장 적립</li><li><strong>🎂 기념일 · 1,000일 카드</strong> — 입양일·생일마다 기념 스탬프 축하 PNG 카드 발급</li><li><strong>🩺 병원 · 펫시터 한 장 프로필</strong> — 사료·성격·주의사항을 한 장 이미지로 간편 공유</li>", en: "<li><strong>🆘 Lost-Bird Poster PNG</strong> — Instant \"Please Help Find\" poster from your passport</li><li><strong>✈️ Travel Stamp Collection</strong> — Collect country stamps with every AI collab video</li><li><strong>🎂 1,000-Day & Adoption Cards</strong> — Celebrate milestones with shareable PNG cards</li><li><strong>🩺 Vet & Sitter One-Sheet</strong> — Share diet, quirks, and care notes as one image</li>" },
+  coming_soon_list: { ko: "<li><strong>🆘 미아 방지 포스터</strong> — 급할 때 패스포트 정보로 \"찾아 주세요!\" 포스터 PNG 즉시 생성</li><li><strong>✈️ 입국 스탬프 모으기</strong> — 다른 나라 친구와 AI 영상 친구를 만들면 국가 도장 적립</li><li><strong>🎂 기념일 · 1,000일 카드</strong> — 입양일·생일마다 기념 스탬프 축하 PNG 카드 발급</li><li><strong>🩺 병원 · 펫시터 한 장 프로필</strong> — 사료·성격·주의사항을 한 장 이미지로 간편 공유</li>", en: "<li><strong>🆘 Lost-Bird Poster PNG</strong> — Instant \"Please Help Find\" poster from your passport</li><li><strong>✈️ Travel Stamp Collection</strong> — Collect country stamps with every AI Video Friend clip</li><li><strong>🎂 1,000-Day & Adoption Cards</strong> — Celebrate milestones with shareable PNG cards</li><li><strong>🩺 Vet & Sitter One-Sheet</strong> — Share diet, quirks, and care notes as one image</li>" },
   admin_queue_title: { ko: "관리자 승인 대기함", en: "Admin Approval Queue" },
   admin_queue_lead: { ko: "실제 서비스에서는 <strong>leenamil@gmail.com</strong> 구글 계정으로 로그인했을 때만 이 탭이 보여요. 여기서 <strong>승인</strong>하면 사진첩과 패스포트에 바로 공개돼요!", en: "In the live service, this tab appears only when signed in with the <strong>leenamil@gmail.com</strong> Google account. Approve items here to publish them straight to the gallery and passports!" },
   admin_approved_title: { ko: "승인 완료된 항목", en: "Approved Items" },
@@ -3636,7 +3809,7 @@ const EP_I18N = {
   f_intro: { ko: "한 줄 소개", en: "One-line Intro" },
   ph_intro: { ko: "예: 노는 걸 제일 좋아하는 수다쟁이예요!", en: "e.g. A chatterbox who loves to play!" },
   f_greeting: { ko: "친구에게 건넬 한마디", en: "Message to a Friend" },
-  opt_ai: { ko: "(AI 합동 영상용 · 선택)", en: "(for AI collab video · optional)" },
+  opt_ai: { ko: "(AI 영상 친구용 · 선택)", en: "(for an AI Video Friend · optional)" },
   ph_greeting: { ko: "예: 안녕! 해씨 먹었지? 너는?", en: "e.g. Hi! Had some sunflower seeds? You?" },
   f_social: { ko: "홈페이지 · 유튜브 · SNS 링크", en: "Website · YouTube · SNS Link" },
   ph_social: { ko: "https://youtube.com/... 또는 인스타·블로그 주소", en: "https://youtube.com/... or Instagram / blog URL" },
@@ -3647,7 +3820,7 @@ const EP_I18N = {
   photo_hint: { ko: "※ 사진은 보기 좋게 자동 최적화(최대 1280px)되어 저장돼요.", en: "※ Photos are automatically optimized (max 1280 px) before saving." },
   upload_preview_alt: { ko: "선택한 사진", en: "Selected Photo" },
   consent_public: { ko: "이 사진과 소개를 <strong>EveryParrot (전 세계 앵무새 친구들의 놀이터)</strong>에 공개하는 것에 동의합니다. <span class=\"req\">*</span>", en: "I agree to publish this photo and intro on <strong>EveryParrot (A Playground for Parrots Worldwide)</strong>. <span class=\"req\">*</span>" },
-  consent_ai: { ko: "다른 친구 앵무새와 <strong>AI 합동 사진·영상</strong>(웰컴 인사)에 함께 출연하는 것에 동의합니다. <span class=\"opt\">(선택)</span>", en: "I agree to appear with other parrots in <strong>AI collab photos & videos</strong> (welcome greeting). <span class=\"opt\">(optional)</span>" },
+  consent_ai: { ko: "다른 친구 앵무새와 <strong>AI 영상 친구</strong>(웰컴 인사)에 함께 출연하는 것에 동의합니다. <span class=\"opt\">(선택)</span>", en: "I agree to appear with other parrots in <strong>AI Video Friends</strong> clips (welcome greeting). <span class=\"opt\">(optional)</span>" },
   upload_submit: { ko: "패스포트 발급하고 첫 사진 올리기", en: "Issue Passport & Upload First Photo" },
   photo_modal_title: { ko: "내 앵무새 사진 올리기", en: "Upload Your Parrot's Photo" },
   photo_modal_sub_default: { ko: "발급받은 패스포트와 연결해 사진첩에 바로 올려요.", en: "Link it to your passport and post straight to the gallery." },
@@ -3693,8 +3866,8 @@ const EP_I18N = {
   ph_bw_body: { ko: "내용을 입력해 주세요 (최대 500자)", en: "Enter your message (up to 500 chars)" },
   bw_submit: { ko: "등록하기", en: "Post" },
   bd_delete: { ko: "이 글 삭제하기", en: "Delete this post" },
-  ca_title: { ko: "합동 영상 신청하기", en: "Request a Collab Video" },
-  ca_sub: { ko: "첫 합동 영상은 무료로 만들어 드려요.", en: "Your first collab video is free." },
+  ca_title: { ko: "AI 영상 친구 신청하기", en: "Request an AI Video Friend" },
+  ca_sub: { ko: "첫 AI 영상 친구는 무료로 만들어 드려요.", en: "Your first AI Video Friend clip is free." },
   ca_nopassport_msg: { ko: "<strong>먼저 내 앵무새 패스포트를 만들어 주세요!</strong><br>패스포트가 있는 아이만 신청할 수 있어요.", en: "<strong>First, create your parrot's passport!</strong><br>Only parrots with a passport can apply." },
   ca_step1: { ko: "<strong>1.</strong> 내 앵무새 패스포트 만들기", en: "<strong>1.</strong> Create your parrot passport" },
   ca_step2: { ko: "<strong>2.</strong> 함께 찍을 친구 선택하기", en: "<strong>2.</strong> Pick a friend parrot" },
@@ -3705,14 +3878,14 @@ const EP_I18N = {
   ph_ca_dialogue: { ko: "예: 안녕! 오늘 뭐 먹었어? → 해씨 먹었지!", en: "e.g. Hi! What did you eat today? → Sunflower seeds! You?" },
   ca_note_preview: { ko: "※ 신청 내역은 이 브라우저에만 저장돼요.", en: "※ Requests are saved only in this browser." },
   ca_note_live: { ko: "※ 신청하면 관리자 확인 후 8초 영상을 만들어 드려요.", en: "※ Once you apply, we'll review it and make your 8-second video." },
-  ca_submit: { ko: "합동 영상 신청하기", en: "Request a Collab Video" },
+  ca_submit: { ko: "AI 영상 친구 신청하기", en: "Request an AI Video Friend" },
   ca_daily_note: { ko: "하루에 3번까지 신청할 수 있어요. (오늘 {0} / {1}건)", en: "Up to 3 requests per day. ({0} / {1} today)" },
   ca_daily_note_admin: { ko: "하루에 3번까지 신청할 수 있어요. (오늘 {0} / {1}건 · 관리자는 한도 없음)", en: "Up to 3 requests per day. ({0} / {1} today · no limit for admins)" },
   ca_limit_reached: { ko: "오늘 신청 한도(3건)를 모두 사용했어요! 내일 다시 신청해 주세요.", en: "You've used all 3 requests for today! Please come back tomorrow." },
   ca_dup_blocked: { ko: "이미 같은 내용으로 신청하셨어요! 관리자 탭에서 확인해 주세요.", en: "You've already requested the same thing! Please check the Admin tab." },
   ca_done_badge: { ko: "✅ 신청 완료!", en: "✅ Request sent!" },
-  ca_done_title: { ko: "합동 영상 신청이 완료됐어요!", en: "Your collab video request is complete!" },
-  ca_done_sub: { ko: "관리자 확인 후 8초 합동 영상을 만들어 드려요.", en: "We'll review it and make your 8-second collab video." },
+  ca_done_title: { ko: "AI 영상 친구 신청이 완료됐어요!", en: "Your AI Video Friend request is complete!" },
+  ca_done_sub: { ko: "관리자 확인 후 8초짜리 AI 영상 친구를 만들어 드려요.", en: "We'll review it and make your 8-second AI Video Friend clip." },
   ca_done_label_mine: { ko: "내 앵무새", en: "My parrot" },
   ca_done_label_friend: { ko: "함께 찍을 친구", en: "Friend" },
   ca_done_label_dialogue: { ko: "하고 싶은 대사", en: "Dialogue" },
@@ -3736,7 +3909,7 @@ const EP_I18N = {
   msg_photo_del_fail: { ko: "사진을 삭제하지 못했어요.", en: "Couldn't delete the photo." },
   copied: { ko: "복사됨!", en: "Copied!" },
   prompt_copy_link: { ko: "아래 링크를 복사해 공유하세요:", en: "Copy this link to share:" },
-  share_site_text: { ko: "우리 집 앵무새 사진·패스포트·AI 합동 영상을 함께 즐겨 보세요!", en: "Enjoy parrot photos, Parrot Passports, and AI collab videos!" },
+  share_site_text: { ko: "우리 집 앵무새 사진·패스포트·AI 영상 친구를 함께 즐겨 보세요!", en: "Enjoy parrot photos, Parrot Passports, and AI Video Friends!" },
   msg_login_comment: { ko: "댓글을 남기려면 먼저 로그인해 주세요.", en: "Please sign in to leave a comment." },
   msg_comment_fail: { ko: "댓글을 저장하지 못했어요.", en: "Couldn't save the comment." },
   msg_login_passport: { ko: "패스포트를 발급받으려면 먼저 로그인해 주세요.", en: "Please sign in to create a passport." },
@@ -3814,11 +3987,11 @@ const EP_I18N = {
   admin_load_error: { ko: "⚠️ 일부 데이터를 불러오지 못했어요: {0}", en: "⚠️ Couldn't load some data: {0}" },
   admin_summary_admin_needed: { ko: "관리자 계정으로 로그인하면 승인 대기함을 볼 수 있어요.", en: "Sign in with an admin account to see the approval queue." },
   admin_summary_session: { ko: "로그인하면 내가 신청한 패스포트 상태를 확인할 수 있어요.", en: "Sign in to check the status of your passport." },
-  admin_empty_pending: { ko: "현재 승인 대기 중인 패스포트·합동 영상 신청이 없어요!", en: "No passports or collab video requests are waiting for approval right now!" },
-  admin_ai_consent: { ko: "<strong style=\"color:#2E7D32;\">AI 합동 영상 동의</strong>", en: "<strong style=\"color:#2E7D32;\">AI collab video consent</strong>" },
-  admin_ai_no_consent: { ko: "<span style=\"opacity:0.7;\">AI 합동 영상 미동의</span>", en: "<span style=\"opacity:0.7;\">No AI collab video consent</span>" },
+  admin_empty_pending: { ko: "현재 승인 대기 중인 패스포트·AI 영상 친구 신청이 없어요!", en: "No passports or AI Video Friend requests are waiting for approval right now!" },
+  admin_ai_consent: { ko: "<strong style=\"color:#2E7D32;\">AI 영상 친구 동의</strong>", en: "<strong style=\"color:#2E7D32;\">AI Video Friend consent</strong>" },
+  admin_ai_no_consent: { ko: "<span style=\"opacity:0.7;\">AI 영상 친구 미동의</span>", en: "<span style=\"opacity:0.7;\">No AI Video Friend consent</span>" },
   admin_tag_passport: { ko: "[패스포트]", en: "[Passport]" },
-  admin_tag_collab: { ko: "[합동 영상]", en: "[Collab Video]" },
+  admin_tag_collab: { ko: "[AI 영상 친구]", en: "[AI Video Friend]" },
   admin_tag_photo: { ko: "[사진]", en: "[Photo]" },
   btn_approve: { ko: "승인", en: "Approve" },
   btn_reject: { ko: "거절", en: "Reject" },
@@ -3826,9 +3999,9 @@ const EP_I18N = {
   err_approve: { ko: "승인하지 못했어요.", en: "Couldn't approve it." },
   err_reject: { ko: "거절하지 못했어요.", en: "Couldn't reject it." },
   confirm_reject_passport: { ko: "{0} {1} 패스포트 신청을 거절할까요?", en: "Reject the passport application for {0} {1}?" },
-  confirm_reject_collab: { ko: "이 합동 영상 신청을 거절할까요?", en: "Reject this collab video request?" },
+  confirm_reject_collab: { ko: "이 AI 영상 친구 신청을 거절할까요?", en: "Reject this AI Video Friend request?" },
   confirm_reject_any: { ko: "정말 거절하시겠습니까? 거절하면 목록에서 숨겨집니다.", en: "Are you sure you want to reject this request?" },
-  admin_summary_live: { ko: "공개 중인 패스포트 {0}개 · 사진첩 사진 {1}장 · 합동 영상 승인 {2}건 (승인 대기 {3}건)", en: "{0} passports live · {1} gallery photos · {2} collab videos approved ({3} pending)" },
+  admin_summary_live: { ko: "공개 중인 패스포트 {0}개 · 사진첩 사진 {1}장 · AI 영상 친구 승인 {2}건 (승인 대기 {3}건)", en: "{0} passports live · {1} gallery photos · {2} AI Video Friends approved ({3} pending)" },
   admin_empty_preview: { ko: "현재 승인 대기 중인 패스포트나 사진이 없어요!", en: "No passports or photos are waiting for approval right now!" },
   admin_summary_preview: { ko: "공개 중인 패스포트 {0}개 · 사진 {1}장 (기존 앵스터 콘텐츠 별도)", en: "{0} passports live · {1} photos live (Angster's content separate)" },
   usage_photo: { ko: "· 오늘 {0}/{1}장 사용", en: "· {0}/{1} today" },
@@ -3841,12 +4014,12 @@ const EP_I18N = {
   err_post_del: { ko: "글을 삭제하지 못했어요.", en: "Couldn't delete the post." },
   share_board_suffix: { ko: " — EveryParrot 게시판", en: " — EveryParrot Board" },
   author_prefix: { ko: "작성자: {0}", en: "By {0}" },
-  msg_login_collab: { ko: "합동 영상을 신청하려면 먼저 로그인해 주세요.", en: "Please sign in to request a collab video." },
+  msg_login_collab: { ko: "AI 영상 친구를 신청하려면 먼저 로그인해 주세요.", en: "Please sign in to request an AI Video Friend." },
   ca_err_need_dialogue: { ko: "넣고 싶은 짧은 대사나 한마디를 입력해 주세요.", en: "Please enter the short lines or message you'd like." },
   ca_err_choose: { ko: "내 패스포트와 친구 패스포트를 골라 주세요.", en: "Please choose your passport and a friend's passport." },
   ca_err_save: { ko: "신청을 저장하지 못했어요.", en: "Couldn't save the request." },
-  ca_done_live: { ko: "✓ 신청 완료! 관리자 확인 후 8초 합동 영상이 제작돼요.", en: "✓ Request sent! We'll review it and produce an 8-second collab video." },
-  ca_done_preview: { ko: "✓ 신청 완료! 관리자 확인 후 8초 합동 영상이 제작돼요.", en: "✓ Request sent! We'll review it and produce an 8-second collab video." },
+  ca_done_live: { ko: "✓ 신청 완료! 관리자 확인 후 8초짜리 AI 영상 친구가 제작돼요.", en: "✓ Request sent! We'll review it and produce an 8-second AI Video Friend clip." },
+  ca_done_preview: { ko: "✓ 신청 완료! 관리자 확인 후 8초짜리 AI 영상 친구가 제작돼요.", en: "✓ Request sent! We'll review it and produce an 8-second AI Video Friend clip." },
   ca_no_friends: { ko: "아직 함께 찍을 친구 패스포트가 없어요. 친구 패스포트가 생기면 함께 신청할 수 있어요!", en: "No friend passport to pair with yet. Once a friend passport appears, you can apply together!" },
   ca_label_angster: { ko: "NO. 001 앵스터 · 썬코뉴어", en: "NO. 001 Angster · Sun Conure" },
   ca_label_angster_admin: { ko: "NO. 001 앵스터 · 관리자", en: "NO. 001 Angster · Admin" },
@@ -3963,7 +4136,7 @@ const EP_I18N = {
   care_badge_crown: { ko: "👑 100점 · 황금 횃대", en: "👑 100 pts · Golden Perch" },
   care_badge_rainbow: { ko: "🌈 365점 · 올스타 집사", en: "🌈 365 pts · All-Star Keeper" },
   care_badge_founder: { ko: "🛂 1세대 파운더 (NO. 001~010)", en: "🛂 Founding Keeper (No. 001–010)" },
-  care_badge_collab_star: { ko: "🎬 스타 데뷔 · 합동 영상 출연", en: "🎬 Video Star · Collab video" },
+  care_badge_collab_star: { ko: "🎬 스타 데뷔 · AI 영상 친구 출연", en: "🎬 Video Star · AI Video Friend" },
   care_bname_egg: { ko: "알에서 콕!", en: "Out of the Egg!" },
   care_bname_chick: { ko: "삐약이 집사", en: "Chick Caretaker" },
   care_bname_feather: { ko: "깃털 친구", en: "Feather Friend" },
@@ -4150,7 +4323,7 @@ function statusLabel(status) {
   if (s === "회원 사진") return "Member Photo";
   if (s === "승인 대기") return "Pending approval";
   if (s === "AI 샘플") return "AI sample";
-  if (s === "회원 합동 영상") return "Member collab";
+  if (s === "회원 AI 영상 친구") return "Member AI Video Friend";
   return s;
 }
 function postTitle(post) { return siteLang === "en" && post.titleEn ? post.titleEn : (post.title || ""); }
@@ -4405,28 +4578,14 @@ const COLLAB_POSTS = [
     id: "collab-tosili-angster",
     date: "2026-12-28",
     title: "NO. 002 토실이 × NO. 001 앵스터 · \"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\"",
-    desc: "우리 사이트 첫 회원 신청 합동 영상! 카이큐 토실이(NO. 002)가 썬코뉴어 앵스터(NO. 001)에게 \"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\" 하고 장난스럽게 말하며 머리를 갸웃하는 귀여운 AI 합동 영상이에요.",
+    desc: "우리 사이트 첫 회원 신청 AI 영상 친구! 카이큐 토실이(NO. 002)가 썬코뉴어 앵스터(NO. 001)에게 \"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\" 하고 장난스럽게 말하며 머리를 갸웃하는 귀여운 AI 영상 친구 작품이에요.",
     titleEn: "NO. 002 Tosili × NO. 001 Angster · \"You're really pretty, just not as pretty as me~ lol\"",
-    descEn: "Our first member-requested collab video! Tosili the Caique (NO. 002) tilts her head and playfully tells Angster the Sun Conure (NO. 001), \"You're really pretty, just not as pretty as me~ lol\" in this cute AI collab video.",
+    descEn: "Our first member-requested AI Video Friend! Tosili the Caique (NO. 002) tilts her head and playfully tells Angster the Sun Conure (NO. 001), \"You're really pretty, just not as pretty as me~ lol\" in this cute AI Video Friend clip.",
     img: "images/collab-tosili-angster-2026-12-28.jpg",
     video: "videos/collab-tosili-angster-2026-12-28.mp4",
     duration: "8초",
     durationEn: "8s",
-    status: "회원 합동 영상",
-    isCollab: true
-  },
-  {
-    id: "collab-dogfood",
-    date: "2026-12-26",
-    title: "이큐 × 썬코 · \"강아지 밥! 큭큭큭\"",
-    desc: "한쪽 발을 번쩍 들고 인사하는 카이큐 이큐에게, 오늘 뭐 먹었냐고 물었더니 썬코뉴어 썬코가 \"강아지 밥! 큭큭큭\" 하고 장난치는 AI 합동 영상 샘플이에요.",
-    titleEn: "Eku × Sunko · \"Dog Food! Hehehe\"",
-    descEn: "When Eku the caique lifts a foot in greeting and is asked what he ate today, Sunko the sun conure teases, \"Dog food! Hehehe!\" — an AI collab video sample.",
-    img: "images/collab-dogfood.jpg",
-    video: "videos/collab-dogfood.mp4",
-    duration: "8초",
-    durationEn: "8s",
-    status: "AI 샘플",
+    status: "회원 AI 영상 친구",
     isCollab: true
   }
 ];
@@ -5077,6 +5236,22 @@ function setTab(name) {
   try { sessionStorage.setItem("active_tab", name); } catch {}
 }
 tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
+
+/* 📢 AD / NOTICE BANNER: internal Beta notice → opens the Passport tab.
+   If href becomes an external URL (or data-tab is removed), the browser follows the link normally. */
+const adBannerEl = document.getElementById("adBanner");
+if (adBannerEl) {
+  adBannerEl.addEventListener("click", (e) => {
+    const abHref = adBannerEl.getAttribute("href") || "";
+    const abTab = adBannerEl.dataset.tab;
+    if (!abTab || !abHref.startsWith("#")) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
+    e.preventDefault();
+    setTab(abTab === "passport" ? "friends" : abTab);
+    const navEl = document.getElementById("mainTabs");
+    if (navEl) navEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
 
 let initialTab = "gallery";
 try {
@@ -7580,8 +7755,8 @@ collabApplyModal.innerHTML = `
   <div class="modal-card upload-card">
     <div class="upload-head">
       <div>
-        <h2 class="upload-title" data-i18n="ca_title">합동 영상 신청하기</h2>
-        <p class="upload-sub" id="collabApplySub" data-i18n="ca_sub">첫 합동 영상은 무료로 만들어 드려요.</p>
+        <h2 class="upload-title" data-i18n="ca_title">AI 영상 친구 신청하기</h2>
+        <p class="upload-sub" id="collabApplySub" data-i18n="ca_sub">첫 AI 영상 친구는 무료로 만들어 드려요.</p>
       </div>
       <button class="upload-close" id="collabApplyClose" type="button" aria-label="닫기" data-i18n-aria-label="close">×</button>
     </div>
@@ -7614,13 +7789,13 @@ collabApplyModal.innerHTML = `
       <p id="collabApiNote" style="margin:0; font-size:12px; color:var(--muted); text-align:center;" data-i18n="ca_note_preview">※ 신청 내역은 이 브라우저에만 저장돼요.</p>
       <p class="collab-limit-note" id="collabLimitNote"></p>
       <p class="collab-limit-msg" id="collabLimitMsg" role="alert"></p>
-      <button class="btn-full" type="submit" data-i18n="ca_submit">합동 영상 신청하기</button>
+      <button class="btn-full" type="submit" data-i18n="ca_submit">AI 영상 친구 신청하기</button>
     </form>
     <div id="collabDoneView" style="display:none;" aria-live="polite">
       <div class="collab-done-check" aria-hidden="true">✓</div>
       <div class="collab-done-badge" data-i18n="ca_done_badge">✅ 신청 완료!</div>
-      <h3 class="collab-done-title" data-i18n="ca_done_title">합동 영상 신청이 완료됐어요!</h3>
-      <p class="collab-done-sub" data-i18n="ca_done_sub">관리자 확인 후 8초 합동 영상을 만들어 드려요.</p>
+      <h3 class="collab-done-title" data-i18n="ca_done_title">AI 영상 친구 신청이 완료됐어요!</h3>
+      <p class="collab-done-sub" data-i18n="ca_done_sub">관리자 확인 후 8초짜리 AI 영상 친구를 만들어 드려요.</p>
       <div class="collab-done-summary" id="collabDoneSummary"></div>
       <p class="collab-done-usage" id="collabDoneUsage"></p>
       <button class="btn-full" type="button" id="collabDoneCloseBtn" data-i18n="ca_done_close">닫기</button>
