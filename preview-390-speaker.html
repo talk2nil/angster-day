@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>390px care speaker preview harness (temp)</title>
+<style>html,body{margin:0;background:#e5e7eb}iframe{width:390px;height:812px;border:0;display:block;background:#fff}
+#ctl{position:fixed;left:410px;top:8px;font:12px sans-serif}
+#ctl pre{white-space:pre-wrap;max-width:900px}</style></head>
+<body>
+<iframe id="fr" title="390px care preview"></iframe>
+<div id="ctl">
+  <button id="resetBtn" type="button">reset-guest+pref</button>
+  <button id="measureBtn" type="button">measure-all-hints</button>
+  <pre id="ctlOut"></pre>
+</div>
+<script>
+(function () {
+  var fr = document.getElementById('fr');
+  var q = location.search.replace(/^\?/, '');
+  fr.src = '/index.html?lang=ko&game=care' + (q ? '&' + q : '');
+  fr.addEventListener('load', function () {
+    try {
+      var w = fr.contentWindow;
+      w.__acs = [];
+      w.__origAC = w.AudioContext || w.webkitAudioContext;
+      var Wrapped = function () { var c = new w.__origAC(); w.__acs.push(c); return c; };
+      Wrapped.prototype = w.__origAC.prototype;
+      w.AudioContext = Wrapped;
+      w.__errs = [];
+      w.addEventListener('error', function (e) { w.__errs.push(String(e.message || e.type)); });
+      w.addEventListener('unhandledrejection', function (e) { w.__errs.push('rej:' + String(e.reason)); });
+    } catch (e) { document.title = 'HARNESS-ERR ' + e.message; }
+    setTimeout(function () { document.title = 'READY-390'; }, 800);
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    try {
+      var w = fr.contentWindow;
+      ['ep_care_guest_v1', 'ep_care_guest_pet_v1', 'ep_care_pet_guest_v1', 'ep_pet_guest_strokes_v1', 'ep_pet_sound_v2'].forEach(function (k) { w.localStorage.removeItem(k); });
+      w.location.reload();
+      document.getElementById('ctlOut').textContent = 'guest state + sound pref cleared';
+    } catch (e) { document.getElementById('ctlOut').textContent = 'ERR ' + e.message; }
+  });
+  document.getElementById('measureBtn').addEventListener('click', function () {
+    var out = document.getElementById('ctlOut');
+    try {
+      var w = fr.contentWindow, d = w.document;
+      var st = d.getElementById('careStage'), g = d.getElementById('careGuide'), btn = d.getElementById('careSoundBtn'), pr = d.getElementById('careProg');
+      var sr = st.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      var keys = ['mg_idle','mg_idle_done','mg_hint_feed','mg_hint_water','mg_hint_bath','mg_hint_clean','mg_hint_pet_head','mg_hint_kiss','mg_hint_toy','mg_hint_sleep','mg_hint_replay'];
+      var res = [];
+      var orig = g.textContent;
+      keys.forEach(function (k) {
+        g.textContent = (w.T ? w.T(k) : k);
+        var gr = g.getBoundingClientRect();
+        var overlap = !(gr.right <= br.left || gr.left >= br.right || gr.bottom <= br.top || gr.top >= br.bottom);
+        res.push(k + ' w=' + Math.round(gr.width) + ' l=' + Math.round(gr.left - sr.left) + ' r=' + Math.round(gr.right - sr.left) + ' trunc=' + (g.scrollWidth > g.clientWidth + 1) + ' overlapBtn=' + overlap);
+      });
+      g.textContent = orig;
+      res.push('stage w=' + Math.round(sr.width) + ' h=' + Math.round(sr.height) + ' | btn l=' + Math.round(br.left - sr.left) + ' t=' + Math.round(br.top - sr.top) + ' w=' + Math.round(br.width) + ' h=' + Math.round(br.height));
+      res.push('prog rect hidden=' + pr.hidden);
+      out.textContent = res.join('\n');
+    } catch (e) { out.textContent = 'ERR ' + e.message; }
+  });
+})();
+</script>
+</body></html>
