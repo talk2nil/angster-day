@@ -137,13 +137,13 @@ html, body {
   text-shadow: 0 1px 6px rgba(50, 18, 0, 0.6);
 }
 
-/* Slim 2-up channel banner strip — sits right under the hero, above login bar & menu.
+/* Slim 2-up channel banner strip — at the very bottom of the page, right above the footer.
    Kept at ~40px with a subtle border so the same slot can carry a banner later. */
 .channel-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  margin: 0 0 10px;
+  margin: 18px 0 0;
 }
 .channel-box {
   display: flex;
@@ -2539,17 +2539,6 @@ html[lang="en"] .tab { letter-spacing: 0; }
     </div>
   </header>
 
-  <div class="channel-strip" aria-label="연결된 채널" data-i18n-aria-label="channels_label">
-    <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
-      <strong data-i18n="ch_youtube">유튜브 쇼츠 채널</strong>
-      <span data-i18n="ch_youtube_sub">13편 공개 · 매일 10시</span>
-    </a>
-    <a class="channel-box" href="https://essay70066.tistory.com" target="_blank" rel="noopener noreferrer">
-      <strong data-i18n="ch_tistory">티스토리 블로그</strong>
-      <span>essay70066.tistory.com</span>
-    </a>
-  </div>
-
   <div class="auth-bar" id="authBar" aria-label="로그인 상태" data-i18n-aria-label="auth_bar_label">
     <div class="auth-status" id="authStatusText">
       <span class="role-pill" id="authRolePill">비회원</span>
@@ -3139,6 +3128,17 @@ html[lang="en"] .tab { letter-spacing: 0; }
       <p id="adminManagerMsg" style="display:none; margin:8px 0 0; font-size:13px;"></p>
     </article>
   </section>
+
+  <div class="channel-strip" aria-label="연결된 채널" data-i18n-aria-label="channels_label">
+    <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
+      <strong data-i18n="ch_youtube">유튜브 쇼츠 채널</strong>
+      <span data-i18n="ch_youtube_sub">13편 공개 · 매일 10시</span>
+    </a>
+    <a class="channel-box" href="https://essay70066.tistory.com" target="_blank" rel="noopener noreferrer">
+      <strong data-i18n="ch_tistory">티스토리 블로그</strong>
+      <span>essay70066.tistory.com</span>
+    </a>
+  </div>
 
   <footer class="site-footer">EveryParrot · <span data-i18n="footer_tagline">전 세계 앵무새 친구들의 놀이터</span> · <a id="footerPrivacyLink" href="/privacy.html" style="color:inherit;text-decoration:underline;" data-i18n="footer_privacy">개인정보처리방침</a> · <a id="footerTermsLink" href="/terms.html" style="color:inherit;text-decoration:underline;" data-i18n="footer_terms">이용약관</a></footer>
 </div>
