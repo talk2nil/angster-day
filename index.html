@@ -1898,6 +1898,262 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .sb-grey { background: linear-gradient(135deg, #5A6570, #2F363D); }
 .sb-eclectus { background: linear-gradient(135deg, #0CA678, #C92A2A); }
 .sb-macaw { background: linear-gradient(135deg, #1C7ED6, #D97706); }
+/* ===== 🪶 Pet (쓰다듬기) tab ===== */
+/* Main tab bar: 6 tabs (7 with admin) wrap cleanly on 390px iPhone — no overflow, no clipping */
+.tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tabs.has-admin { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tabs.has-admin #tab-admin { grid-column: 1 / -1; }
+@media (min-width: 680px) {
+  .tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .tabs.has-admin { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .tabs.has-admin #tab-admin { grid-column: auto; }
+}
+@media (max-width: 679px) {
+  html[lang="ko"] .tabs .tab, html[lang="ko"] .tabs.has-admin .tab { font-size: 14px; padding: 8px 6px; }
+  html[lang="en"] .tabs .tab, html[lang="en"] .tabs.has-admin .tab { font-size: 13.5px; padding: 8px 6px; }
+}
+
+.pet-wrap { display: grid; gap: 10px; min-width: 0; }
+.pet-species-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  margin: 0 -2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.pet-species-row::-webkit-scrollbar { display: none; }
+.pet-sp {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 14px 5px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(138, 66, 0, 0.07);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.pet-sp:active { transform: scale(0.95); }
+.pet-sp .pet-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: linear-gradient(135deg, var(--d1), var(--d2));
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.18), inset 0 2px 2px rgba(255, 255, 255, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+.pet-sp.is-active {
+  border-color: var(--accent);
+  background: #FFF1DE;
+  color: var(--accent);
+  box-shadow: 0 4px 12px rgba(217, 78, 0, 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  .pet-sp.is-active { background: #3A2A1B; }
+}
+
+.pet-stage {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(120, 70, 20, 0.16);
+  box-shadow: 0 12px 30px rgba(120, 60, 10, 0.16);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+  outline: none;
+  background: #FFE7C2;
+  isolation: isolate;
+}
+.pet-stage:focus-visible { box-shadow: 0 0 0 3px rgba(255, 159, 28, 0.65), 0 12px 30px rgba(120, 60, 10, 0.16); }
+@media (min-width: 680px) { .pet-stage { height: 560px; } }
+
+.pet-bg { position: absolute; inset: 0; pointer-events: none; }
+.pet-stage[data-theme="room"] { background: radial-gradient(120% 88% at 50% 14%, #FFF5E1 0%, #FFE4BC 44%, #F8CA90 76%, #E4A462 100%); }
+.pet-stage[data-theme="room"] .pet-bg {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 26px, rgba(255, 255, 255, 0) 26px 52px),
+    radial-gradient(circle at 14% 12%, rgba(255, 247, 220, 0.9) 0 40px, rgba(255, 247, 220, 0) 140px);
+  opacity: 0.85;
+}
+.pet-stage[data-theme="window"] { background: linear-gradient(180deg, #A9DBFF 0%, #CDEAFF 38%, #FFF3D2 76%, #FFDFA6 100%); }
+.pet-stage[data-theme="window"] .pet-bg {
+  background-image:
+    radial-gradient(circle at 80% 14%, #FFFBDD 0 26px, rgba(255, 244, 170, 0.85) 27px 54px, rgba(255, 238, 150, 0.35) 96px, rgba(255, 238, 150, 0) 170px),
+    linear-gradient(112deg, rgba(255, 240, 170, 0) 30%, rgba(255, 240, 170, 0.42) 36%, rgba(255, 240, 170, 0) 42%),
+    linear-gradient(100deg, rgba(255, 240, 170, 0) 46%, rgba(255, 240, 170, 0.34) 52%, rgba(255, 240, 170, 0) 58%),
+    linear-gradient(126deg, rgba(255, 240, 170, 0) 60%, rgba(255, 240, 170, 0.3) 66%, rgba(255, 240, 170, 0) 72%);
+}
+.pet-stage[data-theme="night"] { background: linear-gradient(180deg, #141840 0%, #272A63 46%, #473C82 100%); }
+.pet-stage[data-theme="night"] .pet-bg {
+  background-image:
+    radial-gradient(1.8px 1.8px at 10% 14%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 22% 30%, #FFE9A8 50%, transparent 52%),
+    radial-gradient(2px 2px at 34% 10%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 46% 24%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 58% 8%, #FFE9A8 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 70% 22%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(2px 2px at 84% 12%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 92% 30%, #FFE9A8 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 16% 44%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 66% 42%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 88% 46%, #FFFFFF 50%, transparent 52%),
+    radial-gradient(circle at 50% 118%, rgba(120, 90, 200, 0.45) 0 46%, rgba(120, 90, 200, 0) 70%);
+}
+#petCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.pet-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+.pet-hud-left { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+.pet-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #4A2E14;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(70, 35, 0, 0.16);
+  white-space: nowrap;
+  pointer-events: auto;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.pet-mood-emoji { font-size: 16px; line-height: 1; }
+.pet-mood.lvl-2 { background: #FFF0D6; color: #C2410C; }
+.pet-mood.lvl-3 { background: linear-gradient(135deg, #FFE08A, #FFB25C); color: #7A2E00; }
+.pet-count {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #6B4A28;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(70, 35, 0, 0.12);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.pet-tools { display: flex; gap: 6px; pointer-events: auto; }
+.pet-tool {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: #3C2A18;
+  font-size: 19px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(70, 35, 0, 0.18);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.pet-tool:active { transform: scale(0.9); }
+.pet-tool.on { background: #FF9F1C; box-shadow: 0 3px 12px rgba(217, 78, 0, 0.4); }
+.pet-toast {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  transform: translateX(-50%) translateY(-6px);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  background: rgba(42, 30, 18, 0.84);
+  color: #FFF8EE;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 4;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pet-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.pet-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(138, 66, 0, 0.06);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.pet-chip:active { transform: scale(0.94); border-color: var(--accent); background: #FFF3E2; }
+
+.pet-below { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 4px 0; }
+.pet-move {
+  display: inline-block;
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid rgba(217, 78, 0, 0.18);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.pet-hint { margin: 0; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+.pet-sound-line {
+  display: none;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid rgba(217, 78, 0, 0.2);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.pet-sound-line.show { display: inline-block; }
+
 </style>
 </head>
 <body>
@@ -1932,6 +2188,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <button class="tab" role="tab" id="tab-collab" aria-selected="false" data-panel="collab" data-i18n="tab_collab">합동 영상</button>
     <button class="tab" role="tab" id="tab-guide" aria-selected="false" data-panel="guide" data-i18n="tab_guide">종류 보기</button>
     <button class="tab" role="tab" id="tab-board" aria-selected="false" data-panel="board" data-i18n="tab_board">게시판</button>
+    <button class="tab" role="tab" id="tab-pet" aria-selected="false" data-panel="pet" data-i18n="tab_pet">쓰다듬기</button>
     <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-panel="admin" hidden><span data-i18n="tab_admin">관리자</span><span class="admin-badge" id="adminTabBadge" hidden>0</span></button>
   </nav>
 
@@ -2225,6 +2482,53 @@ html[lang="en"] .tab { letter-spacing: 0; }
       <h2 class="info-title" data-i18n="guide_next_title">더 알고 싶은 종류가 있나요?</h2>
       <p class="info-lead" style="margin:0;" data-i18n="guide_next_lead">지금 11종의 인기 반려 앵무새를 담았어요. 더 알고 싶은 종이 있으면 게시판에 남겨 주세요 — 새 패스포트 친구가 들어오면 종류 보기도 함께 넓혀 갈게요!</p>
     </article>
+  </section>
+
+  <section class="panel" id="panel-pet" role="tabpanel" aria-labelledby="tab-pet">
+    <article class="info-card story" style="margin-bottom:12px;">
+      <h2 class="info-title" data-i18n="pet_title">🪶 앵무새 쓰다듬기</h2>
+      <p class="info-lead" style="margin:0;" data-i18n="pet_lead">손가락으로 머리·볼·배를 살살 쓰다듬고, 재주도 시켜 보세요. 기분이 좋아지면 볼이 빵빵해지고 관우가 쫑긋 서요!</p>
+    </article>
+
+    <div class="pet-wrap">
+      <div class="pet-species-row" id="petSpeciesRow" role="tablist" aria-label="앵무새 종류" data-i18n-aria-label="pet_species_label">
+        <button type="button" class="pet-sp is-active" data-species="sun" role="tab" aria-selected="true"><span class="pet-dot" style="--d1:#FF8A1E;--d2:#FFD23F"></span><span data-i18n="pet_sp_sun">썬코뉴어</span></button>
+        <button type="button" class="pet-sp" data-species="caique" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FFB63C;--d2:#7BD06A"></span><span data-i18n="pet_sp_caique">카이큐</span></button>
+        <button type="button" class="pet-sp" data-species="lovebird" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FF9E7A;--d2:#7CC650"></span><span data-i18n="pet_sp_lovebird">모란앵무</span></button>
+        <button type="button" class="pet-sp" data-species="cockatiel" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FFE066;--d2:#C9CCD3"></span><span data-i18n="pet_sp_cockatiel">왕관앵무</span></button>
+        <button type="button" class="pet-sp" data-species="cockatoo" role="tab" aria-selected="false"><span class="pet-dot" style="--d1:#FFFFFF;--d2:#FFE98A"></span><span data-i18n="pet_sp_cockatoo">코카투</span></button>
+      </div>
+
+      <div class="pet-stage" id="petStage" data-theme="room" tabindex="0" role="application" aria-label="쓰다듬기 무대. 손가락으로 쓰다듬거나 스페이스 키를 누르면 앵무새를 쓰다듬어요." data-i18n-aria-label="pet_stage_label">
+        <div class="pet-bg" aria-hidden="true"></div>
+        <canvas id="petCanvas" aria-hidden="true"></canvas>
+        <div class="pet-hud">
+          <div class="pet-hud-left">
+            <div class="pet-mood lvl-1" id="petMood" aria-live="polite"><span class="pet-mood-emoji" id="petMoodEmoji">😊</span><span id="petMoodText">기분 좋아요</span></div>
+            <div class="pet-count" id="petCount">쓰다듬은 횟수 0번</div>
+          </div>
+          <div class="pet-tools">
+            <button type="button" class="pet-tool" id="petSoundBtn" aria-pressed="false" aria-label="소리 켜기" data-i18n-aria-label="pet_sound_off" title="소리">🔇</button>
+            <button type="button" class="pet-tool" id="petBgBtn" aria-label="배경 바꾸기" data-i18n-aria-label="pet_bg_label" title="배경">🏠</button>
+            <button type="button" class="pet-tool" id="petShareBtn" aria-label="이 앵무새 링크 공유" data-i18n-aria-label="pet_share_label" title="공유">🔗</button>
+          </div>
+        </div>
+        <div class="pet-toast" id="petToast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="pet-chips" role="group" aria-label="재주 부리기" data-i18n-aria-label="pet_chips_label">
+        <button type="button" class="pet-chip" data-act="stretch">🙆 <span data-i18n="pet_act_stretch">기지개</span></button>
+        <button type="button" class="pet-chip" data-act="foot">🦶 <span data-i18n="pet_act_foot">한 발 들기</span></button>
+        <button type="button" class="pet-chip" data-act="tilt">🤔 <span data-i18n="pet_act_tilt">고개 갸웃</span></button>
+        <button type="button" class="pet-chip" data-act="ruffle">🪶 <span data-i18n="pet_act_ruffle">부르르 털기</span></button>
+      </div>
+
+      <div class="pet-below">
+        <p class="pet-move" id="petMove" aria-live="polite">편안히 앉아 있어요</p>
+        <p class="pet-hint" id="petHint" data-i18n="pet_hint">👆 꾹 누르거나 살살 문질러 주세요 · 두 번 톡 누르면 날개를 쫙 펴요 · 스페이스 키로도 쓰다듬어요</p>
+        <p class="pet-sound-line" id="petSoundLine"><span id="petSoundText">🔊 썬코뉴어 소리: 밝은 삐익!</span></p>
+      </div>
+    </div>
   </section>
 
   <section class="panel" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
@@ -3040,6 +3344,56 @@ const EP_I18N = {
   ph_bw_title_en: { ko: "English notice title (optional)", en: "English notice title (optional)" },
   ph_bw_body_en: { ko: "English notice content (optional)", en: "English notice content (optional)" },
   bw_notice_en_hint: { ko: "영어로 전환했을 때 공지에 이 내용이 보여요. 비워 두면 한국어 내용이 그대로 보여요. (본문 500자 안에 함께 저장돼요.)", en: "Shown on notices when the site is switched to English. Leave blank to show the Korean text as is. (Saved together within the 500-character body limit.)" },
+  tab_pet: { ko: "쓰다듬기", en: "Pet" },
+  pet_title: { ko: "🪶 앵무새 쓰다듬기", en: "🪶 Pet a Parrot" },
+  pet_lead: { ko: "손가락으로 머리·볼·배를 살살 쓰다듬고, 재주도 시켜 보세요. 기분이 좋아지면 볼이 빵빵해지고 관우가 쫑긋 서요!", en: "Gently stroke the head, cheeks and belly with your finger — or try the little tricks! The happier they get, the puffier their cheeks and the perkier their crest." },
+  pet_species_label: { ko: "앵무새 종류", en: "Parrot species" },
+  pet_sp_sun: { ko: "썬코뉴어", en: "Sun Conure" },
+  pet_sp_caique: { ko: "카이큐", en: "Caique" },
+  pet_sp_lovebird: { ko: "모란앵무", en: "Lovebird" },
+  pet_sp_cockatiel: { ko: "왕관앵무", en: "Cockatiel" },
+  pet_sp_cockatoo: { ko: "코카투", en: "Cockatoo" },
+  pet_stage_label: { ko: "쓰다듬기 무대. 손가락으로 쓰다듬거나 스페이스 키를 누르면 앵무새를 쓰다듬어요.", en: "Petting stage. Stroke with your finger, or press Space to pet the parrot." },
+  pet_hint: { ko: "👆 꾹 누르거나 살살 문질러 주세요 · 두 번 톡 누르면 날개를 쫙 펴요 · 스페이스 키로도 쓰다듬어요", en: "👆 Hold & rub gently · double-tap to stretch the wings · or press Space to pet" },
+  pet_mood_1: { ko: "기분 좋아요", en: "Feeling good" },
+  pet_mood_2: { ko: "행복해요!", en: "So happy!" },
+  pet_mood_3: { ko: "녹아내려요 🧡", en: "Melted with joy 🧡" },
+  pet_count: { ko: "쓰다듬은 횟수 {0}번", en: "{0} strokes" },
+  pet_sound_on: { ko: "소리 켜짐 — 탭하여 끄기", en: "Sound on — tap to mute" },
+  pet_sound_off: { ko: "소리 켜기", en: "Turn sound on" },
+  pet_bg_label: { ko: "배경 바꾸기", en: "Change backdrop" },
+  pet_share_label: { ko: "이 앵무새 링크 공유", en: "Share this parrot link" },
+  pet_chips_label: { ko: "재주 부리기", en: "Cute actions" },
+  pet_bg_room: { ko: "포근한 방", en: "Cozy Room" },
+  pet_bg_window: { ko: "햇살 창가", en: "Sunny Window" },
+  pet_bg_night: { ko: "겨울 밤", en: "Winter Night" },
+  pet_bg_toast: { ko: "배경: {0}", en: "Backdrop: {0}" },
+  pet_share_title: { ko: "EveryParrot — {0} 쓰다듬어 보세요!", en: "EveryParrot — Come pet a {0}!" },
+  pet_share_text: { ko: "전 세계 앵무새 친구들의 놀이터 EveryParrot에서 {0}를 쓰다듬어 보세요!", en: "Come and pet a {0} at EveryParrot — a playground for parrots worldwide!" },
+  pet_share_copied: { ko: "링크를 복사했어요! 🧡", en: "Link copied! 🧡" },
+  pet_share_shared: { ko: "공유했어요! 🧡", en: "Shared! 🧡" },
+  pet_toast_sound_on: { ko: "소리를 켰어요 🔊", en: "Sound on 🔊" },
+  pet_toast_sound_off: { ko: "소리를 껐어요 🔇", en: "Sound off 🔇" },
+  pet_voice_sun: { ko: "🔊 썬코뉴어 소리: 밝은 삐익!", en: "🔊 Sun Conure: Bright chirp!" },
+  pet_voice_caique: { ko: "🔊 카이큐 소리: 깡충깡충 또롱또롱!", en: "🔊 Caique: Bouncy hop-trill!" },
+  pet_voice_lovebird: { ko: "🔊 모란앵무 소리: 쪼롱쪼롱 높은 휘파람!", en: "🔊 Lovebird: Sweet high peek!" },
+  pet_voice_cockatiel: { ko: "🔊 왕관앵무 소리: 부드러운 휘파람 멜로디!", en: "🔊 Cockatiel: Melodious whistle tune!" },
+  pet_voice_cockatoo: { ko: "🔊 코카투 소리: 포근한 낮은 워블!", en: "🔊 Cockatoo: Warm cooing warble!" },
+  pet_move_idle: { ko: "편안히 앉아 있어요", en: "Perched & cozy" },
+  pet_move_head: { ko: "머리를 쓰다듬고 있어요", en: "Head scritches!" },
+  pet_move_cheek: { ko: "볼을 살살 쓰다듬어요", en: "Cheek rubs!" },
+  pet_move_belly: { ko: "배를 쓰다듬고 있어요", en: "Belly rubs!" },
+  pet_move_wing: { ko: "날개를 살짝 들었어요", en: "Lifting a wing a little" },
+  pet_move_tail: { ko: "꼬리를 살랑살랑 흔들어요", en: "Wagging its tail" },
+  pet_move_tilt: { ko: "고개를 갸우뚱해요", en: "Tilting its head" },
+  pet_move_wingstretch: { ko: "날개를 쫙 폈어요!", en: "Stretching its wing!" },
+  pet_move_foottuck: { ko: "한쪽 다리를 쏙 들었어요", en: "Tucked one foot in!" },
+  pet_move_ruffle: { ko: "온몸 깃털을 부르르 털었어요!", en: "Puffed up & gave a cozy ruffle!" },
+  pet_move_bob: { ko: "기분 최고! 머리를 살랑여요", en: "Blissful head bob!" },
+  pet_act_stretch: { ko: "기지개", en: "Stretch" },
+  pet_act_foot: { ko: "한 발 들기", en: "One-foot" },
+  pet_act_tilt: { ko: "고개 갸웃", en: "Head tilt" },
+  pet_act_ruffle: { ko: "부르르 털기", en: "Ruffle!" },
 };
 
 let passportLang = siteLang;
@@ -4057,8 +4411,12 @@ tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.panel)));
 
 let initialTab = "gallery";
 try {
+  const qTabInit = new URLSearchParams(location.search);
+  const qTabName = qTabInit.get("tab");
+  const qPetName = qTabInit.get("pet");
   const saved = sessionStorage.getItem("active_tab");
-  if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "board" || saved === "friends") initialTab = saved;
+  if (qTabName === "pet" || qPetName) initialTab = "pet";
+  else if (saved === "gallery" || saved === "collab" || saved === "guide" || saved === "board" || saved === "friends" || saved === "pet") initialTab = saved;
 } catch {}
 setTab(initialTab);
 try {
@@ -6807,6 +7165,1776 @@ function refreshOpenModalsLang() {
 }
 
 applyLanguage();
+</script>
+<script>
+/* ================= 🪶 Pet (쓰다듬기) — pure canvas parrot, zero external assets ================= */
+(function () {
+  "use strict";
+  var stage = document.getElementById("petStage");
+  var canvas = document.getElementById("petCanvas");
+  if (!stage || !canvas) return;
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  var SW = 360, SH = 440;
+  var BASE_X = 180, BASE_Y = 372;      // where the bird sits on the perch (scene coords)
+  var HEAD_Y = BASE_Y - 190;           // head center y in scene coords
+
+  /* ---------- 5 species palettes & voices ---------- */
+  var SPECIES = {
+    sun: {
+      body: ["#FFB62E", "#FFDA52", "#FF9A1E"],
+      head: ["#FFB633", "#FF7E14"],
+      cheek: "#FF5A1E", cheekA: 0.30, cheekRx: 13, cheekRy: 8.5, cheekSpot: false,
+      wing: ["#FFC83A", "#FFB02E", "#59B043", "#25873C"],
+      wingLine: "rgba(110,52,8,0.22)",
+      tail: ["#FF8A1E", "#E96E1A", "#3E9B45", "#2C6FB8"],
+      beakA: "#4E3C34", beakB: "#2A1F1B", beakLow: "#241A17",
+      feet: "#7A6962",
+      crest: ["sun", "#FFB02E", "#FF7E14"],
+      feather: ["#FFB633", "#FF8A1E"],
+      eye: "#231812", rim: "rgba(115,58,12,0.16)",
+      gap: 0.78
+    },
+    caique: {
+      body: ["#FFC63E", "#FFA82C", "#FFF6E4"],
+      head: ["#FFD05A", "#FFA22C"],
+      cap: "#27272D",
+      cheek: "#FF7E33", cheekA: 0.22, cheekRx: 12, cheekRy: 8, cheekSpot: false,
+      wing: ["#FFB63C", "#45C15A", "#1F9E4A", "#147A3C"],
+      wingLine: "rgba(10,70,30,0.22)",
+      tail: ["#3DA652", "#1F7E3E", "#1B5E33", "#164D2C"],
+      beakA: "#403C46", beakB: "#1E1B22", beakLow: "#18161C",
+      feet: "#8C7C72",
+      crest: ["tuft", "#2C2C33", "#121216"],
+      feather: ["#45C15A", "#FFB63C"],
+      eye: "#1B1612", rim: "rgba(120,70,15,0.16)",
+      gap: 0.95
+    },
+    lovebird: {
+      body: ["#A6D95C", "#74C24C", "#3F9C50"],
+      head: ["#FFC096", "#FF8A6B"],
+      collar: true,
+      cheek: "#FF6B8A", cheekA: 0.26, cheekRx: 12, cheekRy: 8, cheekSpot: false,
+      wing: ["#D2E36C", "#66B94A", "#2E8D4A", "#1F6E3C"],
+      wingLine: "rgba(20,80,35,0.22)",
+      tail: ["#5DB548", "#2F7C46", "#2B5FA8", "#22498A"],
+      beakA: "#F6C29C", beakB: "#D98A66", beakLow: "#C47A5C",
+      feet: "#A09088",
+      crest: ["tuft", "#FFB58E", "#FF8566"],
+      feather: ["#7CC650", "#FFD24A"],
+      eye: "#1F1612", rim: "rgba(90,80,20,0.18)",
+      gap: 0.72
+    },
+    cockatiel: {
+      body: ["#DCE0E6", "#C6CBD3", "#AEB5BF"],
+      head: ["#FFE470", "#FFD23F"],
+      cheek: "#FF7A59", cheekA: 0.86, cheekRx: 10, cheekRy: 9, cheekSpot: true,
+      wing: ["#ECEEF2", "#CFD4DC", "#A3AAB5", "#7F8793"],
+      wingLine: "rgba(70,80,95,0.24)",
+      wingStripe: true,
+      tail: ["#A3AAB5", "#7F8793", "#6B7280", "#5B616C"],
+      beakA: "#A59E97", beakB: "#6E6862", beakLow: "#5E5954",
+      feet: "#A09288",
+      crest: ["fan", "#FFE86A", "#FFC21C"],
+      feather: ["#DCE0E6", "#FFD23F"],
+      eye: "#1C1612", rim: "rgba(70,80,95,0.20)",
+      gap: 1.8
+    },
+    cockatoo: {
+      body: ["#FFFFFF", "#F8FAFD", "#E4EBF4"],
+      head: ["#FFFFFF", "#EEF3FA"],
+      cheek: "#FFB09C", cheekA: 0.32, cheekRx: 12, cheekRy: 8, cheekSpot: false,
+      wing: ["#FFFFFF", "#F0F4FA", "#D8E1ED", "#BFCBDB"],
+      wingLine: "rgba(90,105,130,0.24)",
+      tail: ["#F6F8FC", "#DEE6F0", "#C9D4E3", "#B4C2D6"],
+      beakA: "#55555F", beakB: "#30303A", beakLow: "#26262E",
+      feet: "#8E8E96",
+      crest: ["fan", "#FFF6B8", "#FFD95A"],
+      feather: ["#FFFFFF", "#FFE98A"],
+      eye: "#1B1714", rim: "rgba(80,95,120,0.22)",
+      fluffy: true,
+      gap: 1.55
+    }
+  };
+  var SPECIES_LIST = ["sun", "caique", "lovebird", "cockatiel", "cockatoo"];
+  var THEMES = ["room", "window", "night"];
+
+  /* ---------- state ---------- */
+  var S = {
+    species: "sun",
+    theme: "room",
+    sound: false,
+    t: 0,
+    happiness: 0,
+    puff: 0, puffV: 0,
+    lean: 0, leanV: 0,
+    wing: 0, wingV: 0,
+    tailWag: 0, tailWagV: 0,
+    crest: 0.1,
+    eyeClose: 0,
+    blink: 0, blinkT: 0, nextBlink: 2.2,
+    mouthOpen: 0,
+    strokes: 0, strokeDist: 0,
+    stroking: false, onBird: false, zone: null,
+    happyHold: 0, rubTime: 0,
+    keyHold: 0,
+    pointerId: null,
+    ptr: { x: 180, y: 182 },
+    lastPt: { x: 180, y: 182 },
+    spawnT: 0, ringT: 0, chirpT: 0,
+    idleT: 2.4,
+    pending: null,
+    lastTapT: -10, lastTapX: 0, lastTapY: 0,
+    suppressTap: false, downT: 0, downX: 0, downY: 0, downMoved: 0,
+    // smoothed animation rig values
+    A: {
+      tilt: 0, headDy: 0, wingLift: 0, wingStretch: 0, tailFan: 0,
+      footL: 0, footR: 0, legOutL: 0, legOutR: 0, puffExtra: 0, crestExtra: 0, shake: 0, scaleX: 1, scaleY: 1, bob: 0
+    }
+  };
+  var action = null;   // current gesture { type, t, dur, ... }
+
+  var panel = document.getElementById("panel-pet");
+  var speciesRow = document.getElementById("petSpeciesRow");
+  var spButtons = speciesRow ? Array.prototype.slice.call(speciesRow.querySelectorAll(".pet-sp")) : [];
+  var soundBtn = document.getElementById("petSoundBtn");
+  var bgBtn = document.getElementById("petBgBtn");
+  var shareBtn = document.getElementById("petShareBtn");
+  var soundLine = document.getElementById("petSoundLine");
+  var soundText = document.getElementById("petSoundText");
+  var toastEl = document.getElementById("petToast");
+  var moodEl = document.getElementById("petMood");
+  var moodEmojiEl = document.getElementById("petMoodEmoji");
+  var moodTextEl = document.getElementById("petMoodText");
+  var countEl = document.getElementById("petCount");
+  var moveEl = document.getElementById("petMove");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".pet-chip"));
+
+  /* ---------- tiny helpers ---------- */
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function ease(p) { p = clamp(p, 0, 1); return p * p * (3 - 2 * p); }
+  function bell(p) { p = clamp(p, 0, 1); return Math.sin(p * Math.PI); }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function hexA(hex, a) {
+    var h = hex.replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+  function rr(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  /* ============ Web Audio: 5 species voices (synthesized, no files) ============ */
+  var actx = null, master = null, noiseBuf = null;
+  function ensureAudio() {
+    if (actx) return actx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      actx = new AC();
+      master = actx.createGain();
+      master.gain.value = 0.9;
+      master.connect(actx.destination);
+      var len = Math.floor(actx.sampleRate * 1.0);
+      noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { actx = null; }
+    return actx;
+  }
+  function osc(type, f) { var o = actx.createOscillator(); o.type = type; o.frequency.value = f; return o; }
+  function ampEnv(t0, peak, attack, end, dur) {
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    return g;
+  }
+
+  /* sun conure — bright, energetic two-note chirp with a slightly raspy warm harmonic */
+  function voiceSun(t0, p, vol) {
+    var notes = [
+      { f0: 1450, f1: 2620, f2: 2980, t: 0, d: 0.085, g: 0.21 },
+      { f0: 1680, f1: 2480, f2: 2180, t: 0.105, d: 0.11, g: 0.18 }
+    ];
+    notes.forEach(function (n) {
+      var s = t0 + n.t;
+      var o = osc("sawtooth", n.f0 * p);
+      o.frequency.setValueAtTime(n.f0 * p, s);
+      o.frequency.exponentialRampToValueAtTime(n.f1 * p, s + n.d * 0.55);
+      o.frequency.exponentialRampToValueAtTime(n.f2 * p, s + n.d);
+      var o2 = osc("sine", n.f0 * 2.02 * p);
+      o2.frequency.setValueAtTime(n.f0 * 2.02 * p, s);
+      o2.frequency.exponentialRampToValueAtTime(n.f1 * 2.02 * p, s + n.d * 0.55);
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(n.g * vol, s + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + n.d);
+      var g2 = actx.createGain(); g2.gain.value = 0.17;
+      var bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = 0.85;
+      var hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 850;
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bp); bp.connect(hp); hp.connect(master);
+      o.start(s); o.stop(s + n.d + 0.03);
+      o2.start(s); o2.stop(s + n.d + 0.03);
+    });
+  }
+
+  /* caique — bouncy staccato hop-trill (rapid bouncing bubbles) */
+  function voiceCaique(t0, p, vol) {
+    var fs = [1150, 1880, 1250, 1980];
+    fs.forEach(function (f0, i) {
+      var s = t0 + i * 0.066;
+      var f = f0 * p;
+      var o = osc("triangle", f);
+      o.frequency.setValueAtTime(f * 0.80, s);
+      o.frequency.exponentialRampToValueAtTime(f * 1.13, s + 0.028);
+      o.frequency.exponentialRampToValueAtTime(f * 0.88, s + 0.058);
+      var o2 = osc("sine", f * 2);
+      o2.frequency.setValueAtTime(f * 2, s);
+      o2.frequency.exponentialRampToValueAtTime(f * 2.25, s + 0.03);
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.20 * vol, s + 0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.062);
+      var g2 = actx.createGain(); g2.gain.value = 0.10;
+      var lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4300;
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(master);
+      o.start(s); o.stop(s + 0.075);
+      o2.start(s); o2.stop(s + 0.075);
+    });
+  }
+
+  /* lovebird — sweet, tiny, crisp high-pitched whistle (clean peek-notes) */
+  function voiceLovebird(t0, p, vol) {
+    var notes = [
+      { f0: 2380, f1: 3280, t: 0, d: 0.072, g: 0.15 },
+      { f0: 2520, f1: 3380, t: 0.112, d: 0.085, g: 0.13 }
+    ];
+    notes.forEach(function (n) {
+      var s = t0 + n.t;
+      var o = osc("sine", n.f0 * p);
+      o.frequency.setValueAtTime(n.f0 * p, s);
+      o.frequency.exponentialRampToValueAtTime(n.f1 * p, s + n.d * 0.6);
+      o.frequency.exponentialRampToValueAtTime(n.f1 * 0.96 * p, s + n.d);
+      var o2 = osc("triangle", n.f0 * p);
+      o2.frequency.setValueAtTime(n.f0 * p, s);
+      o2.frequency.exponentialRampToValueAtTime(n.f1 * p, s + n.d * 0.6);
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(n.g * vol, s + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + n.d);
+      var g2 = actx.createGain(); g2.gain.value = 0.11;
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+      o.start(s); o.stop(s + n.d + 0.02);
+      o2.start(s); o2.stop(s + n.d + 0.02);
+    });
+  }
+
+  /* cockatiel — melodious pure-sine whistle tune (~1.6 → 2.2 → 1.9 kHz, smooth portamento) */
+  function voiceCockatiel(t0, p, vol) {
+    var s = t0;
+    var o = osc("sine", 1560 * p);
+    o.frequency.setValueAtTime(1560 * p, s);
+    o.frequency.exponentialRampToValueAtTime(1660 * p, s + 0.035);
+    o.frequency.exponentialRampToValueAtTime(2180 * p, s + 0.16);
+    o.frequency.setValueAtTime(2180 * p, s + 0.23);
+    o.frequency.exponentialRampToValueAtTime(1960 * p, s + 0.36);
+    o.frequency.setValueAtTime(1960 * p, s + 0.43);
+    o.frequency.exponentialRampToValueAtTime(2100 * p, s + 0.52);
+    var lfo = osc("sine", 6.2);
+    var lg = actx.createGain(); lg.gain.value = 13 * p;
+    lfo.connect(lg); lg.connect(o.frequency);
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(0.18 * vol, s + 0.03);
+    g.gain.setValueAtTime(0.16 * vol, s + 0.14);
+    g.gain.exponentialRampToValueAtTime(0.10 * vol, s + 0.205);
+    g.gain.exponentialRampToValueAtTime(0.17 * vol, s + 0.245);
+    g.gain.setValueAtTime(0.15 * vol, s + 0.37);
+    g.gain.exponentialRampToValueAtTime(0.12 * vol, s + 0.43);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.60);
+    var o2 = osc("triangle", 1640 * p);
+    o2.frequency.setValueAtTime(1640 * p, s);
+    o2.frequency.exponentialRampToValueAtTime(2130 * p, s + 0.17);
+    o2.frequency.exponentialRampToValueAtTime(1980 * p, s + 0.37);
+    o2.frequency.exponentialRampToValueAtTime(2080 * p, s + 0.52);
+    var g2 = actx.createGain(); g2.gain.value = 0.07;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    o.start(s); o.stop(s + 0.62);
+    o2.start(s); o2.stop(s + 0.62);
+    lfo.start(s); lfo.stop(s + 0.62);
+  }
+
+  /* cockatoo — lower, warm, soft contented warble/coo (gentle vibrato, breathy) */
+  function voiceCockatoo(t0, p, vol) {
+    var s = t0;
+    var o = osc("sine", 520 * p);
+    o.frequency.setValueAtTime(520 * p, s);
+    o.frequency.exponentialRampToValueAtTime(760 * p, s + 0.16);
+    o.frequency.exponentialRampToValueAtTime(640 * p, s + 0.33);
+    o.frequency.exponentialRampToValueAtTime(820 * p, s + 0.47);
+    o.frequency.exponentialRampToValueAtTime(560 * p, s + 0.66);
+    var lfo = osc("sine", 6.4);
+    var lg = actx.createGain(); lg.gain.value = 28 * p;
+    lfo.connect(lg); lg.connect(o.frequency);
+    var o2 = osc("triangle", 1040 * p);
+    o2.frequency.setValueAtTime(1040 * p, s);
+    o2.frequency.exponentialRampToValueAtTime(1520 * p, s + 0.16);
+    o2.frequency.exponentialRampToValueAtTime(1280 * p, s + 0.33);
+    o2.frequency.exponentialRampToValueAtTime(1640 * p, s + 0.47);
+    o2.frequency.exponentialRampToValueAtTime(1120 * p, s + 0.66);
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(0.20 * vol, s + 0.075);
+    g.gain.setValueAtTime(0.18 * vol, s + 0.44);
+    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.80);
+    var g2 = actx.createGain(); g2.gain.value = 0.11;
+    var lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; lp.Q.value = 0.4;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(master);
+    o.start(s); o.stop(s + 0.84);
+    o2.start(s); o2.stop(s + 0.84);
+    lfo.start(s); lfo.stop(s + 0.84);
+    if (noiseBuf) {
+      var n = actx.createBufferSource(); n.buffer = noiseBuf;
+      var nf = actx.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 780; nf.Q.value = 0.7;
+      var ng = actx.createGain();
+      ng.gain.setValueAtTime(0.0001, s);
+      ng.gain.exponentialRampToValueAtTime(0.05 * vol, s + 0.12);
+      ng.gain.exponentialRampToValueAtTime(0.0001, s + 0.74);
+      n.connect(nf); nf.connect(ng); ng.connect(master);
+      n.start(s); n.stop(s + 0.78);
+    }
+  }
+
+  var VOICES = { sun: voiceSun, caique: voiceCaique, lovebird: voiceLovebird, cockatiel: voiceCockatiel, cockatoo: voiceCockatoo };
+  function playVoice(pitch, vol) {
+    if (!S.sound) return;
+    var a = ensureAudio(); if (!a) return;
+    if (a.state === "suspended") { try { a.resume(); } catch (e) {} }
+    var fn = VOICES[S.species]; if (!fn) return;
+    try { fn(a.currentTime + 0.02, pitch || 1, vol == null ? 1 : vol); } catch (e) {}
+  }
+
+  /* ============ particles, rings, snow ============ */
+  var HEART_COLORS = ["#FF6B4A", "#FF8A3D", "#FF5C8A", "#FFB02E", "#FF7E9D"];
+  var SPARK_COLORS = ["#FFE066", "#FFF3B0", "#FFD23F", "#FFFFFF"];
+  var parts = [], rings = [];
+  var snow = [];
+  for (var si = 0; si < 46; si++) snow.push({ x: Math.random() * (SW + 20) - 10, y: Math.random() * SH, r: 1.2 + Math.random() * 2.2, sp: 14 + Math.random() * 26, ph: Math.random() * 6.28 });
+
+  function spawnHeart(x, y, sp) {
+    var life = 1.05 + Math.random() * 0.5;
+    parts.push({
+      type: "heart", x: x + (Math.random() - 0.5) * 20, y: y + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 26, vy: -34 - Math.random() * 32, grav: -4, sway: 20,
+      seed: Math.random() * 6.28, life: life, max: life, size: 6.5 + Math.random() * 5,
+      rot: (Math.random() - 0.5) * 0.5, vr: (Math.random() - 0.5) * 0.8,
+      color: HEART_COLORS[(Math.random() * HEART_COLORS.length) | 0]
+    });
+  }
+  function spawnSparkle(x, y) {
+    var life = 0.65 + Math.random() * 0.4;
+    parts.push({
+      type: "sparkle", x: x + (Math.random() - 0.5) * 22, y: y + (Math.random() - 0.5) * 16,
+      vx: (Math.random() - 0.5) * 22, vy: -18 - Math.random() * 24, grav: 0, sway: 10,
+      seed: Math.random() * 6.28, life: life, max: life, size: 4.5 + Math.random() * 4,
+      rot: Math.random() * 1.2, vr: (Math.random() - 0.5) * 2.4,
+      color: SPARK_COLORS[(Math.random() * SPARK_COLORS.length) | 0]
+    });
+  }
+  function spawnFeather(x, y, sp, down) {
+    var life = down ? 2.1 + Math.random() * 1.0 : 1.0 + Math.random() * 0.5;
+    var cols = sp ? sp.feather : ["#FFF8EC", "#FFE9C9"];
+    parts.push({
+      type: "feather", x: x + (Math.random() - 0.5) * 24, y: y + (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * (down ? 34 : 46), vy: down ? 6 + Math.random() * 14 : -10 - Math.random() * 30,
+      grav: down ? 14 : 10, sway: down ? 34 : 46,
+      seed: Math.random() * 6.28, life: life, max: life, size: down ? 3.6 + Math.random() * 2.4 : 5 + Math.random() * 3.5,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.6,
+      color: cols[(Math.random() * cols.length) | 0]
+    });
+  }
+  function burstJoy(sp) {
+    for (var i = 0; i < 4; i++) spawnHeart(BASE_X + (Math.random() - 0.5) * 90, 190 + Math.random() * 110, sp);
+    for (var j = 0; j < 3; j++) spawnSparkle(BASE_X + (Math.random() - 0.5) * 120, 160 + Math.random() * 130);
+  }
+
+  /* ============ canvas sizing ============ */
+  var cw = 0, ch = 0, dpr = 1, k = 1, ox = 0, oy = 0;
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = r.width; ch = r.height;
+    var pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    k = Math.min(cw / SW, ch / SH);
+    ox = (cw - SW * k) / 2;
+    oy = (ch - SH * k) / 2;
+  }
+  if (window.ResizeObserver) { new ResizeObserver(function () { resize(); }).observe(stage); }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 250); });
+  resize();
+
+  function scenePoint(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left - ox) / k, y: (e.clientY - r.top - oy) / k };
+  }
+  function zoneAt(x, y) {
+    // head / face / cheek
+    if (y < 256 && Math.abs(x - 180) < 98) {
+      if (y > HEAD_Y + 6 && Math.abs(x - 180) > 30 && Math.abs(x - 180) < 80) return "cheek";
+      if (y > HEAD_Y - 18 && y < HEAD_Y + 40 && Math.abs(x - 180) < 34) return "face";
+      return "head";
+    }
+    if (y > 300 && x > 232 && x < 344) return "tail";
+    if (y >= 192 && y <= 398 && Math.abs(x - 180) < 104) {
+      if (Math.abs(x - 180) > 50) return "wing";
+      return "belly";
+    }
+    return null;
+  }
+  function zoneToMoveKey(z) {
+    if (!z) return null;
+    return z === "face" ? "pet_move_head" : "pet_move_" + z;
+  }
+
+  /* ============ drawing ============ */
+  var G = function (x0, y0, x1, y1) { return ctx.createLinearGradient(x0, y0, x1, y1); };
+
+  function drawSnow() {
+    for (var i = 0; i < snow.length; i++) {
+      var f = snow[i];
+      ctx.fillStyle = "rgba(255,255,255," + (0.32 + f.r * 0.17).toFixed(2) + ")";
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function bodyPath(c) {
+    c.beginPath();
+    c.moveTo(0, -4);
+    c.bezierCurveTo(-54, -4, -76, -52, -71, -104);
+    c.bezierCurveTo(-67, -142, -45, -170, 0, -170);
+    c.bezierCurveTo(45, -170, 67, -142, 71, -104);
+    c.bezierCurveTo(76, -52, 54, -4, 0, -4);
+    c.closePath();
+  }
+  function wingPath(c) {
+    c.beginPath();
+    c.moveTo(4, 0);
+    c.bezierCurveTo(-16, 4, -30, 32, -27, 68);
+    c.bezierCurveTo(-25, 86, -16, 99, -5, 93);
+    c.bezierCurveTo(4, 86, 9, 50, 11, 8);
+    c.closePath();
+  }
+  function heartPath(c, s) {
+    c.beginPath();
+    c.moveTo(0, s * 0.9);
+    c.bezierCurveTo(-s * 1.5, -s * 0.2, -s * 0.8, -s * 1.2, 0, -s * 0.45);
+    c.bezierCurveTo(s * 0.8, -s * 1.2, s * 1.5, -s * 0.2, 0, s * 0.9);
+    c.closePath();
+  }
+  function starPath(c, s) {
+    c.beginPath();
+    c.moveTo(0, -s);
+    c.quadraticCurveTo(s * 0.16, -s * 0.16, s, 0);
+    c.quadraticCurveTo(s * 0.16, s * 0.16, 0, s);
+    c.quadraticCurveTo(-s * 0.16, s * 0.16, -s, 0);
+    c.quadraticCurveTo(-s * 0.16, -s * 0.16, 0, -s);
+    c.closePath();
+  }
+
+  function drawTail(sp) {
+    var A = S.A;
+    var wag = Math.sin(S.t * 8.2) * 0.16 * S.tailWag + Math.sin(S.t * 3.6) * 0.035;
+    var fan = A.tailFan;
+    var spread = 0.16 + fan * 0.22;
+    var lenM = 1 + fan * 0.12;
+    ctx.save();
+    ctx.translate(26, -40);
+    ctx.rotate(-0.42 + wag);
+    var fs = [
+      { a: -spread, len: 82, w: 12.5 },
+      { a: 0, len: 98, w: 15 },
+      { a: spread, len: 82, w: 12.5 }
+    ];
+    fs.forEach(function (f) {
+      ctx.save();
+      ctx.rotate(f.a + wag * 0.35);
+      var L = f.len * lenM;
+      var g = G(0, 0, 0, L);
+      g.addColorStop(0, sp.tail[0]);
+      g.addColorStop(0.58, sp.tail[1]);
+      g.addColorStop(0.8, sp.tail[2]);
+      g.addColorStop(1, sp.tail[3]);
+      ctx.fillStyle = g;
+      var w = f.w * (1 + fan * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.5, 0);
+      ctx.bezierCurveTo(-w * 0.95, L * 0.35, -w * 0.8, L * 0.8, -w * 0.18, L);
+      ctx.quadraticCurveTo(0, L + 5, w * 0.18, L);
+      ctx.bezierCurveTo(w * 0.8, L * 0.8, w * 0.95, L * 0.35, w * 0.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.10)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.34)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, L - 7); ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawStand() {
+    var lg = G(0, 14, 0, 66);
+    lg.addColorStop(0, "#9B6430");
+    lg.addColorStop(1, "#70441E");
+    ctx.fillStyle = lg;
+    rr(ctx, -114, 14, 14, 52, 6); ctx.fill();
+    rr(ctx, 100, 14, 14, 52, 6); ctx.fill();
+  }
+
+  function drawPerch() {
+    ctx.fillStyle = "rgba(60,30,10,0.16)";
+    ctx.beginPath(); ctx.ellipse(0, 62, 112, 10, 0, 0, Math.PI * 2); ctx.fill();
+    var g = G(0, -4, 0, 22);
+    g.addColorStop(0, "#DCA76D");
+    g.addColorStop(0.35, "#BA7C42");
+    g.addColorStop(1, "#8A5527");
+    ctx.fillStyle = g;
+    rr(ctx, -150, -3, 300, 24, 12); ctx.fill();
+    ctx.fillStyle = "rgba(255,236,200,0.55)";
+    rr(ctx, -140, -1, 280, 4.6, 2.3); ctx.fill();
+    ctx.strokeStyle = "rgba(96,54,18,0.28)";
+    ctx.lineWidth = 1.4; ctx.lineCap = "round";
+    [[-112, 8, 46], [-40, 13, 60], [56, 9, 40], [104, 14, 30]].forEach(function (q) {
+      ctx.beginPath();
+      ctx.moveTo(q[0], q[1]);
+      ctx.bezierCurveTo(q[0] + q[2] * 0.3, q[1] - 2.2, q[0] + q[2] * 0.7, q[1] + 2.2, q[0] + q[2], q[1]);
+      ctx.stroke();
+    });
+  }
+
+  function drawFoot(fx, tuck, out) {
+    var sp = SPECIES[S.species];
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = sp.feet;
+    ctx.fillStyle = sp.feet;
+    if (tuck > 0.02) {
+      // one foot tucked up softly into the fluffy belly feathers
+      var px = fx * (1 - 0.30 * tuck) + (fx < 0 ? 2 : -2) * tuck;
+      var py = -34 * tuck;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate((fx < 0 ? 1 : -1) * 0.28 * tuck);
+      var s = 1 - 0.18 * tuck;
+      ctx.scale(s, s);
+      ctx.lineWidth = 6.6;
+      ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(0, 7); ctx.stroke();
+      [-1, 0, 1].forEach(function (dir) {
+        ctx.beginPath();
+        ctx.moveTo(dir * 3, 7);
+        ctx.quadraticCurveTo(dir * 9, 7, dir * 8, -2);
+        ctx.stroke();
+      });
+      ctx.restore();
+      // soft belly fluff peeking over the tucked toes
+      ctx.save();
+      ctx.globalAlpha = 0.82 * tuck;
+      ctx.fillStyle = sp.body[1];
+      ctx.beginPath(); ctx.ellipse(px, py + 10, 19, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.35 * tuck;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.ellipse(px - 4, py + 7, 11, 4, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    // normal foot gripping the perch (out = leg stretches outward during a stretch)
+    var o = out || 0;
+    ctx.translate(fx + o * (fx < 0 ? -8 : 8), o * 5);
+    ctx.scale(1, 1 + o * 0.12);
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, 0); ctx.stroke();
+    [-1, 0, 1].forEach(function (dir) {
+      ctx.beginPath();
+      ctx.moveTo(dir * 3, -1);
+      ctx.quadraticCurveTo(dir * 10, 0, dir * 11, 13);
+      ctx.stroke();
+    });
+    ctx.fillStyle = "rgba(46,34,28,0.55)";
+    [-1, 0, 1].forEach(function (dir) {
+      ctx.beginPath(); ctx.ellipse(dir * 11, 15.2, 2.1, 3.0, dir * 0.28, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+  function drawFeet() {
+    drawFoot(-26, S.A.footL, S.A.legOutL);
+    drawFoot(26, S.A.footR, S.A.legOutR);
+  }
+
+  function drawChestFluff(sp) {
+    var a = sp.fluffy ? 1 : 0.62;
+    ctx.lineCap = "round";
+    var rows = [[-136, 3, 16], [-112, 3, 20], [-86, 2, 24]];
+    rows.forEach(function (row, ri) {
+      var y = row[0], n = row[1], spread = row[2];
+      for (var i = 0; i <= n; i++) {
+        var x = (i - n / 2) * spread * 1.5 + (ri % 2 ? 8 : 0);
+        if (Math.abs(x) > 44) continue;
+        ctx.strokeStyle = "rgba(255,255,255," + (0.30 * a).toFixed(2) + ")";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(x, y, 9, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+        ctx.strokeStyle = "rgba(90,45,10," + (0.10 * a).toFixed(2) + ")";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(x, y + 2.4, 9, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+      }
+    });
+  }
+
+  function drawBody(sp, puff, breath) {
+    ctx.save();
+    bodyPath(ctx);
+    var bg = G(0, -172, 0, -4);
+    bg.addColorStop(0, sp.body[0]);
+    bg.addColorStop(0.42, sp.body[1]);
+    bg.addColorStop(1, sp.body[2]);
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    ctx.save();
+    bodyPath(ctx);
+    ctx.clip();
+
+    if (sp.species === "caique") {
+      var bp = G(0, -112, 0, 0);
+      bp.addColorStop(0, "rgba(255,248,232,0)");
+      bp.addColorStop(0.36, "#FFF7E6");
+      bp.addColorStop(1, "#FFFBF0");
+      ctx.fillStyle = bp;
+      ctx.beginPath(); ctx.ellipse(0, -38, 68, 76, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (sp.collar) {
+      var cg = G(0, -166, 0, -134);
+      cg.addColorStop(0, "rgba(255,210,74,0)");
+      cg.addColorStop(0.34, "#FFD24A");
+      cg.addColorStop(0.72, "#FFBF35");
+      cg.addColorStop(1, "rgba(255,191,53,0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(0, -150, 84, 22, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // bottom soft shadow
+    var sh = G(0, -74, 0, 0);
+    sh.addColorStop(0, "rgba(80,40,10,0)");
+    sh.addColorStop(1, "rgba(80,40,10,0.17)");
+    ctx.fillStyle = sh;
+    ctx.fillRect(-90, -90, 180, 96);
+
+    // chest soft highlight
+    var hl = ctx.createRadialGradient(-22, -124, 4, -22, -124, 72);
+    hl.addColorStop(0, "rgba(255,255,255,0.34)");
+    hl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hl;
+    ctx.fillRect(-90, -172, 180, 162);
+
+    drawChestFluff(sp);
+    ctx.restore();
+
+    bodyPath(ctx);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = sp.rim;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWingShape(sp, stretch) {
+    ctx.save();
+    wingPath(ctx);
+    var g = G(0, 0, -12, 96);
+    g.addColorStop(0, sp.wing[0]);
+    g.addColorStop(0.34, sp.wing[1]);
+    g.addColorStop(0.72, sp.wing[2]);
+    g.addColorStop(1, sp.wing[3]);
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.save();
+    wingPath(ctx);
+    ctx.clip();
+    if (sp.wingStripe) {
+      ctx.strokeStyle = "rgba(255,255,255,0.88)";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-31, 30);
+      ctx.quadraticCurveTo(-22, 64, -9, 95);
+      ctx.stroke();
+    }
+    // feather separation lines
+    ctx.lineCap = "round";
+    var lines = [[-4, 22, -19, 86], [4, 30, -11, 89], [-13, 26, -24, 70]];
+    lines.forEach(function (q) {
+      ctx.strokeStyle = sp.wingLine;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(q[0], q[1]);
+      ctx.quadraticCurveTo(q[0] - 6, (q[1] + q[3]) / 2, q[2], q[3]);
+      ctx.stroke();
+    });
+    // shoulder highlight
+    var hl = ctx.createRadialGradient(0, 8, 2, 0, 8, 46);
+    hl.addColorStop(0, "rgba(255,255,255,0.36)");
+    hl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hl;
+    ctx.fillRect(-40, -10, 70, 70);
+    ctx.restore();
+
+    wingPath(ctx);
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = sp.rim;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWings(sp, puff) {
+    var A = S.A;
+    var fl = S.wing * (0.085 + 0.05 * Math.sin(S.t * 15.5));
+    var lift = A.wingLift * (0.30 + 0.05 * Math.sin(S.t * 18));
+    var stretch = A.wingStretch;
+    var stAngle = stretch * 1.66 + stretch * 0.05 * Math.sin(S.t * 22);
+    var baseOut = 0.02 + puff * 0.05 + S.wing * 0.05;
+    var ang = baseOut + lift + stAngle + fl;
+    var sc = 1 + stretch * 0.14;
+
+    ctx.save();
+    ctx.translate(-52, -138);
+    ctx.rotate(ang);
+    ctx.scale(sc, sc);
+    drawWingShape(sp, stretch);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(52, -138);
+    ctx.scale(-1, 1);
+    ctx.rotate(-ang);
+    ctx.scale(sc, sc);
+    drawWingShape(sp, stretch);
+    ctx.restore();
+  }
+
+  function drawCrestRear(sp) {
+    var kind = sp.crest[0];
+    var c1 = sp.crest[1], c2 = sp.crest[2];
+    var c = clamp(S.crest, 0, 1.15);
+    var n = kind === "fan" ? (sp.species === "cockatoo" ? 5 : 4) : 3;
+    var baseY = -250;
+    ctx.save();
+    for (var i = 0; i < n; i++) {
+      var f = i - (n - 1) / 2;
+      var angRest, angHappy, lenRest, lenHappy, w;
+      if (kind === "fan") {
+        angRest = 0.62 + f * 0.17;
+        angHappy = f * 0.40;
+        lenRest = 44;
+        lenHappy = sp.species === "cockatoo" ? 86 : 80;
+        w = sp.species === "cockatoo" ? 10.5 : 8.2;
+      } else if (kind === "sun") {
+        angRest = 0.72 + f * 0.21;
+        angHappy = 0.30 + f * 0.22;
+        lenRest = 20; lenHappy = 38; w = 5.6;
+      } else {
+        angRest = 0.52 + f * 0.24;
+        angHappy = 0.16 + f * 0.24;
+        lenRest = 12; lenHappy = 24; w = 5.2;
+      }
+      var ang = angRest + (angHappy - angRest) * c;
+      var len = (lenRest + (lenHappy - lenRest) * c) * (1 - Math.abs(f) * 0.07);
+      ctx.save();
+      ctx.translate(f * (kind === "fan" ? 5.5 : 4.5) + (kind === "sun" ? 8 : 0), baseY);
+      ctx.rotate(ang);
+      var g = G(0, 0, 0, -len);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-w, 2);
+      ctx.bezierCurveTo(-w * 1.35, -len * 0.42, -w * 0.5, -len * 0.84, 0, -len);
+      ctx.bezierCurveTo(w * 0.5, -len * 0.84, w * 1.35, -len * 0.42, w, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(120,80,0,0.12)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -len * 0.86); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawCheeks(sp) {
+    var a = Math.min(0.95, sp.cheekA + Math.max(0, S.puff) * 0.28 + S.happiness * 0.002 + S.A.crestExtra * 0.12);
+    [-1, 1].forEach(function (side) {
+      var cx = side * 46, cy = HEAD_Y + 22;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(side * 0.28);
+      if (sp.cheekSpot) {
+        ctx.fillStyle = hexA(sp.cheek, 0.84);
+        ctx.beginPath(); ctx.ellipse(0, 0, sp.cheekRx, sp.cheekRy, 0, 0, Math.PI * 2); ctx.fill();
+        var g = ctx.createRadialGradient(0, 0, 1, 0, 0, 24);
+        g.addColorStop(0, hexA(sp.cheek, 0.42)); g.addColorStop(1, hexA(sp.cheek, 0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+      } else {
+        var g2 = ctx.createRadialGradient(0, 0, 1, 0, 0, sp.cheekRx * 1.9);
+        g2.addColorStop(0, hexA(sp.cheek, a)); g2.addColorStop(1, hexA(sp.cheek, 0));
+        ctx.fillStyle = g2;
+        ctx.beginPath(); ctx.ellipse(0, 0, sp.cheekRx * 1.9, sp.cheekRy * 1.9, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // tiny cheek fluff strokes (puff up when ruffling)
+      var fa = 0.28 + S.A.crestExtra * 0.4;
+      if (fa > 0.05) {
+        ctx.strokeStyle = "rgba(255,255,255," + fa.toFixed(2) + ")";
+        ctx.lineWidth = 1.8; ctx.lineCap = "round";
+        for (var q = 0; q < 2; q++) {
+          ctx.beginPath();
+          ctx.arc(side * 2 + q * 5 - 2, 6 + q * 5, 9, side > 0 ? -0.2 : Math.PI - 0.85, side > 0 ? 0.85 : Math.PI + 0.2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawEyes(sp) {
+    var ey = HEAD_Y - 3;
+    var hc = S.eyeClose;
+    var bc = S.blink;
+    [-1, 1].forEach(function (side) {
+      var ex = side * 29;
+      if (hc > 0.5) {
+        // blissful closed ∪ eyes
+        ctx.strokeStyle = "#3B2517";
+        ctx.lineWidth = 4.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(ex - 12, ey + 1);
+        ctx.quadraticCurveTo(ex, ey + 14, ex + 12, ey + 1);
+        ctx.stroke();
+        return;
+      }
+      if (bc > 0.5) {
+        ctx.strokeStyle = "#3B2517";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(ex - 11, ey + 1);
+        ctx.quadraticCurveTo(ex, ey - 8, ex + 11, ey + 1);
+        ctx.stroke();
+        return;
+      }
+      var sq = Math.max(0.16, 1 - 0.65 * hc - 0.5 * bc);
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.scale(1, sq);
+      var eg = ctx.createRadialGradient(-3, -4, 1, 0, 0, 13);
+      eg.addColorStop(0, "#553829");
+      eg.addColorStop(0.5, sp.eye);
+      eg.addColorStop(1, "#0C0705");
+      ctx.fillStyle = eg;
+      ctx.beginPath(); ctx.ellipse(0, 0, 12, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.beginPath(); ctx.ellipse(-4, -4.6, 3.9, 4.5, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(4, 4.4, 1.9, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawBeak(sp) {
+    var open = S.mouthOpen;
+    ctx.save();
+    ctx.translate(0, HEAD_Y);
+    // mouth interior when happily open
+    if (open > 0.05) {
+      ctx.fillStyle = "#6A2B25";
+      ctx.beginPath(); ctx.ellipse(0, 27 + open * 2, 8, 5 * open + 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // lower mandible
+    ctx.save();
+    ctx.translate(0, open * 5.5);
+    ctx.fillStyle = sp.beakLow;
+    ctx.beginPath();
+    ctx.moveTo(-11, 17);
+    ctx.bezierCurveTo(-12, 29, -5, 35, 2, 36.5);
+    ctx.bezierCurveTo(9, 35, 13, 25, 11, 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // upper hooked mandible
+    var g = G(0, 0, 0, 38);
+    g.addColorStop(0, sp.beakA);
+    g.addColorStop(1, sp.beakB);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-15, 4);
+    ctx.quadraticCurveTo(0, -6.5, 15, 4);
+    ctx.bezierCurveTo(18.5, 14, 13.5, 28, 5, 36.5);
+    ctx.quadraticCurveTo(1, 40.5, -4, 36.5);
+    ctx.bezierCurveTo(-11, 27, -15.5, 15, -15, 4);
+    ctx.closePath();
+    ctx.fill();
+    // shine
+    ctx.fillStyle = "rgba(255,255,255,0.32)";
+    ctx.save();
+    ctx.translate(-6.5, 11);
+    ctx.rotate(-0.5);
+    ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // cere + nostrils
+    ctx.fillStyle = hexA(sp.beakA, 0.9);
+    ctx.beginPath(); ctx.ellipse(0, 1.5, 14, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(20,12,10,0.55)";
+    [-5, 5].forEach(function (nx) {
+      ctx.beginPath(); ctx.arc(nx, 2.5, 1.4, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function drawHead(sp, puff) {
+    var hx = 0, hy = -190, rx = 77, ry = 70;
+    ctx.save();
+    var hg = ctx.createRadialGradient(hx - 20, hy - 28, 6, hx, hy, rx + 30);
+    hg.addColorStop(0, sp.head[0]);
+    hg.addColorStop(1, sp.head[1]);
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+
+    if (sp.species === "caique") {
+      ctx.fillStyle = sp.cap;
+      ctx.beginPath(); ctx.ellipse(0, hy - 46, rx + 6, 46, 0, 0, Math.PI * 2); ctx.fill();
+      var eg = G(0, hy - 10, 0, hy + 8);
+      eg.addColorStop(0, "rgba(39,39,45,0.95)");
+      eg.addColorStop(1, "rgba(39,39,45,0)");
+      ctx.fillStyle = eg; ctx.fillRect(-rx, hy - 10, rx * 2, 20);
+    }
+    if (sp.species === "cockatiel") {
+      var ng = G(0, hy + 18, 0, hy + ry);
+      ng.addColorStop(0, "rgba(198,203,211,0)");
+      ng.addColorStop(1, "rgba(198,203,211,0.9)");
+      ctx.fillStyle = ng; ctx.fillRect(-rx, hy + 16, rx * 2, ry + 6);
+      var fg = ctx.createRadialGradient(0, hy + 8, 6, 0, hy + 8, 58);
+      fg.addColorStop(0, "rgba(255,247,190,0.75)");
+      fg.addColorStop(1, "rgba(255,247,190,0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.ellipse(0, hy + 8, 60, 48, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (sp.species === "sun") {
+      var fg2 = ctx.createRadialGradient(0, hy + 34, 4, 0, hy + 34, 62);
+      fg2.addColorStop(0, "rgba(255,214,80,0.88)");
+      fg2.addColorStop(1, "rgba(255,214,80,0)");
+      ctx.fillStyle = fg2;
+      ctx.beginPath(); ctx.ellipse(0, hy + 32, 62, 46, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (sp.species === "cockatoo") {
+      var ng2 = G(0, hy + 12, 0, hy + ry);
+      ng2.addColorStop(0, "rgba(210,222,238,0)");
+      ng2.addColorStop(1, "rgba(203,216,234,0.72)");
+      ctx.fillStyle = ng2; ctx.fillRect(-rx, hy + 10, rx * 2, ry + 6);
+    }
+    if (sp.species === "lovebird") {
+      var fg3 = ctx.createRadialGradient(0, hy - 38, 4, 0, hy - 38, 62);
+      fg3.addColorStop(0, "rgba(255,138,120,0.55)");
+      fg3.addColorStop(1, "rgba(255,138,120,0)");
+      ctx.fillStyle = fg3; ctx.fillRect(-rx, hy - ry, rx * 2, 96);
+    }
+
+    // top-left sheen
+    var hl = ctx.createRadialGradient(-26, hy - 34, 2, -26, hy - 34, 56);
+    hl.addColorStop(0, "rgba(255,255,255,0.34)");
+    hl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hl; ctx.fillRect(-rx, hy - ry, rx * 2, ry * 2);
+    ctx.restore();
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = sp.rim;
+    ctx.beginPath(); ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    drawCheeks(sp);
+    drawEyes(sp);
+    drawBeak(sp);
+  }
+
+  function drawBird() {
+    var sp = SPECIES[S.species];
+    var A = S.A;
+    var breath = 0.5 + 0.5 * Math.sin(S.t * 2.2);
+    var puff = Math.max(0, S.puff);
+    var bsx = 1 + puff * 0.085 + A.puffExtra * 0.11 + (A.scaleX - 1) + breath * 0.008;
+    var bsy = 1 + puff * 0.045 + A.puffExtra * 0.075 + (A.scaleY - 1) + breath * 0.016;
+
+    var shAmp = A.shake;
+    var shX = Math.sin(S.t * 150) * 2.7 * shAmp;
+    var shY = Math.cos(S.t * 150) * 0.9 * shAmp;
+    var shRot = Math.sin(S.t * 150 + 1.2) * 0.014 * shAmp;
+
+    ctx.save();
+    ctx.translate(BASE_X + shX, BASE_Y + shY);
+    ctx.rotate(shRot);
+
+    ctx.save();
+    ctx.fillStyle = "rgba(60,30,10,0.10)";
+    ctx.beginPath(); ctx.ellipse(0, 64, 116, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    drawTail(sp);
+    drawStand();
+    drawPerch();
+
+    ctx.save();
+    ctx.scale(bsx, bsy);
+    drawBody(sp, puff, breath);
+    drawWings(sp, puff);
+    ctx.restore();
+
+    drawFeet();
+
+    // head group
+    ctx.save();
+    ctx.scale(bsx, bsy);
+    ctx.translate(0, -146);
+    ctx.rotate(S.lean + A.tilt);
+    ctx.translate(0, 146 + A.headDy + A.bob);
+    drawCrestRear(sp);
+    drawHead(sp);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawFx() {
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      var rem = p.life / p.max;
+      var fade = rem > 0.75 ? (1 - rem) / 0.25 : Math.min(1, rem / 0.35);
+      ctx.save();
+      ctx.globalAlpha = clamp(fade, 0, 1);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      var pop = Math.min(1, (1 - rem) * 6 + 0.35);
+      var sc = p.size * pop;
+      if (p.type === "heart") {
+        heartPath(ctx, sc);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.beginPath(); ctx.ellipse(-sc * 0.36, -sc * 0.42, sc * 0.26, sc * 0.18, -0.5, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === "sparkle") {
+        starPath(ctx, sc);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      } else if (p.type === "feather") {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -sc);
+        ctx.bezierCurveTo(sc * 0.95, -sc * 0.3, sc * 0.72, sc * 0.6, 0, sc);
+        ctx.bezierCurveTo(-sc * 0.72, sc * 0.6, -sc * 0.95, -sc * 0.3, 0, -sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(0, -sc * 0.8); ctx.lineTo(0, sc * 0.9); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (var j = 0; j < rings.length; j++) {
+      var r = rings[j];
+      var rp = 1 - r.life / r.max;
+      var rad = 6 + rp * 44;
+      ctx.save();
+      ctx.globalAlpha = (1 - rp) * 0.55;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2.4 * (1 - rp * 0.6);
+      ctx.beginPath(); ctx.arc(r.x, r.y, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* ============ gesture actions ============ */
+  var ACTION_CFG = {
+    tilt: { dur: 1.2 },
+    wingstretch: { dur: 1.8 },
+    foottuck: { dur: 2.6 },
+    ruffle: { dur: 1.05 }
+  };
+
+  function startAction(type, opts) {
+    var cfg = ACTION_CFG[type];
+    if (!cfg) return;
+    action = { type: type, t: 0, dur: cfg.dur };
+    if (opts) {
+      if (opts.dir) action.dir = opts.dir;
+      if (opts.side) action.side = opts.side;
+      if (opts.legSide) action.legSide = opts.legSide;
+    }
+    if (!action.dir) action.dir = Math.random() < 0.5 ? -1 : 1;
+    if (!action.side) action.side = Math.random() < 0.5 ? -1 : 1;
+    if (!action.legSide) action.legSide = Math.random() < 0.5 ? -1 : 1;
+    if (type === "tilt") { S.eyeClose = Math.min(S.eyeClose, 0.2); S.happyHold = 0; }
+    if (S.sound) playVoice(type === "ruffle" ? 0.92 : 1.04, 0.62);
+  }
+  function finishAction() { action = null; }
+
+  function actionTargets(dt) {
+    var T = {
+      tilt: 0, headDy: 0, wingLift: 0, wingStretch: 0, tailFan: 0,
+      footL: 0, footR: 0, legOutL: 0, legOutR: 0, puffExtra: 0, crestExtra: 0, shake: 0, scaleX: 1, scaleY: 1
+    };
+    if (S.stroking && S.onBird && S.zone) {
+      if (S.zone === "wing") T.wingLift = 0.7 + 0.3 * Math.abs(Math.sin(S.t * 8.5));
+      if (S.zone === "tail") T.tailFan = 1;
+      if (S.zone === "belly") T.tailFan = 0.45;
+    }
+    if (!action) return T;
+    var a = action;
+    a.t += dt;
+    var p = a.t / a.dur;
+    if (a.type === "tilt") {
+      var e = bell(p);
+      T.tilt = a.dir * 0.34 * e;
+      T.headDy = -4 * e;
+      T.crestExtra = 0.30 * e;
+      T.wingLift = 0.12 * e;
+      if (p >= 1) finishAction();
+    } else if (a.type === "wingstretch") {
+      var v;
+      if (p < 0.24) v = ease(p / 0.24);
+      else if (p < 0.70) v = 1;
+      else v = 1 - ease((p - 0.70) / 0.30);
+      T.wingStretch = v;
+      T.tailFan = v;
+      T.headDy = -5 * v;
+      T.legOutL = a.legSide < 0 ? v : 0;
+      T.legOutR = a.legSide > 0 ? v : 0;
+      T.crestExtra = 0.55 * v;
+      T.scaleY = 1 + 0.045 * v;
+      if (p >= 1) finishAction();
+    } else if (a.type === "foottuck") {
+      var w;
+      if (p < 0.16) w = ease(p / 0.16);
+      else if (p < 0.82) w = 1;
+      else w = 1 - ease((p - 0.82) / 0.18);
+      if (a.side < 0) T.footL = w; else T.footR = w;
+      T.puffExtra = 0.22 * w;
+      T.headDy = 2.5 * w;
+      if (p >= 1) finishAction();
+    } else if (a.type === "ruffle") {
+      // 0.23s: puff up | 0.50s: micro-shiver | 0.27s: settle
+      var r;
+      if (p < 0.22) { r = ease(p / 0.22); T.shake = 0; }
+      else if (p < 0.70) { r = 1; T.shake = 1; }
+      else { r = 1 - ease((p - 0.70) / 0.30); T.shake = 0; }
+      T.puffExtra = 0.62 * r;
+      T.crestExtra = 1.0 * r;
+      T.wingLift = 0.30 * r;
+      T.tailFan = 0.95 * r;
+      T.scaleX = 1 + 0.035 * r;
+      T.scaleY = 1 + 0.03 * r;
+      T.headDy = 2 * r;
+      if (!a.d1 && p >= 0.22) { a.d1 = 1; spawnFeather(180 + (Math.random() - 0.5) * 70, 200 + Math.random() * 80, SPECIES[S.species], true); spawnFeather(180 + (Math.random() - 0.5) * 70, 200 + Math.random() * 80, SPECIES[S.species], true); }
+      if (!a.d2 && p >= 0.48) { a.d2 = 1; spawnFeather(180 + (Math.random() - 0.5) * 80, 190 + Math.random() * 90, SPECIES[S.species], true); }
+      if (a.t >= a.dur - 0.035) { S.blinkT = 0.22; S.nextBlink = 2.2 + Math.random() * 2.5; }
+      if (p >= 1) finishAction();
+    }
+    return T;
+  }
+
+  function scheduleIdleAction() {
+    S.idleT = 3.2 + Math.random() * 3.4;
+    var r = Math.random();
+    var night = S.theme === "night";
+    var happy = S.happiness > 50;
+    if (night && r < 0.4) return startAction("ruffle");
+    if (happy && r < 0.3) return startAction("foottuck");
+    if (r < 0.56) return startAction("tilt");
+    if (r < 0.74) return startAction("wingstretch");
+    if (r < 0.88) return startAction("ruffle");
+    // otherwise the bird just perches contentedly
+  }
+
+  /* ============ simulation step ============ */
+  function updateHud() {
+    var lvl = S.happiness < 30 ? 1 : (S.happiness < 70 ? 2 : 3);
+    if (lvl !== hudLevel) {
+      var prev = hudLevel;
+      hudLevel = lvl;
+      if (moodEl) moodEl.className = "pet-mood lvl-" + lvl;
+      if (moodEmojiEl) moodEmojiEl.textContent = lvl === 1 ? "😊" : (lvl === 2 ? "🥰" : "🧡");
+      if (moodTextEl) moodTextEl.textContent = T("pet_mood_" + lvl);
+      if (hudReady && lvl === 3 && prev < 3) burstJoy(SPECIES[S.species]);
+    }
+    if (S.strokes !== hudCount) {
+      hudCount = S.strokes;
+      if (countEl) countEl.textContent = T("pet_count", S.strokes);
+    }
+  }
+  function currentMoveKey() {
+    if (action) {
+      if (action.type === "tilt") return "pet_move_tilt";
+      if (action.type === "wingstretch") return "pet_move_wingstretch";
+      if (action.type === "foottuck") return "pet_move_foottuck";
+      if (action.type === "ruffle") return "pet_move_ruffle";
+    }
+    if (S.stroking && S.onBird && S.zone) return zoneToMoveKey(S.zone);
+    if (S.happiness > 78) return "pet_move_bob";
+    return "pet_move_idle";
+  }
+  function updateMoveLabel() {
+    var key = currentMoveKey();
+    if (key !== moveKey) {
+      moveKey = key;
+      if (moveEl) moveEl.textContent = T(key);
+    }
+  }
+
+  function step(dt) {
+    var sp = SPECIES[S.species];
+    S.t += dt;
+
+    // pending follow-up action after a long rub
+    if (S.pending && S.t >= S.pending.at && !S.stroking && !action) {
+      var pa = S.pending;
+      S.pending = null;
+      startAction(pa.type, pa);
+    }
+
+    // keyboard hold
+    if (S.keyHold > 0) {
+      S.keyHold -= dt;
+      if (S.keyHold <= 0) endStroke();
+    }
+
+    // happiness
+    if (S.stroking && S.onBird) {
+      S.happiness = Math.min(100, S.happiness + 26 * dt);
+      S.happyHold = 0.45;
+      S.rubTime += dt;
+    } else if (!S.stroking) {
+      S.happiness = Math.max(0, S.happiness - 4 * dt);
+      if (S.happyHold > 0) S.happyHold -= dt;
+    }
+
+    // puff spring
+    var puffT = (S.stroking && S.onBird) ? 1 : (S.happiness > 68 ? 0.42 : 0.04);
+    S.puffV += (puffT - S.puff) * 110 * dt;
+    S.puffV *= Math.exp(-8.5 * dt);
+    S.puff += S.puffV * dt;
+    if (S.puff < -0.08) { S.puff = -0.08; S.puffV = 0; }
+    if (S.puff > 1.15) { S.puff = 1.15; S.puffV = 0; }
+
+    // lean toward finger
+    var leanT;
+    if (S.stroking && S.onBird) {
+      leanT = clamp((S.ptr.x - BASE_X) / 120, -1, 1) * 0.13 + Math.sin(S.t * 9) * 0.018;
+    } else {
+      leanT = Math.sin(S.t * 0.85) * 0.022;
+    }
+    S.leanV += (leanT - S.lean) * 90 * dt;
+    S.leanV *= Math.exp(-8 * dt);
+    S.lean += S.leanV * dt;
+
+    // wing flutter spring
+    var wingT = (S.stroking && S.onBird) ? (S.zone === "wing" ? 1 : 0.55) : 0;
+    S.wingV += (wingT - S.wing) * 70 * dt;
+    S.wingV *= Math.exp(-6 * dt);
+    S.wing += S.wingV * dt;
+
+    // tail wag spring
+    var wagT = (S.stroking && S.onBird) ? (S.zone === "tail" ? 1 : 0.6) : 0;
+    if (S.A.tailFan > 0.2) wagT = Math.max(wagT, S.A.tailFan * 0.8);
+    S.tailWagV += (wagT - S.tailWag) * 60 * dt;
+    S.tailWagV *= Math.exp(-6 * dt);
+    S.tailWag += S.tailWagV * dt;
+
+    // eyes
+    var eyeT = ((S.stroking && S.onBird) || S.happyHold > 0) ? 1 : 0;
+    if (action && (action.type === "tilt" || action.type === "wingstretch")) eyeT = 0.0;
+    S.eyeClose += (eyeT - S.eyeClose) * Math.min(1, dt * 13);
+
+    // blink
+    if (S.eyeClose < 0.3) {
+      if (S.blinkT > 0) {
+        S.blinkT -= dt;
+        var bp = 1 - S.blinkT / 0.16;
+        S.blink = Math.sin(clamp(bp, 0, 1) * Math.PI);
+        if (S.blinkT <= 0) { S.blink = 0; S.nextBlink = 1.8 + Math.random() * 3.2; }
+      } else {
+        S.blink = 0;
+        S.nextBlink -= dt;
+        if (S.nextBlink <= 0) S.blinkT = 0.16;
+      }
+    } else { S.blink = 0; }
+
+    // mouth (happy chirpy smile)
+    var mouthT = (S.happiness > 52 && (S.stroking || S.happyHold > 0)) ? 1 : 0;
+    if (action && action.type === "wingstretch") mouthT = 0.7;
+    S.mouthOpen += (mouthT - S.mouthOpen) * Math.min(1, dt * 8);
+
+    // action targets + smoothing
+    var Tt = actionTargets(dt);
+    var A = S.A;
+    var fast = Math.min(1, dt * 16);
+    var slow = Math.min(1, dt * 9);
+    A.tilt += (Tt.tilt - A.tilt) * fast;
+    A.headDy += (Tt.headDy - A.headDy) * slow;
+    A.wingLift += (Tt.wingLift - A.wingLift) * fast;
+    A.wingStretch += (Tt.wingStretch - A.wingStretch) * Math.min(1, dt * 11);
+    A.tailFan += (Tt.tailFan - A.tailFan) * slow;
+    A.footL += (Tt.footL - A.footL) * Math.min(1, dt * 10);
+    A.footR += (Tt.footR - A.footR) * Math.min(1, dt * 10);
+    A.legOutL += (Tt.legOutL - A.legOutL) * Math.min(1, dt * 11);
+    A.legOutR += (Tt.legOutR - A.legOutR) * Math.min(1, dt * 11);
+    A.puffExtra += (Tt.puffExtra - A.puffExtra) * fast;
+    A.crestExtra += (Tt.crestExtra - A.crestExtra) * slow;
+    A.scaleX += (Tt.scaleX - A.scaleX) * slow;
+    A.scaleY += (Tt.scaleY - A.scaleY) * slow;
+    A.shake = Tt.shake;
+
+    // crest
+    var crestT = clamp(0.10 + S.happiness / 100 * 0.52 + Math.max(0, S.puff) * 0.36 + A.crestExtra * 0.55, 0, 1.15);
+    S.crest += (crestT - S.crest) * Math.min(1, dt * 7);
+
+    // blissful slow head bob when very happy
+    var bobAmt = clamp((S.happiness - 62) / 30, 0, 1) * ((S.stroking && S.onBird) || S.happyHold > 0 || !action ? 1 : 0.4);
+    A.bob += (Math.sin(S.t * 3.3) * 4.2 * bobAmt - A.bob) * Math.min(1, dt * 10);
+
+    // idle gestures
+    if (!S.stroking && !action && S.happyHold <= 0 && !S.pending) {
+      S.idleT -= dt;
+      if (S.idleT <= 0) scheduleIdleAction();
+    }
+
+    // spawn brush particles while stroking
+    if (S.stroking && S.onBird) {
+      S.spawnT -= dt;
+      if (S.spawnT <= 0) {
+        S.spawnT = 0.06 + Math.random() * 0.05;
+        var r = Math.random();
+        if (r < 0.56) spawnHeart(S.ptr.x, S.ptr.y, sp);
+        else if (r < 0.84) spawnSparkle(S.ptr.x, S.ptr.y);
+        else spawnFeather(S.ptr.x, S.ptr.y, sp, false);
+      }
+      S.ringT -= dt;
+      if (S.ringT <= 0) { S.ringT = 0.34; rings.push({ x: S.ptr.x, y: S.ptr.y, life: 0.55, max: 0.55 }); }
+    }
+
+    // species voice while stroking
+    if (S.sound && S.stroking && S.onBird) {
+      S.chirpT -= dt;
+      if (S.chirpT <= 0) {
+        playVoice(0.94 + Math.random() * 0.12, 1);
+        S.chirpT = sp.gap * (0.9 + Math.random() * 0.25) * (S.happiness > 70 ? 0.82 : 1);
+      }
+    }
+
+    updateHud();
+    updateMoveLabel();
+
+    // particles physics
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life -= dt;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vy += (p.grav || 0) * dt;
+      if (p.sway) p.vx += Math.sin(S.t * 4 + p.seed) * p.sway * dt;
+      p.vx *= Math.exp(-0.8 * dt);
+      p.rot += p.vr * dt;
+    }
+    for (var j = rings.length - 1; j >= 0; j--) {
+      rings[j].life -= dt;
+      if (rings[j].life <= 0) rings.splice(j, 1);
+    }
+    if (S.theme === "night") {
+      for (var q = 0; q < snow.length; q++) {
+        var f = snow[q];
+        f.y += f.sp * dt;
+        f.x += Math.sin(S.t * 0.8 + f.ph) * 12 * dt;
+        if (f.y > SH + 6) { f.y = -6; f.x = Math.random() * (SW + 20) - 10; }
+      }
+    }
+  }
+
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
+    if (S.theme === "night") drawSnow();
+    drawBird();
+    drawFx();
+  }
+
+  /* ============ pointer & keyboard ============ */
+  function onDown(e) {
+    if (e.target && e.target.closest && e.target.closest("button")) return;
+    if (e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    try { stage.focus({ preventScroll: true }); } catch (err) { try { stage.focus(); } catch (e2) {} }
+    try { stage.setPointerCapture(e.pointerId); } catch (err2) {}
+    S.pointerId = e.pointerId;
+    var p = scenePoint(e);
+    S.ptr.x = p.x; S.ptr.y = p.y;
+    S.lastPt = { x: p.x, y: p.y };
+    S.downT = S.t; S.downX = p.x; S.downY = p.y; S.downMoved = 0;
+    S.zone = zoneAt(p.x, p.y);
+    S.onBird = !!S.zone;
+    S.stroking = true;
+    S.strokeDist = 0;
+    S.spawnT = 0; S.ringT = 0.26; S.chirpT = 0;
+
+    // double tap → full wing stretch
+    if (S.t - S.lastTapT < 0.34 && Math.abs(p.x - S.lastTapX) < 40 && Math.abs(p.y - S.lastTapY) < 40 && S.onBird) {
+      S.lastTapT = -10;
+      S.suppressTap = true;
+      endStroke();
+      startAction("wingstretch");
+      spawnHeart(p.x, p.y - 10, SPECIES[S.species]);
+      return;
+    }
+    S.lastTapT = S.t; S.lastTapX = p.x; S.lastTapY = p.y;
+    S.suppressTap = false;
+
+    rings.push({ x: p.x, y: p.y, life: 0.6, max: 0.6 });
+    if (S.onBird) {
+      S.strokes++;
+      S.happyHold = 0.5;
+      S.happiness = Math.min(100, S.happiness + 8);
+      S.puffV += 0.8;
+      spawnHeart(p.x, p.y - 6, SPECIES[S.species]);
+      spawnHeart(p.x + 14, p.y, SPECIES[S.species]);
+      spawnSparkle(p.x - 12, p.y - 12);
+      playVoice(0.96 + Math.random() * 0.1, 1);
+      S.chirpT = SPECIES[S.species].gap;
+    } else {
+      spawnSparkle(p.x, p.y);
+    }
+  }
+
+  function onMove(e) {
+    if (!S.stroking || (S.pointerId != null && e.pointerId !== S.pointerId)) return;
+    if (e.cancelable) e.preventDefault();
+    var p = scenePoint(e);
+    var dx = p.x - S.lastPt.x, dy = p.y - S.lastPt.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    S.downMoved += d;
+    S.lastPt = { x: p.x, y: p.y };
+    S.ptr.x = p.x; S.ptr.y = p.y;
+    var z = zoneAt(p.x, p.y);
+    if (z) {
+      if (!S.zone) {
+        S.zone = z; S.onBird = true;
+        S.happyHold = 0.4;
+        S.chirpT = Math.min(S.chirpT, 0.05);
+        rings.push({ x: p.x, y: p.y, life: 0.5, max: 0.5 });
+      } else {
+        S.zone = z;
+      }
+      S.onBird = true;
+      S.strokeDist += d;
+      while (S.strokeDist >= 52) {
+        S.strokeDist -= 52;
+        S.strokes++;
+        S.happiness = Math.min(100, S.happiness + 3);
+      }
+    } else {
+      S.zone = null;
+      S.onBird = false;
+    }
+  }
+
+  function endStroke() {
+    if (!S.stroking) return;
+    S.stroking = false;
+    S.onBird = false;
+    S.zone = null;
+    S.keyHold = 0;
+    S.pointerId = null;
+    S.happyHold = Math.max(S.happyHold, 0.45);
+    if (S.rubTime > 2.2) {
+      S.rubTime = 0;
+      S.pending = { type: "ruffle", at: S.t + 0.5 };
+    } else if (S.happiness > 66) {
+      S.rubTime = 0;
+      S.pending = { type: "foottuck", at: S.t + 0.6 };
+    } else {
+      S.rubTime = 0;
+    }
+  }
+
+  function onUp(e) {
+    if (S.pointerId != null && e.pointerId !== S.pointerId) return;
+    var wasTap = S.stroking && (S.t - S.downT < 0.34) && S.downMoved < 12 && !S.suppressTap;
+    var tapZone = S.zone || zoneAt(S.downX, S.downY);
+    endStroke();
+    if (wasTap && tapZone) {
+      if (tapZone === "face" || tapZone === "head") startAction("tilt");
+      else if (tapZone === "belly") startAction("foottuck");
+      else if (tapZone === "wing") startAction("wingstretch");
+      else if (tapZone === "tail") startAction("tilt");
+      else if (tapZone === "cheek") { startAction("tilt"); spawnHeart(S.downX, S.downY, SPECIES[S.species]); }
+    }
+    S.suppressTap = false;
+  }
+
+  stage.addEventListener("pointerdown", onDown);
+  stage.addEventListener("pointermove", onMove);
+  stage.addEventListener("pointerup", onUp);
+  stage.addEventListener("pointercancel", onUp);
+  stage.addEventListener("pointerleave", function (e) { if (!S.pointerId) return; if (e.pointerId === S.pointerId && !S.keyHold) endStroke(); });
+  window.addEventListener("pointerup", function (e) { if (S.pointerId != null && e.pointerId === S.pointerId && !S.suppressTap) onUp(e); });
+  stage.addEventListener("touchmove", function (e) { if (S.stroking || S.keyHold > 0) { if (e.cancelable) e.preventDefault(); } }, { passive: false });
+
+  function petByKey() {
+    var sp = SPECIES[S.species];
+    S.stroking = true;
+    S.onBird = true;
+    S.zone = "head";
+    S.keyHold = 0.5;
+    S.ptr.x = BASE_X + (Math.random() - 0.5) * 60;
+    S.ptr.y = HEAD_Y + (Math.random() - 0.5) * 40;
+    S.strokes++;
+    S.happiness = Math.min(100, S.happiness + 9);
+    S.happyHold = 0.5;
+    S.puffV += 0.75;
+    S.rubTime += 0.5;
+    rings.push({ x: S.ptr.x, y: S.ptr.y, life: 0.55, max: 0.55 });
+    spawnHeart(S.ptr.x, S.ptr.y, sp);
+    spawnSparkle(S.ptr.x + 16, S.ptr.y - 8);
+    playVoice(0.96 + Math.random() * 0.1, 1);
+    S.chirpT = sp.gap;
+  }
+  stage.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.key === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      if (e.repeat) return;
+      petByKey();
+    } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      var idx = SPECIES_LIST.indexOf(S.species);
+      var n = SPECIES_LIST.length;
+      var ni = (idx + (e.key === "ArrowRight" ? 1 : n - 1)) % n;
+      setSpecies(SPECIES_LIST[ni]);
+    }
+  });
+
+  /* ============ UI controls ============ */
+  var hudLevel = 0, hudCount = -1, hudReady = false, moveKey = "";
+  var toastTimer = 0;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1500);
+  }
+  function updateSoundUI() {
+    if (soundBtn) {
+      soundBtn.textContent = S.sound ? "🔊" : "🔇";
+      soundBtn.classList.toggle("on", S.sound);
+      soundBtn.setAttribute("aria-pressed", S.sound ? "true" : "false");
+      soundBtn.setAttribute("aria-label", T(S.sound ? "pet_sound_on" : "pet_sound_off"));
+    }
+    if (soundLine) soundLine.classList.toggle("show", !!S.sound);
+    if (soundText) soundText.textContent = T("pet_voice_" + S.species);
+  }
+  var BG_ICONS = { room: "🏠", window: "☀️", night: "🌙" };
+  function updateBgUI() {
+    if (bgBtn) bgBtn.textContent = BG_ICONS[S.theme] || "🏠";
+    stage.setAttribute("data-theme", S.theme);
+  }
+  function shareUrl() {
+    var base = "https://everyparrot.com/";
+    var u = base + "?pet=" + encodeURIComponent(S.species);
+    if (window.EP_LANG === "en") u += "&lang=en";
+    return u;
+  }
+
+  if (soundBtn) soundBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    S.sound = !S.sound;
+    if (S.sound) { ensureAudio(); playVoice(1, 0.85); }
+    updateSoundUI();
+    showToast(T(S.sound ? "pet_toast_sound_on" : "pet_toast_sound_off"));
+  });
+  if (bgBtn) bgBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var i = THEMES.indexOf(S.theme);
+    S.theme = THEMES[(i + 1) % THEMES.length];
+    updateBgUI();
+    showToast(T("pet_bg_toast", T("pet_bg_" + S.theme)));
+    if (S.theme === "night") { S.idleT = Math.min(S.idleT, 1.1); }
+    if (S.sound) playVoice(1, 0.55);
+  });
+  if (shareBtn) shareBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var url = shareUrl();
+    var spName = T("pet_sp_" + S.species);
+    var title = T("pet_share_title", spName);
+    var text = T("pet_share_text", spName);
+    function fallbackCopy() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { showToast(T("pet_share_copied")); }, function () { legacyCopy(); });
+          return;
+        }
+      } catch (err) {}
+      legacyCopy();
+    }
+    function legacyCopy() {
+      var ok = false;
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (err2) {}
+      showToast(ok ? T("pet_share_copied") : url);
+    }
+    if (navigator.share) {
+      try {
+        navigator.share({ title: title, text: text, url: url }).then(function () { showToast(T("pet_share_shared")); }, function (err) {
+          if (err && err.name === "AbortError") return;
+          fallbackCopy();
+        });
+        return;
+      } catch (err3) {}
+    }
+    fallbackCopy();
+  });
+
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var act = chip.getAttribute("data-act");
+      if (act === "stretch") startAction("wingstretch");
+      else if (act === "foot") startAction("foottuck", { side: Math.random() < 0.5 ? -1 : 1 });
+      else if (act === "tilt") startAction("tilt", { dir: Math.random() < 0.5 ? -1 : 1 });
+      else if (act === "ruffle") startAction("ruffle");
+      S.idleT = 3.5 + Math.random() * 2.5;
+    });
+  });
+
+  function setSpecies(key) {
+    if (!SPECIES[key] || key === S.species) {
+      if (SPECIES[key]) { updateSoundUI(); }
+      return;
+    }
+    S.species = key;
+    try { localStorage.setItem("ep_pet_species", key); } catch (e) {}
+    spButtons.forEach(function (b) {
+      var on = b.getAttribute("data-species") === key;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    // gentle reset + welcome
+    S.happiness = Math.min(S.happiness, 18);
+    S.puff = 0.15; S.puffV = 0.5;
+    S.blinkT = 0.16;
+    action = null;
+    var sp = SPECIES[key];
+    spawnHeart(BASE_X - 20, 150, sp);
+    spawnHeart(BASE_X + 24, 138, sp);
+    spawnSparkle(BASE_X, 120);
+    rings.push({ x: BASE_X, y: HEAD_Y + 30, life: 0.6, max: 0.6 });
+    if (S.sound) playVoice(1, 0.75);
+    updateSoundUI();
+    updateMoveLabel();
+    S.idleT = 2.2 + Math.random() * 2;
+  }
+  spButtons.forEach(function (b) {
+    b.addEventListener("click", function () { setSpecies(b.getAttribute("data-species")); });
+  });
+
+  function petApplyLang() {
+    hudLevel = 0; hudCount = -1; moveKey = "";
+    updateHud();
+    updateMoveLabel();
+    updateSoundUI();
+    updateBgUI();
+    if (bgBtn) {
+      bgBtn.setAttribute("aria-label", T("pet_bg_label"));
+      bgBtn.setAttribute("title", T("pet_bg_label"));
+    }
+    if (shareBtn) {
+      shareBtn.setAttribute("aria-label", T("pet_share_label"));
+      shareBtn.setAttribute("title", T("pet_share_label"));
+    }
+  }
+
+  /* init species: URL ?pet= → localStorage → sun */
+  (function initSpecies() {
+    var key = null;
+    try { key = new URLSearchParams(location.search).get("pet"); } catch (e) {}
+    if (!key || !SPECIES[key]) {
+      try { var sv = localStorage.getItem("ep_pet_species"); if (sv && SPECIES[sv]) key = sv; } catch (e2) {}
+    }
+    if (!key || !SPECIES[key]) key = "sun";
+    S.species = key;
+    spButtons.forEach(function (b) {
+      var on = b.getAttribute("data-species") === key;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  })();
+
+  // hook the site-wide language switch
+  if (typeof applyLanguage === "function") {
+    var origApplyLanguage = applyLanguage;
+    applyLanguage = function () { origApplyLanguage(); petApplyLang(); };
+  }
+  updateBgUI();
+  petApplyLang();
+  hudReady = true;
+
+  /* ============ main loop ============ */
+  var lastT = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (lastT === 0) lastT = now;
+    var dt = (now - lastT) / 1000;
+    lastT = now;
+    if (dt > 0.05) dt = 0.05;
+    if (dt < 0) dt = 0;
+    if (!panel || !panel.classList.contains("active")) return;
+    if (document.hidden) return;
+    if (cw < 10 || ch < 10) { resize(); if (cw < 10) return; }
+    step(dt);
+    render();
+  }
+  requestAnimationFrame(frame);
+})();
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/client.js?v=5"></script>
