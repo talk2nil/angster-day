@@ -1117,6 +1117,38 @@ html, body {
   line-height: 1.45;
   color: var(--muted);
 }
+.modal-desc[hidden], .modal-who[hidden] { display: none; }
+/* 🤝 AI 영상 친구: “토실이 가 앵스터 에게 신청했어요!” — 패스포트 링크 2개 한 줄 */
+.modal-who {
+  margin: -2px 0 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.7;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.modal-who .passport-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 9px;
+  margin: 0 1px;
+  border-radius: 999px;
+  background: rgba(217, 78, 0, 0.10);
+  border: 1px solid rgba(217, 78, 0, 0.28);
+  color: #B84200;
+  font-weight: 800;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.modal-who .passport-link::after { content: "›"; font-size: 14px; line-height: 1; margin-left: 1px; color: #C96A1E; }
+.modal-who .passport-link:active { transform: scale(0.96); background: rgba(217, 78, 0, 0.18); }
+@media (prefers-color-scheme: dark) {
+  .modal-who .passport-link { background: rgba(255, 159, 28, 0.16); border-color: rgba(255, 159, 28, 0.42); color: #FFC46B; }
+  .modal-who .passport-link::after { color: #FFB86B; }
+}
 .modal-links {
   display: grid;
   gap: 7px;
@@ -3507,6 +3539,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
         </div>
       </div>
       <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-who" id="modalCollabWho" hidden></p>
       <p class="modal-desc" id="modalDesc"></p>
       <a class="btn-full photo-link-btn" id="modalPhotoLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
       <button class="btn-outline" id="modalPhotoDeleteBtn" type="button" style="display:none; margin:0 0 10px; border-color:var(--danger); color:var(--danger);" data-i18n="delete_photo">이 사진 삭제하기</button>
@@ -3797,6 +3830,7 @@ const EP_I18N = {
   gallery_add_photo: { ko: "+ 사진 올리기", en: "+ Add Photo" },
   queue_note: { ko: "<strong>2026-12-29 ~ 2027-01-29</strong> 사진·영상 32개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.", en: "<strong>2026-12-29 ~ 2027-01-29</strong> 32 photos & videos are queued in order. New photos go live every day at 10 AM KST." },
   collab_title: { ko: "AI 영상 친구", en: "AI Video Friends" },
+  collab_request_line: { ko: "{0} 가 {1} 에게 신청했어요!", en: "{0} requested {1}!" },
   collab_lead: { ko: "우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 AI 영상 친구, 재밌게 즐겨 주세요.", en: "Our parrots may never meet in real life, but AI can make them meet and chat! Enjoy one-of-a-kind AI Video Friends clips made just for them." },
   collab_apply_btn: { ko: "AI 영상 친구 신청하기", en: "Request an AI Video Friend" },
   guide_title: { ko: "앵무새 종류 보기", en: "Parrot Types" },
@@ -4569,6 +4603,62 @@ function statusLabel(status) {
 function postTitle(post) { return siteLang === "en" && post.titleEn ? post.titleEn : (post.title || ""); }
 function postDesc(post) { return siteLang === "en" && post.descEn ? post.descEn : (post.desc || ""); }
 
+/* ===== 🤝 AI 영상 친구: “A 가 B 에게 신청했어요!” 한 줄 + 패스포트 링크 2개 =====
+   COLLAB_POSTS 항목에 fromNo·toNo(+이름)가 있으면 상세 모달에서 긴 설명·큰 패스포트 버튼 대신 이 한 줄을 보여 준다. */
+function collabPartyNo(no) { const n = Number(no); return n > 0 ? n : 0; }
+function collabPartyName(post, side) {
+  const isEn = siteLang === "en";
+  const ko = post[side + "Name"] || "";
+  const en = post[side + "NameEn"] || "";
+  return (isEn ? (en || ko) : (ko || en)) || formatPassportNo(collabPartyNo(post[side + "No"]));
+}
+function collabRequestLineHtml(post) {
+  if (!post) return "";
+  const fromNo = collabPartyNo(post.fromNo), toNo = collabPartyNo(post.toNo);
+  if (!fromNo || !toNo) return "";
+  const link = (no, name) => '<a class="passport-link" href="#passport-' + formatPassportId(no) + '" data-passport-no="' + no + '">' + escapeHtml(name) + '</a>';
+  return T("collab_request_line", link(fromNo, collabPartyName(post, "from")), link(toNo, collabPartyName(post, "to")));
+}
+function collabRequestPlainText(post) {
+  if (!post) return "";
+  const fromNo = collabPartyNo(post.fromNo), toNo = collabPartyNo(post.toNo);
+  if (!fromNo || !toNo) return "";
+  const names = [collabPartyName(post, "from"), collabPartyName(post, "to")];
+  return T("collab_request_line", names[0], names[1]);
+}
+function findPassportCardByNo(no) {
+  const n = collabPartyNo(no);
+  if (!n) return null;
+  if (n === 1) return document.getElementById("passport-NO001");
+  const list = getAllPassports();
+  const p = list.find((x) => Number(x.num) === n) || list.find((x) => String(x.noLabel || "") === formatPassportNo(n));
+  if (p) {
+    const byId = document.getElementById(p.isStaticNo001 ? "passport-NO001" : ("passport-" + p.id));
+    if (byId) return byId;
+  }
+  const cards = document.querySelectorAll("#passportGrid .passport-card");
+  for (const c of cards) {
+    const lab = c.querySelector(".passport-no");
+    if (lab && String(lab.textContent || "").trim() === formatPassportNo(n)) return c;
+  }
+  return null;
+}
+function goToPassportCardByNo(no) {
+  const n = collabPartyNo(no);
+  if (!n) return;
+  closeDetailModal();
+  setTab("friends");
+  setTimeout(() => {
+    const el = findPassportCardByNo(n) || document.getElementById("passportGrid");
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    el.classList.remove("passport-highlight");
+    void el.offsetWidth;
+    el.classList.add("passport-highlight");
+    setTimeout(() => el.classList.remove("passport-highlight"), 2200);
+  }, 80);
+}
+
 /* ===== 사진 캡션 안 선택 링크 마커 — DB 스키마 변경 없이 caption 안에 링크를 함께 저장 ===== */
 const PHOTO_LINK_MARK = "<!--EP_LINK-->";
 const PHOTO_LINK_PREFIX = "\n\n" + PHOTO_LINK_MARK + "\n";
@@ -4817,10 +4907,10 @@ const COLLAB_POSTS = [
   {
     id: "collab-tosili-angster",
     date: "2026-12-28",
-    title: "NO. 002 토실이 × NO. 001 앵스터 · \"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\"",
-    desc: "우리 사이트 첫 회원 신청 AI 영상 친구! 카이큐 토실이(NO. 002)가 썬코뉴어 앵스터(NO. 001)에게 \"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\" 하고 장난스럽게 말하며 머리를 갸웃하는 귀여운 AI 영상 친구 작품이에요.",
-    titleEn: "NO. 002 Tosili × NO. 001 Angster · \"You're really pretty, just not as pretty as me~ lol\"",
-    descEn: "Our first member-requested AI Video Friend! Tosili the Caique (NO. 002) tilts her head and playfully tells Angster the Sun Conure (NO. 001), \"You're really pretty, just not as pretty as me~ lol\" in this cute AI Video Friend clip.",
+    title: "\"너 정말 예쁘구나 나만큼은 아니지만~ㅋ\"",
+    titleEn: "\"You're really pretty, just not as pretty as me~ lol\"",
+    fromNo: 2, fromName: "토실이", fromNameEn: "Tosili",
+    toNo: 1, toName: "앵스터", toNameEn: "Angster",
     img: "images/collab-tosili-angster-2026-12-28.jpg",
     video: "videos/collab-tosili-angster-2026-12-28.mp4",
     duration: "8초",
@@ -4837,6 +4927,7 @@ const modalImg = document.getElementById("modalImg");
 const modalVideo = document.getElementById("modalVideo");
 const modalDate = document.getElementById("modalDate");
 const modalTitle = document.getElementById("modalTitle");
+const modalCollabWho = document.getElementById("modalCollabWho");
 const modalDesc = document.getElementById("modalDesc");
 const modalPhotoLink = document.getElementById("modalPhotoLink");
 const modalLinks = document.getElementById("modalLinks");
@@ -5337,6 +5428,23 @@ function closeDetailModal() {
   }
 }
 
+function applyModalTextContent(post) {
+  modalTitle.textContent = postTitle(post);
+  const whoHtml = collabRequestLineHtml(post);
+  if (modalCollabWho) { modalCollabWho.innerHTML = whoHtml; modalCollabWho.hidden = !whoHtml; }
+  modalDesc.textContent = whoHtml ? "" : postDesc(post);
+  modalDesc.hidden = !!whoHtml;
+  activePassportId = post.passportId || "NO001";
+  if (whoHtml) {
+    /* 구조화된 AI 영상 친구: 큰 패스포트 버튼 없이 위 한 줄의 두 링크만 */
+    modalPassportBtn.style.display = "none";
+    modalPassportBtn.textContent = "";
+  } else {
+    modalPassportBtn.style.display = (!!post.isReal && !post.passportId) ? "none" : "flex";
+    modalPassportBtn.textContent = post.passportLabel || T("view_angster_passport");
+  }
+}
+
 function openModal(post) {
   activePostId = post.id;
   activePostType = postTargetType(post);
@@ -5359,8 +5467,7 @@ function openModal(post) {
     modalImg.alt = postTitle(post);
   }
   modalDate.textContent = post.date;
-  modalTitle.textContent = postTitle(post);
-  modalDesc.textContent = postDesc(post);
+  applyModalTextContent(post);
   updateModalPhotoLink(post);
   updateModalLike();
   renderModalComments(activePostType, activePostTargetId);
@@ -5373,9 +5480,6 @@ function openModal(post) {
   groups.forEach((group) => {
     group.hidden = group.dataset.postLinks !== post.id;
   });
-  activePassportId = post.passportId || "NO001";
-  modalPassportBtn.style.display = (!!post.isReal && !post.passportId) ? "none" : "flex";
-  modalPassportBtn.textContent = post.passportLabel || T("view_angster_passport");
   const photoDelBtn = document.getElementById("modalPhotoDeleteBtn");
   if (photoDelBtn) {
     const canDelPhoto = EP_STATE.live && !!post.isReal && !!EP_STATE.user && (EP_STATE.isAdmin || post.userId === EP_STATE.user.id);
@@ -5391,6 +5495,13 @@ function openModal(post) {
 document.getElementById("modalClose").addEventListener("click", closeDetailModal);
 modal.addEventListener("click", (e) => {
   if (e.target === modal) closeDetailModal();
+});
+/* 🤝 AI 영상 친구 한 줄 속 패스포트 링크 → 해당 패스포트 카드로 이동 + 강조 */
+modal.addEventListener("click", (e) => {
+  const link = e.target && e.target.closest ? e.target.closest("#modalCollabWho .passport-link") : null;
+  if (!link) return;
+  e.preventDefault();
+  goToPassportCardByNo(link.getAttribute("data-passport-no"));
 });
 modalLike.addEventListener("click", () => {
   if (activePostId) toggleLike(activePostType, activePostTargetId);
@@ -5437,7 +5548,7 @@ if (modalShareBtn) {
     const url = post
       ? "https://everyparrot.com/" + prefix + encodeURIComponent(post.id)
       : "https://everyparrot.com/";
-    const text = post ? postTitle(post) + "\n" + postDesc(post) : siteTitle;
+    const text = post ? [postTitle(post), postDesc(post) || collabRequestPlainText(post)].filter(Boolean).join("\n") : siteTitle;
     shareContent({ title, text, url, btn: modalShareBtn });
   });
 }
@@ -8959,10 +9070,8 @@ function refreshOpenModalsLang() {
   if (modal.classList.contains("open") && activePostId) {
     const post = [...allPosts(), ...COLLAB_POSTS].find((p) => p.id === activePostId);
     if (post) {
-      modalTitle.textContent = postTitle(post);
-      modalDesc.textContent = postDesc(post);
+      applyModalTextContent(post);
       updateModalPhotoLink(post);
-      modalPassportBtn.textContent = post.passportLabel || T("view_angster_passport");
       updateModalLike();
       renderModalComments(activePostType, activePostTargetId);
     }
