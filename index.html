@@ -11167,6 +11167,32 @@ applyLanguage();
   var careBootTimer = 0;
   var careFinishWait = false;
   var careLastTenth = -1;
+  var careEpoch = 0;                 // 로그인/로그아웃 세대 — 늦게 도착한 이전 사용자 응답을 버린다
+  var CARE_GUEST_EXTRA_KEYS = ["ep_care_guest_pet_v1", "ep_care_pet_guest_v1", "ep_pet_guest_strokes_v1"];
+
+  /* 게스트 로컬 기록(오늘 체크·쓰다듬기 횟수 포함)을 통째로 지운다 — 로그아웃 뒤 다음 사람이 0/8 을 보도록 */
+  function careWipeGuestLocal() {
+    try { localStorage.removeItem(CARE_GUEST_KEY); } catch (e) {}
+    for (var i = 0; i < CARE_GUEST_EXTRA_KEYS.length; i++) {
+      try { localStorage.removeItem(CARE_GUEST_EXTRA_KEYS[i]); } catch (e2) {}
+    }
+  }
+  /* 메모리상의 돌봄·쓰다듬기 진행 상태를 0/8 · 0/target · 0점 · 0연속으로 초기화 */
+  function careResetMemory() {
+    C.points = 0; C.monthly = 0; C.streak = 0;
+    C.actions = []; C.doneToday = false; C.celebrated = false;
+    C.tier = 0; C.limit = 0; C.hint = false; C.order = [];
+    C.timer = 0; C.running = false; C.expired = false;
+    C.petCount = 0; C.petPending = 0; C.petDoneToday = false; C.petCelebrated = false;
+    C.petBusy = false; C.petTarget = carePetTargetFor(careKstDate());
+    C.rpcQueue = []; C.rpcBusy = false;
+    careFinishWait = false;
+    careLastTenth = -1;
+  }
+  /* 무대 안내문·진행 표시를 지금 상태에 맞게 초기화 (로그아웃/로그인 직후 깨끗한 화면) */
+  function careResetStageIdle() {
+    try { if (typeof MG !== "undefined" && MG && typeof mgGoIdle === "function") mgGoIdle(); } catch (e) {}
+  }
 
   var careGame = document.getElementById("careGame");
   var carePointsEl = document.getElementById("carePoints");
@@ -11507,11 +11533,15 @@ applyLanguage();
     if (!sb || sb.available === false || !sb.client || !C.uid) return;
     if (C.petDoneToday) { C.petPending = 0; return; }
     C.petBusy = true;
+    var epoch = careEpoch, uid = C.uid;
     (async function () {
       try {
         while (C.petPending > 0 && !C.petDoneToday) {
+          if (epoch !== careEpoch || !C.loggedIn || C.uid !== uid) break;
           var d = Math.min(250, C.petPending);
           var res = await sb.client.rpc("record_pet_strokes", { p_delta: d });
+          // 로그아웃·계정 전환 뒤에 도착한 이전 사용자 응답은 화면에 반영하지 않는다
+          if (epoch !== careEpoch || !C.loggedIn || C.uid !== uid) break;
           if (res && !res.error && res.data) {
             C.petPending -= d;
             var just = careApplyPetRow(res.data, true);
@@ -11527,9 +11557,8 @@ applyLanguage();
             break;
           } else break;
         }
-      } catch (err) { careHandleRpcError(err); }
-      C.petBusy = false;
-      careRenderPetMission();
+      } catch (err) { if (epoch === careEpoch) careHandleRpcError(err); }
+      if (epoch === careEpoch) { C.petBusy = false; careRenderPetMission(); }
     })();
   }
   function careTrackStrokes(dt) {
@@ -11652,15 +11681,38 @@ applyLanguage();
     return { points: 0, monthly_points: 0, points_month: "", streak: 0, last_mission_date: null, today_date: null, today_actions: [], mission_just_completed: false };
   };
 
+  function careWithTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var timer = setTimeout(function () { if (!settled) { settled = true; resolve({ timedOut: true }); } }, ms);
+      Promise.resolve(promise).then(function (v) {
+        if (settled) return; settled = true; clearTimeout(timer); resolve(v || {});
+      }, function (err) {
+        if (settled) return; settled = true; clearTimeout(timer); reject(err);
+      });
+    });
+  }
   async function careLoadServerProgress(user) {
     var sb = window.EP_SUPABASE;
-    var row = null;
-    try {
-      var res = await sb.client.from("care_progress").select("*").eq("user_id", user.id).maybeSingle();
-      if (res && !res.error) row = res.data || null;
-      else if (res && res.error) console.warn("[EveryParrot] care_progress load failed:", res.error.message || res.error);
-    } catch (e) { console.warn("[EveryParrot] care_progress load error", e); }
-    if (C.uid !== user.id) return;
+    var epoch = careEpoch;
+    var row = null, ok = false;
+    // 로그인 직후 DB의 내 행(points · streak · today_actions · pet_count_today · pet_count_date · last_pet_mission_date)을
+    // 그대로 복원한다. 일시적인 네트워크 실패·지연은 3번까지 다시 시도한다.
+    for (var attempt = 0; attempt < 3 && !ok; attempt++) {
+      if (epoch !== careEpoch || C.uid !== user.id || !C.loggedIn) return;
+      try {
+        var res = await careWithTimeout(
+          sb.client.from("care_progress").select("*").eq("user_id", user.id).maybeSingle(), 8000);
+        if (res && res.timedOut) { console.warn("[EveryParrot] care_progress load timed out"); }
+        else if (res && !res.error) { row = res.data || null; ok = true; }
+        else if (res && res.error) console.warn("[EveryParrot] care_progress load failed:", res.error.message || res.error);
+      } catch (e) { console.warn("[EveryParrot] care_progress load error", e); }
+      if (!ok && attempt < 2) {
+        await new Promise(function (resolve) { setTimeout(resolve, 300 * (attempt + 1)); });
+      }
+    }
+    if (epoch !== careEpoch || C.uid !== user.id || !C.loggedIn) return;
+    if (!ok) console.warn("[EveryParrot] care_progress restore fell back to zero row");
     var r0 = row || careZeroRow();
     careAbsorbRow(r0, false);
     careApplyPetRow(r0, false);
@@ -11668,6 +11720,7 @@ applyLanguage();
     C.loading = false;
     C.ready = true;
     careRenderAll();
+    careResetStageIdle();
     careLoadLeaderboard(C.lbScope, true);
   }
 
@@ -11691,19 +11744,26 @@ applyLanguage();
     var sb = window.EP_SUPABASE;
     if (!sb || sb.available === false || !sb.client) { C.rpcQueue = []; return Promise.resolve(); }
     C.rpcBusy = true;
+    var epoch = careEpoch, uid = C.uid, queue = C.rpcQueue;
     careDrainPromise = (async function () {
       try {
-        while (C.rpcQueue.length) {
-          var act = C.rpcQueue.shift();
+        while (queue.length) {
+          if (epoch !== careEpoch || !C.loggedIn || C.uid !== uid) break;
+          var act = queue.shift();
           try {
             var res = await sb.client.rpc("record_care_action", { p_action: act });
+            // 로그아웃·계정 전환 뒤에 도착한 이전 사용자 응답은 버린다 (0/8 화면에 체크가 되살아나지 않게)
+            if (epoch !== careEpoch || !C.loggedIn || C.uid !== uid) break;
             if (res && !res.error && res.data) careAbsorbRow(res.data, true);
             else if (res && res.error) careHandleRpcError(res.error);
-          } catch (err) { careHandleRpcError(err); }
+          } catch (err) {
+            if (epoch !== careEpoch || !C.loggedIn || C.uid !== uid) break;
+            careHandleRpcError(err);
+          }
           careRenderAll();
         }
       } finally {
-        C.rpcBusy = false;
+        if (epoch === careEpoch) C.rpcBusy = false;
       }
     })();
     return careDrainPromise;
@@ -11712,10 +11772,12 @@ applyLanguage();
   function careVerifyAllRecorded() {
     var sb = window.EP_SUPABASE;
     if (!sb || sb.available === false || !sb.client || !C.loggedIn || !C.uid) return;
+    var epoch = careEpoch, uid = C.uid;
     (async function () {
       try {
         var today = careKstDate();
-        var res = await sb.client.from("care_progress").select("today_date,today_actions,last_mission_date").eq("user_id", C.uid).maybeSingle();
+        var res = await sb.client.from("care_progress").select("today_date,today_actions,last_mission_date").eq("user_id", uid).maybeSingle();
+        if (epoch !== careEpoch || !C.loggedIn || C.uid !== uid) return;
         if (!res || res.error || !res.data) return;
         if (res.data.today_date !== today || res.data.last_mission_date !== today) return;
         var have = Array.isArray(res.data.today_actions) ? res.data.today_actions : [];
@@ -11877,12 +11939,18 @@ applyLanguage();
     var sb = window.EP_SUPABASE;
     var st = (typeof EP_STATE !== "undefined") ? EP_STATE : null;
     var user = (sb && sb.available !== false && sb.client && st && st.live && st.user) ? st.user : null;
+    careEpoch++;
+    careWinBubbleHide();
+    if (careWinBubbleEl) careWinBubbleEl.textContent = "";
+    careResetMemory();   // 이전 사용자·게스트 체크가 새 상태에 섞이지 않도록 먼저 0으로 비운다
     C.loggedIn = !!user;
     C.uid = user ? user.id : null;
     C.ready = false;
+    C.loading = !!user;
     C.petTarget = carePetTargetFor(careKstDate());
     if (user) {
       C.lbLoading = true;
+      careResetStageIdle();
       careRenderAll();
       careLoadServerProgress(user);
     } else {
@@ -11891,6 +11959,7 @@ applyLanguage();
       C.loading = false;
       C.ready = true;
       careRenderAll();
+      careResetStageIdle();
       if (sb && sb.available !== false && sb.client) careLoadLeaderboard(C.lbScope, true);
       else if (sb) { C.lbError = true; careRenderLeaderboard(); }
     }
@@ -11899,7 +11968,13 @@ applyLanguage();
     var uid = (snap && snap.user && snap.user.id) ? snap.user.id : null;
     var live = !!(snap && snap.live);
     var key = (live ? "L" : "O") + "|" + (uid || "");
-    if (key === careAuthKey && C.ready) return;
+    if (key === careAuthKey && (C.ready || C.loading)) return;
+    var prev = careAuthKey || "";
+    var wasSignedIn = prev.slice(0, 2) === "L|" && prev.length > 2;
+    if (wasSignedIn && !uid) {
+      // 로그아웃: 게스트 로컬 기록(오늘 체크·쓰다듬기 횟수)을 지워 다음 사람이 항상 0/8 을 보게 한다
+      careWipeGuestLocal();
+    }
     careAuthKey = key;
     careBootDone = true;
     if (careBootTimer) { clearTimeout(careBootTimer); careBootTimer = 0; }
