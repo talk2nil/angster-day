@@ -5,7 +5,8 @@
 <body>
 <iframe id="fr" title="390px preview"></iframe>
 <div id="ctl">
-  <button id="holdBtn" type="button">hold-stage 1500ms</button>
+  <button id="holdBtn" type="button">hold-stage 2600ms (1.2s delay)</button>
+  <button id="resetBtn" type="button">reset-guest</button>
   <pre id="ctlOut"></pre>
 </div>
 <script>
@@ -27,20 +28,30 @@
     } catch (e) { document.title = 'HARNESS-ERR ' + e.message; }
     setTimeout(function () { document.title = 'READY-390'; }, 500);
   });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    try {
+      var w = fr.contentWindow;
+      ['ep_care_guest_v1', 'ep_care_guest_pet_v1', 'ep_care_pet_guest_v1', 'ep_pet_guest_strokes_v1'].forEach(function (k) { w.localStorage.removeItem(k); });
+      w.location.reload();
+      document.getElementById('ctlOut').textContent = 'guest state cleared';
+    } catch (e) { document.getElementById('ctlOut').textContent = 'ERR ' + e.message; }
+  });
   document.getElementById('holdBtn').addEventListener('click', function () {
     var w = fr.contentWindow, d = w.document;
     var st = d.getElementById('careStage');
     var r = st.getBoundingClientRect();
     var x = r.left + r.width * 0.25, y = r.top + r.height * 0.55;
     var out = document.getElementById('ctlOut');
-    try {
-      st.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y }));
-    } catch (e) { out.textContent = 'ERR ' + e.message; return; }
-    out.textContent = 'holding at ' + Math.round(x) + ',' + Math.round(y) + ' top=' + Math.round(r.top);
     setTimeout(function () {
-      w.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: x, clientY: y }));
-      out.textContent += ' released';
-    }, 1500);
+      try {
+        st.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y }));
+      } catch (e) { out.textContent = 'ERR ' + e.message; return; }
+      out.textContent = 'holding at ' + Math.round(x) + ',' + Math.round(y) + ' top=' + Math.round(r.top);
+      setTimeout(function () {
+        w.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: x, clientY: y }));
+        out.textContent += ' released';
+      }, 2600);
+    }, 1200);
   });
 })();
 </script>

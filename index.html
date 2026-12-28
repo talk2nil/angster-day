@@ -2993,6 +2993,11 @@ html[lang="en"] .tab { letter-spacing: 0; }
   .care-timer-row { margin-top: 6px; }
   .care-guest { margin-top: 8px; gap: 6px; }
 }
+/* 📱 폰에서는 게임 무대 좌우에 22px 여백 — 무대 밖 가장자리를 쓰어 올리면 페이지가 부드럽게 스크롤됨
+   (무대 안은 touch-action:none 이라 드래그/쓰다듬기가 끊기지 않음) */
+@media (max-width: 520px) {
+  #petStage, #careStage { width: calc(100% - 44px); margin-left: auto; margin-right: auto; }
+}
 .pet-count.is-done { background: linear-gradient(135deg, #FFE08A, #FFB25C); color: #7A2E00; }
 .pet-count.pulse { animation: careWinPop 0.7s cubic-bezier(.2,1.6,.4,1) 1; }
 
