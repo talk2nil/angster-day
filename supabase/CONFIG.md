@@ -23,11 +23,12 @@
    - RLS: 관리자면 `SELECT` 가능, **owner만 `INSERT`/`DELETE`** (대표 owner 행은 UI에서 해제 불가)
    - 대표 관리자가 `#panel-admin` → "관리자 명단 (N / 5명)"에서 이메일 추가/해제
 8. `public.care_progress` — 돌봐주기 게임 진행 상황 (2026-12-28 설치, `angster-web/supabase/add-care-game.sql`)
-   - 컬럼: `user_id`(PK, auth.users FK) · `points` · `monthly_points` · `points_month`('YYYY-MM') · `streak` · `last_mission_date` · `today_date` · `today_actions`(jsonb 배열: `feed`/`water`/`bath`/`clean`/`pet_head`/`kiss`/`toy`/`sleep` 8종) · `updated_at`
+   - 컬럼: `user_id`(PK, auth.users FK) · `points` · `monthly_points` · `points_month`('YYYY-MM') · `streak` · `last_mission_date` · `today_date` · `today_actions`(jsonb 배열: `feed`/`water`/`bath`/`clean`/`pet_head`/`kiss`/`toy`/`sleep` 8종) · `pet_count_today` · `pet_count_date` · `last_pet_mission_date` · `updated_at`
    - RLS: 본인 행(또는 관리자)만 `SELECT`. **authenticated 에게는 SELECT 권한만 부여** — INSERT/UPDATE 테이블 권한 없음(직접 REST 쓰기 401). 포인트 적립은 아래 RPC로만 가능
    - RPC `public.record_care_action(p_action text)` (security definer, **authenticated 전용**, anon REVOKE): KST(`Asia/Seoul`) 날짜 기준으로 오늘 행동 기록 → 8가지 모두 완료 && 오늘 첫 완료면 `+1점`(하루 최대 1점, 누적 점수는 안 줄어듦, 월 바뀌면 `monthly_points` 리셋, 연속일 `streak` = 어제 완료면 +1 아니면 1). 반환 JSON = `care_progress` 행 + `mission_just_completed`
    - RPC `public.get_care_leaderboard(p_scope text default 'monthly', p_limit integer default 10)` (security definer, **anon + authenticated**): 공개 랭킹. **`user_id`·이메일·실명 미반환**. 반환 `rank, display_name(앵무새 이름/익명 집사), display_name_en(.../Parrot Friend), no_seq, country_code, points, monthly_points, streak(끊겼으면 0으로 계산), is_founder(no_seq 0~9), is_collab_star(collab_requests approved/published 출연), top_badge, badges[]`
      - `'monthly'` = 이번 KST 달 `points_month` 일치 && `monthly_points > 0`, 정렬 `monthly_points desc, streak desc, updated_at asc`; `'all'` = `points > 0`, 정렬 `points desc, streak desc, updated_at asc`; `p_limit` 1~100 (기본 10)
+   - RPC `public.record_pet_strokes(p_delta integer)` (security definer, **authenticated 전용**, anon REVOKE): 쓰다듬기 횟수 배치 기록(`p_delta` 1~250). KST 날짜 기준 `pet_count_date`가 오늘이 아니면 0부터 → `pet_count_today = least(5000, pet_count_today + p_delta)`. `pet_count_today >= 100` && 오늘 `last_pet_mission_date`가 아직 오늘이 아니면 `+1점`(`points`+1, `monthly_points` 월 바뀌면 1부터, `last_pet_mission_date = today`). **하루 최대 1점**(돌봄 미션 +1점과 합쳐 하루 최대 +2점). `streak`는 하루에 한 번만 증가(다른 미션을 이미 오늘 달성했으면 유지, 아니면 가장 최근 달성일 = 어제일 때 +1 아니면 1). 반환 JSON = `care_progress` 행 + `pet_mission_just_completed`
    - 배지 키: `egg`(1) 🥚 · `chick`(3) 🐣 · `feather`(7) 🪶 · `sunflower`(30) 🌻 · `crown`(100) 👑 · `rainbow`(365) 🌈 · 특별 `founder`(NO.001~010) 🛂 · `collab_star`(합동 영상 출연) 🎬
 
 ## RLS 정책 요약 (2026-12-27 갱신)
@@ -56,6 +57,8 @@ grant select on table public.care_progress to authenticated;   -- INSERT/UPDATE 
 grant all on table public.care_progress to service_role;
 revoke all on function public.record_care_action(text) from public, anon, authenticated;
 grant execute on function public.record_care_action(text) to authenticated, service_role;
+revoke all on function public.record_pet_strokes(integer) from public, anon, authenticated;
+grant execute on function public.record_pet_strokes(integer) to authenticated, service_role;
 revoke all on function public.get_care_leaderboard(text, integer) from public, anon, authenticated;
 grant execute on function public.get_care_leaderboard(text, integer) to anon, authenticated, service_role;
 ```

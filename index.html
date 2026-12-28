@@ -2075,7 +2075,8 @@ html[lang="en"] .tab { letter-spacing: 0; }
   transition: transform 0.12s ease, background 0.15s ease;
 }
 .pet-tool:active { transform: scale(0.9); }
-.pet-tool.on { background: #FF9F1C; box-shadow: 0 3px 12px rgba(217, 78, 0, 0.4); }
+.pet-tool.on { background: #e86f2c; box-shadow: 0 3px 12px rgba(217, 78, 0, 0.4); }
+.pet-tool svg { display: block; width: 22px; height: 22px; pointer-events: none; }
 .pet-toast {
   position: absolute;
   left: 50%;
@@ -2150,6 +2151,140 @@ html[lang="en"] .tab { letter-spacing: 0; }
   word-break: keep-all;
 }
 .pet-sound-line.show { display: inline-block; }
+
+/* ===== 🎮 돌봐주기 게임 · 배지 · 랭킹 ===== */
+.care-wrap { display: grid; gap: 10px; margin-top: 12px; min-width: 0; }
+.care-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.care-card.care-mission { background: var(--surface-soft); border-color: rgba(217, 78, 0, 0.18); }
+.care-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.care-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-size: 18px; font-weight: 400; color: var(--accent); }
+.care-points { font-size: 12.5px; font-weight: 800; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.care-tier-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.care-tier-pill { font-size: 11.5px; font-weight: 800; color: #7A2E00; background: linear-gradient(135deg, #FFE08A, #FFC46B); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .care-tier-pill { color: #2A1500; } }
+.care-progress-wrap { flex: 1 1 150px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.care-bar { flex: 1; height: 12px; border-radius: 999px; background: rgba(217, 78, 0, 0.13); overflow: hidden; min-width: 60px; }
+.care-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #FFB02E, #FF7E14 60%, #4CAF6D); transition: width 0.35s cubic-bezier(.3,1.4,.5,1); }
+.care-count { font-size: 11.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+
+.care-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+@media (min-width: 680px) { .care-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; } }
+.care-btn {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 76px; padding: 8px 2px 7px;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 2px 8px rgba(138, 66, 0, 0.07);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
+  min-width: 0;
+  -webkit-user-select: none; user-select: none;
+}
+.care-btn:active { transform: scale(0.94); }
+.care-emoji { font-size: 24px; line-height: 1.1; }
+.care-label { font-family: Jua, Pretendard, sans-serif; font-size: 11px; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; text-align: center; }
+@media (min-width: 680px) { .care-label { font-size: 12.5px; } .care-emoji { font-size: 26px; } }
+.care-check { position: absolute; top: 4px; right: 5px; min-width: 16px; height: 16px; border-radius: 50%; font-size: 11px; font-weight: 900; line-height: 16px; text-align: center; color: #FFFFFF; background: transparent; transition: background 0.15s ease; }
+.care-btn.is-done { background: var(--green-soft); border-color: rgba(34, 84, 61, 0.4); }
+.care-btn.is-done .care-check { background: #2F9E63; }
+.care-btn.is-done .care-emoji { opacity: 0.75; }
+.care-btn.is-next { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 159, 28, 0.45), 0 4px 12px rgba(217, 78, 0, 0.2); animation: careNextPulse 0.95s ease-in-out infinite; }
+@keyframes careNextPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.055); } }
+
+.care-timer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.care-timer-row[hidden] { display: none; }
+.care-timer { font-family: "JetBrains Mono", Pretendard, monospace; font-size: 15px; font-weight: 800; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.care-timer.low { color: #FFFFFF; background: #E0362C; border-color: #E0362C; animation: careTickPulse 0.5s ease-in-out infinite; }
+@keyframes careTickPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.care-order { font-size: 12px; font-weight: 800; color: var(--accent); }
+
+.care-status { margin: 10px 0 0; text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+.care-status.is-win { color: var(--accent); font-family: Jua, Pretendard, sans-serif; font-size: 16px; font-weight: 400; }
+.care-status.is-warn { color: #B23A00; }
+@media (prefers-color-scheme: dark) { .care-status.is-warn { color: #FFB37A; } }
+.care-status.pulse { animation: careWinPop 0.7s cubic-bezier(.2,1.6,.4,1) 1; }
+@keyframes careWinPop { 0% { transform: scale(0.86); } 55% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+.care-retry { margin-top: 10px; }
+.care-retry[hidden] { display: none; }
+.care-guest { margin-top: 10px; display: grid; gap: 8px; }
+.care-guest[hidden] { display: none; }
+.care-guest-note { margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+.care-login-btn { min-height: 42px; font-size: 13px; }
+
+/* 접었다 펴는 게임 규칙 & 배지 안내 */
+.care-rules { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+.care-rules summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px; cursor: pointer; font-family: Jua, Pretendard, sans-serif; font-size: 16px; color: var(--ink); list-style: none; }
+.care-rules summary::-webkit-details-marker { display: none; }
+.care-rules-arrow { font-size: 13px; color: var(--muted); transition: transform 0.2s ease; }
+.care-rules[open] .care-rules-arrow { transform: rotate(180deg); }
+.care-rules-body { padding: 2px 16px 16px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--ink); line-height: 1.55; }
+.care-rule-sec { margin-top: 12px; }
+.care-rule-sec h4 { margin: 0 0 4px; font-family: Jua, Pretendard, sans-serif; font-size: 14.5px; font-weight: 400; color: var(--accent); }
+.care-rule-sec p { margin: 0; color: var(--ink); word-break: keep-all; }
+.care-rule-sec strong { color: var(--accent); }
+.care-rule-table { display: grid; gap: 5px; margin-top: 6px; }
+.care-rule-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--surface-soft); font-size: 12.5px; font-weight: 700; flex-wrap: wrap; }
+.care-badge-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.care-badge-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--surface-soft); border: 1px solid rgba(217, 78, 0, 0.16); font-size: 12px; font-weight: 800; }
+.care-badge-chip.special { background: rgba(35, 58, 94, 0.08); border-color: rgba(35, 58, 94, 0.22); }
+@media (prefers-color-scheme: dark) { .care-badge-chip.special { background: rgba(107, 142, 194, 0.14); border-color: rgba(107, 142, 194, 0.3); } }
+.care-rule-list { margin: 4px 0 0; padding-left: 18px; }
+.care-rule-list li { margin-bottom: 4px; word-break: keep-all; }
+
+/* 실시간 TOP 10 랭킹 */
+.care-lb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.care-lb-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--line); }
+.care-lb-tab { border: 0; background: transparent; border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 800; font-family: inherit; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.care-lb-tab.is-active { background: var(--accent); color: #FFFFFF; box-shadow: 0 3px 10px rgba(217, 78, 0, 0.3); }
+.care-lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.care-lb-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
+.care-lb-row.top-1 { background: linear-gradient(135deg, rgba(255, 224, 138, 0.55), rgba(255, 237, 213, 0.6)); border-color: rgba(217, 138, 0, 0.4); }
+.care-lb-row.top-2 { background: linear-gradient(135deg, rgba(226, 232, 240, 0.75), rgba(248, 250, 252, 0.6)); border-color: rgba(100, 116, 139, 0.3); }
+.care-lb-row.top-3 { background: linear-gradient(135deg, rgba(255, 214, 186, 0.6), rgba(255, 241, 230, 0.6)); border-color: rgba(180, 110, 60, 0.3); }
+@media (prefers-color-scheme: dark) {
+  .care-lb-row.top-1 { background: rgba(245, 179, 1, 0.16); }
+  .care-lb-row.top-2 { background: rgba(148, 163, 184, 0.16); }
+  .care-lb-row.top-3 { background: rgba(194, 121, 62, 0.18); }
+}
+.care-lb-rank { width: 24px; height: 24px; border-radius: 50%; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 12px; font-weight: 800; color: var(--accent); border: 1px solid var(--line); }
+.care-lb-row.top-1 .care-lb-rank { background: #F5B301; color: #FFFFFF; border-color: #F5B301; }
+.care-lb-row.top-2 .care-lb-rank { background: #94A3B8; color: #FFFFFF; border-color: #94A3B8; }
+.care-lb-row.top-3 .care-lb-rank { background: #C2793E; color: #FFFFFF; border-color: #C2793E; }
+.care-lb-name { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.care-lb-nm { font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.care-lb-badges { font-size: 13px; white-space: nowrap; }
+.care-lb-pts { font-weight: 800; color: var(--accent); white-space: nowrap; font-size: 12.5px; }
+.care-lb-streak { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; min-width: 34px; text-align: right; }
+.care-lb-empty { margin: 4px 0 2px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+.care-lb-empty[hidden] { display: none; }
+
+/* 패스포트 카드 배지 pill */
+.passport-pill-wrap { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+.passport-care-pill { display: inline-flex; align-items: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 159, 28, 0.18); border: 1px solid rgba(217, 78, 0, 0.3); font-size: 12px; line-height: 1.1; white-space: nowrap; }
+.passport-care-pill[hidden] { display: none; }
+
+/* ✋ 쓰다듬기 500회 미션 */
+.pet-mission { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 14px; box-shadow: var(--shadow); display: grid; gap: 6px; }
+.pet-mission-label { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.pet-mission-label.is-win { color: var(--accent); font-family: Jua, Pretendard, sans-serif; font-size: 15px; font-weight: 400; }
+.pet-mission-label.pulse { animation: careWinPop 0.7s cubic-bezier(.2,1.6,.4,1) 1; }
+.pet-mission-bar { height: 10px; border-radius: 999px; background: rgba(217, 78, 0, 0.13); overflow: hidden; }
+.pet-mission-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #FFD23F, #FF9F1C 55%, #FF6B4A); transition: width 0.3s ease; }
+.pet-mission-fill.is-win { background: linear-gradient(90deg, #FFB02E, #4CAF6D); }
+.pet-dance-state { font-size: 12.5px; font-weight: 800; color: var(--accent); }
+.pet-dance-state[hidden] { display: none; }
 
 </style>
 </head>
@@ -2526,6 +2661,114 @@ html[lang="en"] .tab { letter-spacing: 0; }
         <p class="pet-sound-line" id="petSoundLine"><span id="petSoundText">🔊 썬코뉴어 소리: 밝은 삐익!</span></p>
       </div>
     </div>
+
+    <!-- ================= 🎮 돌봐주기 게임 · 배지 · 랭킹 ================= -->
+    <div class="care-wrap" id="careGame">
+      <div class="pet-mission" id="petMission">
+        <span class="pet-mission-label" id="petMissionLabel">🤲 쓰다듬기 미션 0 / 100 (+1점)</span>
+        <span class="pet-dance-state" id="petDanceState" data-i18n="care_pet_dance" hidden>🎉 신나서 통통 춤춰요! (+1점)</span>
+        <div class="pet-mission-bar" id="petMissionBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pet-mission-fill" id="petMissionFill"></div></div>
+      </div>
+      <section class="care-card care-mission" id="careMission" aria-labelledby="careMissionTitle">
+        <div class="care-head">
+          <h3 class="care-title" id="careMissionTitle" data-i18n="care_title">🌞 오늘의 돌봄 미션</h3>
+          <span class="care-points" id="carePoints">⭐ 0점</span>
+        </div>
+        <div class="care-tier-row">
+          <span class="care-tier-pill" id="careTierPill" data-i18n="care_tier_0">🥚 입문 · 시간 제한 없음</span>
+          <div class="care-progress-wrap">
+            <div class="care-bar" id="careBar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div class="care-bar-fill" id="careBarFill"></div></div>
+            <span class="care-count" id="careCount">오늘의 미션 0 / 8</span>
+          </div>
+        </div>
+
+        <div class="care-grid" id="careGrid" role="group" aria-label="돌봄 행동 8가지" data-i18n-aria-label="care_grid_label">
+          <button type="button" class="care-btn" data-care="feed" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">🌻</span><span class="care-label" data-i18n="care_a_feed">밥 주기</span></button>
+          <button type="button" class="care-btn" data-care="water" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">💧</span><span class="care-label" data-i18n="care_a_water">물 갈기</span></button>
+          <button type="button" class="care-btn" data-care="bath" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">💦</span><span class="care-label" data-i18n="care_a_bath">목욕</span></button>
+          <button type="button" class="care-btn" data-care="clean" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">💩</span><span class="care-label" data-i18n="care_a_clean">똥 치우기</span></button>
+          <button type="button" class="care-btn" data-care="pet_head" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">🤲</span><span class="care-label" data-i18n="care_a_pet_head">머리 쓰다듬기</span></button>
+          <button type="button" class="care-btn" data-care="kiss" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">😘</span><span class="care-label" data-i18n="care_a_kiss">뽀뽀하기</span></button>
+          <button type="button" class="care-btn" data-care="toy" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">🧸</span><span class="care-label" data-i18n="care_a_toy">장난감</span></button>
+          <button type="button" class="care-btn" data-care="sleep" aria-pressed="false"><span class="care-check" aria-hidden="true"></span><span class="care-emoji" aria-hidden="true">🌙</span><span class="care-label" data-i18n="care_a_sleep">재우기</span></button>
+        </div>
+
+        <div class="care-timer-row" id="careTimerRow" hidden>
+          <span class="care-timer" id="careTimer">⏱ 60.0초</span>
+          <span class="care-order" id="careOrder"></span>
+        </div>
+
+        <p class="care-status" id="careStatus" aria-live="polite">8가지 돌봄을 모두 마치면 +1점!</p>
+
+        <button type="button" class="btn-full care-retry" id="careRetryBtn" hidden data-i18n="care_retry_btn">다시 도전하기</button>
+
+        <div class="care-guest" id="careGuestBox" hidden>
+          <p class="care-guest-note" data-i18n="care_guest_note">로그인하면 포인트가 계정에 저장돼 폰·PC 어디서든 이어져요!</p>
+          <button type="button" class="btn-outline care-login-btn" id="careLoginBtn" data-i18n="care_login_btn">로그인하고 포인트 저장하기</button>
+        </div>
+      </section>
+
+      <details class="care-rules" id="careRules">
+        <summary><span data-i18n="care_rules_title">📖 게임 규칙 &amp; 배지 안내</span><span class="care-rules-arrow" aria-hidden="true">▾</span></summary>
+        <div class="care-rules-body">
+          <section class="care-rule-sec">
+            <h4 data-i18n="care_rule1_h">1. 쓰다듬기 자유 놀이</h4>
+            <p data-i18n="care_rule1_p">위의 앵무새 무대에서 머리·볼·배·날개를 살살 쓰다듬고, 재주 칩으로 기지개·한 발 들기·고개 갸웃·부르르 털기를 시켜 보세요. 쓰다듬기는 점수와 상관없이 언제든 자유롭게 즐길 수 있어요!</p>
+          </section>
+          <section class="care-rule-sec">
+            <h4 data-i18n="care_rule2_h">2. 하루 8가지 돌봄 미션 → 매일 +1점</h4>
+            <p data-i18n="care_rule2_p">밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+1점</strong>을 받아요. KST 자정 기준 하루 1점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요.</p>
+          </section>
+          <section class="care-rule-sec">
+            <h4 data-i18n="care_pet_rule_h">✋ 쓰다듬기 100회 미션 → 매일 +1점</h4>
+            <p data-i18n="care_pet_rule_p">위 무대에서 앵무새를 100번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.</p>
+          </section>
+          <section class="care-rule-sec">
+            <h4 data-i18n="care_rule3_h">3. 포인트별 난이도</h4>
+            <div class="care-rule-table">
+              <div class="care-rule-row"><span data-i18n="care_tier_0_name">🥚 입문 (0~2점)</span><span data-i18n="care_tier_0_desc">시간 제한 없음 · 자유 순서</span></div>
+              <div class="care-rule-row"><span data-i18n="care_tier_1_name">🐣 초급 (3~6점)</span><span data-i18n="care_tier_1_desc">60초 · 자유 순서</span></div>
+              <div class="care-rule-row"><span data-i18n="care_tier_2_name">🪶 중급 (7~29점)</span><span data-i18n="care_tier_2_desc">40초 · 랜덤 순서 힌트</span></div>
+              <div class="care-rule-row"><span data-i18n="care_tier_3_name">🌻 고수 (30점+)</span><span data-i18n="care_tier_3_desc">25초 · 랜덤 순서 힌트</span></div>
+            </div>
+            <p data-i18n="care_tier_note">시간이 다 돼도 점수는 그대로예요. ‘다시 도전하기’로 언제든 다시 해 볼 수 있어요!</p>
+          </section>
+          <section class="care-rule-sec">
+            <h4 data-i18n="care_rule4_h">4. 배지 8종</h4>
+            <div class="care-badge-grid">
+              <span class="care-badge-chip" data-i18n="care_badge_egg">🥚 1점 · 알에서 콕!</span>
+              <span class="care-badge-chip" data-i18n="care_badge_chick">🐣 3점 · 삐약이 집사</span>
+              <span class="care-badge-chip" data-i18n="care_badge_feather">🪶 7점 · 깃털 친구</span>
+              <span class="care-badge-chip" data-i18n="care_badge_sunflower">🌻 30점 · 해씨 마스터</span>
+              <span class="care-badge-chip" data-i18n="care_badge_crown">👑 100점 · 황금 횃대</span>
+              <span class="care-badge-chip" data-i18n="care_badge_rainbow">🌈 365점 · 올스타 집사</span>
+              <span class="care-badge-chip special" data-i18n="care_badge_founder">🛂 1세대 파운더 (NO. 001~010)</span>
+              <span class="care-badge-chip special" data-i18n="care_badge_collab_star">🎬 스타 데뷔 · 합동 영상 출연</span>
+            </div>
+          </section>
+          <section class="care-rule-sec">
+            <h4 data-i18n="care_rule5_h">5. 랭킹 규칙</h4>
+            <ul class="care-rule-list">
+              <li data-i18n="care_rule5_li1"><strong>이달의 TOP 10</strong> — 매달 1일(KST) 0부터 다시 시작해요.</li>
+              <li data-i18n="care_rule5_li2"><strong>전체 누적 TOP 10</strong> — 지금까지 모은 포인트 순위예요.</li>
+              <li data-i18n="care_rule5_li3">실명·이메일은 절대 보이지 않고, <strong>앵무새 이름</strong>만 공개돼요. (패스포트가 없으면 ‘익명 집사’)</li>
+            </ul>
+          </section>
+        </div>
+      </details>
+
+      <section class="care-card care-lb" id="careLeaderboard" aria-labelledby="careLbTitle">
+        <div class="care-lb-head">
+          <h3 class="care-title" id="careLbTitle" data-i18n="care_lb_title">🏆 TOP 10 랭킹</h3>
+          <div class="care-lb-tabs" role="tablist" aria-label="랭킹 종류" data-i18n-aria-label="care_lb_tabs_label">
+            <button type="button" class="care-lb-tab is-active" role="tab" aria-selected="true" data-scope="monthly" data-i18n="care_lb_monthly">이달의 TOP 10</button>
+            <button type="button" class="care-lb-tab" role="tab" aria-selected="false" data-scope="all" data-i18n="care_lb_all">전체 누적 TOP 10</button>
+          </div>
+        </div>
+        <ol class="care-lb-list" id="careLbList"></ol>
+        <p class="care-lb-empty" id="careLbEmpty">랭킹을 불러오는 중…</p>
+      </section>
+    </div>
   </section>
 
   <section class="panel" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
@@ -2568,7 +2811,10 @@ html[lang="en"] .tab { letter-spacing: 0; }
               <span class="passport-label">PARROT PASSPORT</span>
               <span class="passport-ko" id="no001Subtitle" data-i18n="no001_subtitle">앵무새 패스포트</span>
             </div>
-            <span class="passport-no">NO. 001</span>
+            <span class="passport-pill-wrap">
+              <span class="passport-no">NO. 001</span>
+              <span class="passport-care-pill" id="no001CarePill" hidden></span>
+            </span>
           </header>
           <div class="passport-body">
             <img class="passport-photo" id="no001Photo" src="images/passport-angster-001.jpg" style="object-position: center 18%;" alt="NO. 001 앵스터 패스포트 사진" data-i18n-alt="no001_alt">
@@ -3356,7 +3602,7 @@ const EP_I18N = {
   pet_mood_2: { ko: "행복해요!", en: "So happy!" },
   pet_mood_3: { ko: "녹아내려요 🧡", en: "Melted with joy 🧡" },
   pet_count: { ko: "쓰다듬은 횟수 {0}번", en: "{0} strokes" },
-  pet_sound_on: { ko: "소리 켜짐 — 탭하여 끄기", en: "Sound on — tap to mute" },
+  pet_sound_on: { ko: "소리 끄기", en: "Turn sound off" },
   pet_sound_off: { ko: "소리 켜기", en: "Turn sound on" },
   pet_bg_label: { ko: "배경 바꾸기", en: "Change backdrop" },
   pet_share_label: { ko: "이 앵무새 링크 공유", en: "Share this parrot link" },
@@ -3391,6 +3637,82 @@ const EP_I18N = {
   pet_act_foot: { ko: "한 발 들기", en: "One-foot" },
   pet_act_tilt: { ko: "고개 갸웃", en: "Head tilt" },
   pet_act_ruffle: { ko: "부르르 털기", en: "Ruffle!" },
+  /* 🎮 돌봐주기 게임 · 배지 · 랭킹 */
+  care_title: { ko: "🌞 오늘의 돌봄 미션", en: "🌞 Today's Care Mission" },
+  care_grid_label: { ko: "돌봄 행동 8가지", en: "8 daily care actions" },
+  care_a_feed: { ko: "밥 주기", en: "Feed" },
+  care_a_water: { ko: "물 갈기", en: "Water" },
+  care_a_bath: { ko: "목욕", en: "Bath" },
+  care_a_clean: { ko: "똥 치우기", en: "Clean" },
+  care_a_pet_head: { ko: "머리 쓰다듬기", en: "Pet head" },
+  care_a_kiss: { ko: "뽀뽀하기", en: "Kiss" },
+  care_a_toy: { ko: "장난감", en: "Toy" },
+  care_a_sleep: { ko: "재우기", en: "Sleep" },
+  care_tier_0: { ko: "🥚 입문 · 시간 제한 없음", en: "🥚 Beginner · No time limit" },
+  care_tier_1: { ko: "🐣 초급 · 60초", en: "🐣 Easy · 60 seconds" },
+  care_tier_2: { ko: "🪶 중급 · 40초 · 랜덤 순서", en: "🪶 Normal · 40 seconds · Random order" },
+  care_tier_3: { ko: "🌻 고수 · 25초 · 랜덤 순서", en: "🌻 Master · 25 seconds · Random order" },
+  care_free_order: { ko: "자유 순서로 완성해 보세요!", en: "Complete them in any order!" },
+  care_start_hint: { ko: "8가지 돌봄을 모두 마치면 +1점!", en: "Finish all 8 care tasks to earn +1 point!" },
+  care_progress_hint: { ko: "잘하고 있어요! 남은 돌봄 {0}가지", en: "Nice going! {0} care task(s) left" },
+  care_saving: { ko: "✨ 모두 완료! 점수를 저장하고 있어요…", en: "✨ All done! Saving your point…" },
+  care_win: { ko: "🎉 오늘의 미션 성공! +1점!", en: "🎉 Today's mission complete! +1 point!" },
+  care_expired: { ko: "⏰ 시간이 다 됐어요! 점수는 그대로예요. 다시 도전해 볼까요?", en: "⏰ Time's up! Your points are safe. Ready to try again?" },
+  care_retry_btn: { ko: "다시 도전하기", en: "Try Again" },
+  care_retry_toast: { ko: "타이머를 다시 시작했어요! 화이팅!", en: "Timer restarted — you've got this!" },
+  care_time_up_toast: { ko: "시간이 다 됐어요! ‘다시 도전하기’를 눌러 주세요", en: "Time's up! Tap Try Again to continue" },
+  care_already_done_today: { ko: "오늘의 미션은 이미 성공했어요! 내일 또 만나요 🎉", en: "Today's mission is already complete — see you tomorrow! 🎉" },
+  care_guest_note: { ko: "로그인하면 포인트가 계정에 저장돼 폰·PC 어디서든 이어져요!", en: "Sign in and your points are saved to your account — pick up where you left off on any phone or PC!" },
+  care_login_btn: { ko: "로그인하고 포인트 저장하기", en: "Sign in to save my points" },
+  care_login_prompt: { ko: "로그인하면 돌봐주기 포인트가 계정에 저장돼 폰·PC 어디서든 이어져요!", en: "Sign in to save your care points to your account and continue on any phone or PC!" },
+  care_rules_title: { ko: "📖 게임 규칙 & 배지 안내", en: "📖 How to Play & Badges" },
+  care_rule1_h: { ko: "1. 쓰다듬기 자유 놀이", en: "1. Petting (free play)" },
+  care_rule1_p: { ko: "위의 앵무새 무대에서 머리·볼·배·날개를 살살 쓰다듬고, 재주 칩으로 기지개·한 발 들기·고개 갸웃·부르르 털기를 시켜 보세요. 쓰다듬기는 점수와 상관없이 언제든 자유롭게 즐길 수 있어요!", en: "On the stage above, stroke the parrot's head, cheeks, belly and wings, or tap the trick chips to stretch, stand on one foot, tilt its head or ruffle its feathers. Petting is always free and doesn't affect your points!" },
+  care_rule2_h: { ko: "2. 하루 8가지 돌봄 미션 → 매일 +1점", en: "2. 8 daily care tasks → +1 point a day" },
+  care_rule2_p: { ko: "밥 주기·물 갈기·목욕·똥 치우기·머리 쓰다듬기·뽀뽀하기·장난감·재우기 8가지를 모두 마치면 <strong>+1점</strong>을 받아요. KST 자정 기준 하루 1점이고, 시간 안에 못 하거나 하루를 거른 날이 있어도 <strong>점수는 절대 줄지 않아요</strong>. 로그인하면 서버에 저장돼 폰·PC 어디서든 이어져요.", en: "Complete all 8 — Feed, Water, Bath, Clean, Pet head, Kiss, Toy, Sleep — to earn <strong>+1 point</strong>. One point per day (KST midnight), and <strong>your points never go down</strong> if you run out of time or skip a day. Sign in and your points are saved on the server so you can continue on any phone or PC." },
+  care_rule3_h: { ko: "3. 포인트별 난이도", en: "3. Difficulty by points" },
+  care_tier_0_name: { ko: "🥚 입문 (0~2점)", en: "🥚 Beginner (0–2 pts)" },
+  care_tier_0_desc: { ko: "시간 제한 없음 · 자유 순서", en: "No time limit · Any order" },
+  care_tier_1_name: { ko: "🐣 초급 (3~6점)", en: "🐣 Easy (3–6 pts)" },
+  care_tier_1_desc: { ko: "60초 · 자유 순서", en: "60 sec · Any order" },
+  care_tier_2_name: { ko: "🪶 중급 (7~29점)", en: "🪶 Normal (7–29 pts)" },
+  care_tier_2_desc: { ko: "40초 · 랜덤 순서 힌트", en: "40 sec · Random order hint" },
+  care_tier_3_name: { ko: "🌻 고수 (30점+)", en: "🌻 Master (30+ pts)" },
+  care_tier_3_desc: { ko: "25초 · 랜덤 순서 힌트", en: "25 sec · Random order hint" },
+  care_tier_note: { ko: "시간이 다 돼도 점수는 그대로예요. ‘다시 도전하기’로 언제든 다시 해 볼 수 있어요!", en: "Even if time runs out, your points stay safe. Tap ‘Try Again’ whenever you are ready!" },
+  care_rule4_h: { ko: "4. 배지 8종", en: "4. 8 Badges" },
+  care_badge_egg: { ko: "🥚 1점 · 알에서 콕!", en: "🥚 1 pt · Out of the Egg!" },
+  care_badge_chick: { ko: "🐣 3점 · 삐약이 집사", en: "🐣 3 pts · Chick Caretaker" },
+  care_badge_feather: { ko: "🪶 7점 · 깃털 친구", en: "🪶 7 pts · Feather Friend" },
+  care_badge_sunflower: { ko: "🌻 30점 · 해씨 마스터", en: "🌻 30 pts · Sunflower Seed Master" },
+  care_badge_crown: { ko: "👑 100점 · 황금 횃대", en: "👑 100 pts · Golden Perch" },
+  care_badge_rainbow: { ko: "🌈 365점 · 올스타 집사", en: "🌈 365 pts · All-Star Keeper" },
+  care_badge_founder: { ko: "🛂 1세대 파운더 (NO. 001~010)", en: "🛂 Founding Keeper (No. 001–010)" },
+  care_badge_collab_star: { ko: "🎬 스타 데뷔 · 합동 영상 출연", en: "🎬 Video Star · Collab video" },
+  care_bname_egg: { ko: "알에서 콕!", en: "Out of the Egg!" },
+  care_bname_chick: { ko: "삐약이 집사", en: "Chick Caretaker" },
+  care_bname_feather: { ko: "깃털 친구", en: "Feather Friend" },
+  care_bname_sunflower: { ko: "해씨 마스터", en: "Sunflower Seed Master" },
+  care_bname_crown: { ko: "황금 횃대", en: "Golden Perch" },
+  care_bname_rainbow: { ko: "올스타 집사", en: "All-Star Keeper" },
+  care_bname_founder: { ko: "1세대 파운더", en: "Founding Keeper" },
+  care_bname_collab_star: { ko: "스타 데뷔", en: "Video Star" },
+  care_rule5_h: { ko: "5. 랭킹 규칙", en: "5. Ranking rules" },
+  care_rule5_li1: { ko: "<strong>이달의 TOP 10</strong> — 매달 1일(KST) 0부터 다시 시작해요.", en: "<strong>Monthly TOP 10</strong> — resets to 0 on the 1st of every month (KST)." },
+  care_rule5_li2: { ko: "<strong>전체 누적 TOP 10</strong> — 지금까지 모은 포인트 순위예요.", en: "<strong>All-Time TOP 10</strong> — ranked by every point ever earned." },
+  care_rule5_li3: { ko: "실명·이메일은 절대 보이지 않고, <strong>앵무새 이름</strong>만 공개돼요. (패스포트가 없으면 ‘익명 집사’)", en: "Real names and emails are never shown — only the <strong>parrot's name</strong>. (No passport yet? You appear as ‘Parrot Friend’.)" },
+  care_lb_title: { ko: "🏆 TOP 10 랭킹", en: "🏆 TOP 10 Leaderboard" },
+  care_lb_tabs_label: { ko: "랭킹 종류", en: "Leaderboard type" },
+  care_lb_monthly: { ko: "이달의 TOP 10", en: "Monthly TOP 10" },
+  care_lb_all: { ko: "전체 누적 TOP 10", en: "All-Time TOP 10" },
+  care_lb_loading: { ko: "랭킹을 불러오는 중…", en: "Loading the leaderboard…" },
+  care_lb_empty: { ko: "아직 첫 번째 집사가 없어요! 오늘 미션을 성공하고 1등을 차지해 보세요 🌻", en: "No keepers on the board yet — finish today's mission and take first place! 🌻" },
+  care_lb_error: { ko: "랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", en: "Couldn't load the leaderboard. Please try again in a moment." },
+  care_pet_progress: { ko: "🤲 쓰다듬기 미션 {0} / 100 (+1점)", en: "🤲 Pet mission {0} / 100 (+1 pt)" },
+  care_pet_win: { ko: "🎉 쓰다듬기 미션 성공! +1점!", en: "🎉 Pet mission complete! +1 point!" },
+  care_pet_dance: { ko: "🎉 신나서 통통 춤춰요! (+1점)", en: "🎉 Happy dance! (+1 pt)" },
+  care_pet_rule_h: { ko: "✋ 쓰다듬기 100회 미션 → 매일 +1점", en: "✋ Pet 100-Stroke Mission → +1 point a day" },
+  care_pet_rule_p: { ko: "위 무대에서 앵무새를 100번 쓰다듬으면 <strong>+1점</strong>을 더 받아요! (KST 자정 기준 하루 1점, 로그인하면 서버에 저장) 돌봄 8가지 +1점과 합쳐 하루 최대 <strong>+2점</strong>까지 모을 수 있어요.", en: "Stroke the parrot 100 times on the stage above to earn <strong>+1 more point</strong>! (Once per KST day, saved on the server when signed in.) Together with the 8-task care mission, you can collect up to <strong>+2 points a day</strong>." },
 };
 
 let passportLang = siteLang;
@@ -5526,7 +5848,8 @@ function renderPassports() {
       '      <span class="passport-label">PARROT PASSPORT</span>' +
       '      <span class="passport-ko">' + (isRejected ? T("passport_sub_rejected") : isPending ? T("passport_sub_pending") : T("no001_subtitle")) + '</span>' +
       '    </div>' +
-      '    <span class="passport-no">' + escapeHtml(p.noLabel) + '</span>' +
+      '    <span class="passport-pill-wrap"><span class="passport-no">' + escapeHtml(p.noLabel) + '</span>' +
+          ((isPending || isRejected || !window.EP_CARE_PILL) ? '' : window.EP_CARE_PILL(p.num)) + '</span>' +
       '  </header>' +
       '  <div class="passport-body">' +
       '    <img class="passport-photo" src="' + escapeHtml(p.img) + '" alt="' + escapeHtml(p.noLabel + " " + p.name) + '">' +
@@ -7265,6 +7588,7 @@ applyLanguage();
     sound: false,
     t: 0,
     happiness: 0,
+    blush: 0, dim: 0,
     puff: 0, puffV: 0,
     lean: 0, leanV: 0,
     wing: 0, wingV: 0,
@@ -7288,7 +7612,7 @@ applyLanguage();
     // smoothed animation rig values
     A: {
       tilt: 0, headDy: 0, wingLift: 0, wingStretch: 0, tailFan: 0,
-      footL: 0, footR: 0, legOutL: 0, legOutR: 0, puffExtra: 0, crestExtra: 0, shake: 0, scaleX: 1, scaleY: 1, bob: 0
+      footL: 0, footR: 0, legOutL: 0, legOutR: 0, puffExtra: 0, crestExtra: 0, shake: 0, scaleX: 1, scaleY: 1, bob: 0, hop: 0
     }
   };
   var action = null;   // current gesture { type, t, dur, ... }
@@ -7988,7 +8312,7 @@ applyLanguage();
   }
 
   function drawCheeks(sp) {
-    var a = Math.min(0.95, sp.cheekA + Math.max(0, S.puff) * 0.28 + S.happiness * 0.002 + S.A.crestExtra * 0.12);
+    var a = Math.min(0.95, sp.cheekA + Math.max(0, S.puff) * 0.28 + S.happiness * 0.002 + S.A.crestExtra * 0.12 + (S.blush || 0) * 0.45);
     [-1, 1].forEach(function (side) {
       var cx = side * 42, cy = -182;
       ctx.save();
@@ -8201,10 +8525,12 @@ applyLanguage();
     ctx.translate(BASE_X + shX, BASE_Y + shY);
     ctx.rotate(shRot);
 
+    var hopY = A.hop || 0;
     ctx.save();
     ctx.fillStyle = "rgba(60,30,10,0.10)";
-    ctx.beginPath(); ctx.ellipse(0, 64, 116, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 64 + hopY, 116 - hopY * 0.25, 11, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    ctx.translate(0, -hopY);
 
     drawTail(sp);
     drawStand();
@@ -8263,6 +8589,35 @@ applyLanguage();
         ctx.strokeStyle = "rgba(255,255,255,0.7)";
         ctx.lineWidth = 0.9;
         ctx.beginPath(); ctx.moveTo(0, -sc * 0.8); ctx.lineTo(0, sc * 0.9); ctx.stroke();
+      } else if (p.type === "seed") {
+        // sunflower seed: dark shell with pale stripe
+        ctx.fillStyle = "#3B2A20";
+        ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.62, sc * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.78)";
+        ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.18, sc * 0.84, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === "drop") {
+        ctx.fillStyle = p.color || "#5DB8FF";
+        ctx.beginPath();
+        ctx.moveTo(0, -sc * 1.25);
+        ctx.bezierCurveTo(sc * 0.85, -sc * 0.15, sc * 0.82, sc * 0.55, 0, sc * 0.95);
+        ctx.bezierCurveTo(-sc * 0.82, sc * 0.55, -sc * 0.85, -sc * 0.15, 0, -sc * 1.25);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.beginPath(); ctx.ellipse(-sc * 0.26, -sc * 0.05, sc * 0.18, sc * 0.34, 0.3, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === "mist") {
+        ctx.fillStyle = "rgba(214,240,255," + (0.28 + 0.4 * rem).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(0, 0, sc, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === "emoji") {
+        ctx.font = Math.round(sc * 2.2) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = p.color || "#FF5C8A";
+        ctx.fillText(p.text, 0, 0);
+      } else if (p.type === "zzz") {
+        ctx.font = "800 " + Math.round(sc * 3.2) + "px Jua, Pretendard, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = p.color || "#FFFFFF";
+        ctx.strokeStyle = "rgba(40,60,120,0.45)"; ctx.lineWidth = 2.5;
+        ctx.strokeText(p.text, 0, 0); ctx.fillText(p.text, 0, 0);
       }
       ctx.restore();
     }
@@ -8275,6 +8630,24 @@ applyLanguage();
       ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = 2.4 * (1 - rp * 0.6);
       ctx.beginPath(); ctx.arc(r.x, r.y, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    if (CF && CF.toy) {
+      var ty = CF.toy;
+      ctx.save();
+      ctx.fillStyle = "rgba(60,30,10,0.16)";
+      ctx.beginPath(); ctx.ellipse(ty.x, BASE_Y + 6, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(ty.x, ty.y);
+      ctx.rotate(ty.x * 0.05);
+      var tg = ctx.createRadialGradient(-4, -5, 1, 0, 0, ty.r + 2);
+      tg.addColorStop(0, "#FF8F8F"); tg.addColorStop(0.6, "#FF4D5E"); tg.addColorStop(1, "#C9263A");
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.arc(0, 0, ty.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.beginPath(); ctx.ellipse(-4, -4.5, 3.2, 2.2, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#FFD23F"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, ty.r * 0.72, 0.3, 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, ty.r * 0.72, 3.44, 4.64); ctx.stroke();
       ctx.restore();
     }
   }
@@ -8478,6 +8851,7 @@ applyLanguage();
     // eyes
     var eyeT = ((S.stroking && S.onBird) || S.happyHold > 0) ? 1 : 0;
     if (action && (action.type === "tilt" || action.type === "wingstretch")) eyeT = 0.0;
+    if (CF && (CF.kind === "pet_head" || CF.kind === "kiss" || CF.kind === "sleep")) eyeT = 1;
     S.eyeClose += (eyeT - S.eyeClose) * Math.min(1, dt * 13);
 
     // blink
@@ -8518,6 +8892,9 @@ applyLanguage();
     A.scaleX += (Tt.scaleX - A.scaleX) * slow;
     A.scaleY += (Tt.scaleY - A.scaleY) * slow;
     A.shake = Tt.shake;
+
+    // 🎮 돌봄 행동 연출 (feed·water·bath·clean·pet_head·kiss·toy·sleep·dance)
+    careFxStep(dt);
 
     // crest
     var crestT = clamp(0.10 + S.happiness / 100 * 0.52 + Math.max(0, S.puff) * 0.36 + A.crestExtra * 0.55, 0, 1.15);
@@ -8582,6 +8959,8 @@ applyLanguage();
         if (f.y > SH + 6) { f.y = -6; f.x = Math.random() * (SW + 20) - 10; }
       }
     }
+
+    careTick(dt);
   }
 
   function render() {
@@ -8590,6 +8969,10 @@ applyLanguage();
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
     if (S.theme === "night") drawSnow();
     drawBird();
+    if (S.dim > 0.01) {
+      ctx.fillStyle = "rgba(12,16,46," + Math.min(0.72, S.dim).toFixed(3) + ")";
+      ctx.fillRect(-600, -600, SW + 1200, SH + 1200);
+    }
     drawFx();
   }
 
@@ -8756,12 +9139,15 @@ applyLanguage();
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1500);
   }
+  var SOUND_SVG_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.9L12 5.1v13.8l-5.1-4.1H3z" fill="#3a2e22" stroke="#3a2e22" stroke-width="2.3" stroke-linejoin="round"/><path d="M15.2 9l5.8 6M21 9l-5.8 6" fill="none" stroke="#d9483b" stroke-width="2.3" stroke-linecap="round"/></svg>';
+  var SOUND_SVG_ON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.2h3.9L12 5.1v13.8l-5.1-4.1H3z" fill="#ffffff" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/><path d="M14.4 8.6a5.2 5.2 0 010 6.8" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/><path d="M17.6 5.9a8.8 8.8 0 010 12.2" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/></svg>';
   function updateSoundUI() {
     if (soundBtn) {
-      soundBtn.textContent = S.sound ? "🔊" : "🔇";
+      soundBtn.innerHTML = S.sound ? SOUND_SVG_ON : SOUND_SVG_OFF;
       soundBtn.classList.toggle("on", S.sound);
       soundBtn.setAttribute("aria-pressed", S.sound ? "true" : "false");
       soundBtn.setAttribute("aria-label", T(S.sound ? "pet_sound_on" : "pet_sound_off"));
+      soundBtn.setAttribute("title", T(S.sound ? "pet_sound_on" : "pet_sound_off"));
     }
     if (soundLine) soundLine.classList.toggle("show", !!S.sound);
     if (soundText) soundText.textContent = T("pet_voice_" + S.species);
@@ -8781,6 +9167,7 @@ applyLanguage();
   if (soundBtn) soundBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     S.sound = !S.sound;
+    try { localStorage.setItem("ep_pet_sound", S.sound ? "1" : "0"); } catch (err) {}
     if (S.sound) { ensureAudio(); playVoice(1, 0.85); }
     updateSoundUI();
     showToast(T(S.sound ? "pet_toast_sound_on" : "pet_toast_sound_off"));
@@ -8875,12 +9262,1030 @@ applyLanguage();
     b.addEventListener("click", function () { setSpecies(b.getAttribute("data-species")); });
   });
 
+  /* ---------- 🎮 돌봄 행동 캔버스 연출 (feed·water·bath·clean·pet_head·kiss·toy·sleep) ---------- */
+  var CF = null;   // { kind, t, dur, acc, acc2, toy, fired }
+
+  function spawnSeedP(x, y) {
+    var life = 1.25 + Math.random() * 0.5;
+    parts.push({ type: "seed", x: x, y: y, vx: (Math.random() - 0.5) * 26, vy: 40 + Math.random() * 50, grav: 170, sway: 18,
+      seed: Math.random() * 6.28, life: life, max: life, size: 3.6 + Math.random() * 1.8,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 3, color: "#3B2A20" });
+  }
+  function spawnDropP(x, y, vy) {
+    var life = 0.62 + Math.random() * 0.25;
+    parts.push({ type: "drop", x: x, y: y, vx: (Math.random() - 0.5) * 20, vy: vy || 120, grav: 260, sway: 0,
+      seed: Math.random() * 6.28, life: life, max: life, size: 3.4 + Math.random() * 2.2,
+      rot: (Math.random() - 0.5) * 0.4, vr: 0, color: Math.random() < 0.5 ? "#5DB8FF" : "#8FD3FF" });
+  }
+  function spawnMistP() {
+    var a = Math.random() * 6.28, rr0 = Math.random() * 62;
+    var life = 0.7 + Math.random() * 0.5;
+    parts.push({ type: "mist", x: BASE_X + Math.cos(a) * rr0 * 0.9, y: 250 + Math.sin(a) * rr0 * 0.8,
+      vx: Math.cos(a) * 26 + (Math.random() - 0.5) * 16, vy: Math.sin(a) * 18 - 8, grav: -2, sway: 6,
+      seed: Math.random() * 6.28, life: life, max: life, size: 3 + Math.random() * 5,
+      rot: 0, vr: 0, color: "#D6F0FF" });
+  }
+  function spawnKissP(x, y) {
+    var life = 1.05 + Math.random() * 0.4;
+    parts.push({ type: "emoji", text: "😘", x: x, y: y, vx: (Math.random() - 0.5) * 26, vy: -42 - Math.random() * 22, grav: -6, sway: 20,
+      seed: Math.random() * 6.28, life: life, max: life, size: 8 + Math.random() * 3,
+      rot: 0, vr: 0, color: "#FF5C8A" });
+  }
+  function spawnZzzP(x, y, txt) {
+    var life = 1.4 + Math.random() * 0.4;
+    parts.push({ type: "zzz", text: txt || "Z", x: x, y: y, vx: 12 + Math.random() * 10, vy: -24 - Math.random() * 10, grav: -2, sway: 12,
+      seed: Math.random() * 6.28, life: life, max: life, size: 5 + Math.random() * 2.5,
+      rot: 0, vr: 0, color: "#FFFFFF" });
+  }
+  function spawnPoopP(x, y) {
+    parts.push({ type: "emoji", text: "💩", x: x, y: y, vx: 42, vy: -74, grav: 130, sway: 0,
+      seed: 0, life: 0.9, max: 0.9, size: 9, rot: 0, vr: 0, color: "#8B5A2B" });
+  }
+
+  function spawnNoteP(x, y) {
+    var life = 1.0 + Math.random() * 0.4;
+    parts.push({ type: "emoji", text: Math.random() < 0.5 ? "♪" : "♫", x: x, y: y, vx: (Math.random() - 0.5) * 46, vy: -46 - Math.random() * 26, grav: -4, sway: 26,
+      seed: Math.random() * 6.28, life: life, max: life, size: 7 + Math.random() * 4,
+      rot: 0, vr: 0, color: "#FF5C8A" });
+  }
+  function spawnConfettiP(x, y) {
+    var life = 1.2 + Math.random() * 0.6;
+    var cols = ["#FF5C8A", "#FFD23F", "#5DB8FF", "#7BD06A", "#FF9F1C", "#B388FF"];
+    parts.push({ type: "feather", x: x, y: y, vx: (Math.random() - 0.5) * 110, vy: -60 - Math.random() * 60, grav: 90, sway: 44,
+      seed: Math.random() * 6.28, life: life, max: life, size: 4 + Math.random() * 3,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 4.5, color: cols[(Math.random() * cols.length) | 0] });
+  }
+
+  function startCareFx(kind, dur) {
+    CF = { kind: kind, t: 0, dur: dur || CARE_FX_DUR[kind] || 1.8, acc: 0, acc2: 0, toy: null, fired: {} };
+    S.idleT = 3.5 + Math.random() * 2.5;
+    S.happyHold = Math.max(S.happyHold, 0.35);
+    if (kind === "feed") {
+      for (var i = 0; i < 6; i++) spawnSeedP(120 + Math.random() * 120, -8 - Math.random() * 28);
+    } else if (kind === "water") {
+      for (var j = 0; j < 5; j++) spawnDropP(180 + (Math.random() - 0.5) * 36, 70 + Math.random() * 40, 130);
+      for (var k = 0; k < 4; k++) spawnSparkle(180 + (Math.random() - 0.5) * 120, 300 + Math.random() * 60);
+    } else if (kind === "bath") {
+      for (var b = 0; b < 14; b++) spawnMistP();
+      for (var d = 0; d < 6; d++) spawnDropP(BASE_X + (Math.random() - 0.5) * 130, 110 + Math.random() * 60, 110);
+    } else if (kind === "clean") {
+      spawnPoopP(272, 388);
+      for (var s = 0; s < 10; s++) spawnSparkle(90 + s * 7, 380 - Math.random() * 22);
+      rings.push({ x: 260, y: 380, life: 0.6, max: 0.6 });
+    } else if (kind === "pet_head") {
+      spawnHeart(BASE_X, HEAD_Y - 6, SPECIES[S.species]);
+      spawnHeart(BASE_X + 26, HEAD_Y + 4, SPECIES[S.species]);
+      spawnSparkle(BASE_X - 20, HEAD_Y - 12);
+    } else if (kind === "kiss") {
+      spawnKissP(BASE_X - 6, HEAD_Y + 12);
+      for (var h = 0; h < 2; h++) spawnHeart(BASE_X + (Math.random() - 0.5) * 30, HEAD_Y + 16, SPECIES[S.species]);
+    } else if (kind === "toy") {
+      CF.toy = { x: 250, y: 300, vx: -150, vy: -60, r: 12 };
+      spawnSparkle(250, 300);
+    } else if (kind === "sleep") {
+      spawnZzzP(BASE_X + 34, HEAD_Y - 28, "Z");
+      rings.push({ x: BASE_X, y: HEAD_Y + 10, life: 0.8, max: 0.8 });
+    } else if (kind === "dance") {
+      for (var dn = 0; dn < 8; dn++) spawnConfettiP(BASE_X + (Math.random() - 0.5) * 90, 200 + Math.random() * 60);
+      spawnNoteP(BASE_X - 30, 180); spawnNoteP(BASE_X + 30, 170);
+      spawnHeart(BASE_X, 160, SPECIES[S.species]);
+      rings.push({ x: BASE_X, y: HEAD_Y + 20, life: 0.7, max: 0.7 });
+    }
+  }
+
+  function careFxStep(dt) {
+    var blushT = 0, dimT = 0, hopT = 0;
+    if (CF) {
+      CF.t += dt;
+      var cp = clamp(CF.t / CF.dur, 0, 1);
+      var env = Math.sin(cp * Math.PI);
+      CF.acc += dt; CF.acc2 += dt;
+      if (CF.kind === "feed") {
+        if (CF.t < 1.7 && CF.acc >= 0.085) { CF.acc = 0; spawnSeedP(110 + Math.random() * 140, -8); spawnSeedP(110 + Math.random() * 140, -8); }
+        S.A.headDy += 9 * env + Math.sin(CF.t * 9) * 2.2;
+        S.A.tilt += Math.sin(CF.t * 3.2) * 0.06 * env;
+        if (CF.t > 0.15 && CF.t < 0.9 && !CF.fired.eat) { CF.fired.eat = 1; S.mouthOpen = Math.max(S.mouthOpen, 0.55); }
+      } else if (CF.kind === "water") {
+        if (CF.t < 1.6 && CF.acc >= 0.07) { CF.acc = 0; spawnDropP(180 + (Math.random() - 0.5) * 44, 78, 135); }
+        if (CF.t < 1.4 && CF.acc2 >= 0.22) { CF.acc2 = 0; spawnSparkle(180 + (Math.random() - 0.5) * 110, 150 + Math.random() * 110); }
+        S.A.tilt += Math.sin(CF.t * 5.2) * 0.1 * env;
+        S.A.headDy += 4 * env;
+      } else if (CF.kind === "bath") {
+        if (CF.t < 2.0 && CF.acc >= 0.035) { CF.acc = 0; spawnMistP(); spawnMistP(); }
+        if (CF.t < 1.8 && CF.acc2 >= 0.16) { CF.acc2 = 0; spawnDropP(BASE_X + (Math.random() - 0.5) * 150, 100 + Math.random() * 70, 105); spawnSparkle(BASE_X + (Math.random() - 0.5) * 150, 160 + Math.random() * 120); }
+        if (cp > 0.35 && cp < 0.82) S.A.shake = Math.max(S.A.shake, 0.45 * Math.sin((cp - 0.35) / 0.47 * Math.PI));
+        S.A.puffExtra = Math.max(S.A.puffExtra, 0.35 * env);
+        S.A.crestExtra = Math.max(S.A.crestExtra, 0.4 * env);
+      } else if (CF.kind === "clean") {
+        if (CF.t < 1.15 && CF.acc >= 0.03) {
+          CF.acc = 0;
+          var sx = 82 + (CF.t / 1.15) * 215;
+          spawnSparkle(sx, 384 + Math.sin(sx * 0.2) * 4 - Math.random() * 8);
+          if (Math.random() < 0.5) spawnSparkle(sx - 6, 370 + Math.random() * 10);
+        }
+        S.A.tailFan = Math.max(S.A.tailFan, 0.5 * env);
+        S.A.tilt += Math.sin(CF.t * 6) * 0.05;
+      } else if (CF.kind === "pet_head") {
+        blushT = 1;
+        if (CF.t < 1.5 && CF.acc >= 0.14) {
+          CF.acc = 0;
+          spawnHeart(180 + (Math.random() - 0.5) * 76, HEAD_Y - 10 + (Math.random() - 0.5) * 40, SPECIES[S.species]);
+          if (Math.random() < 0.6) spawnSparkle(180 + (Math.random() - 0.5) * 90, HEAD_Y);
+        }
+        S.A.tilt += Math.sin(CF.t * 3.4) * 0.12 * env;
+        S.A.puffExtra = Math.max(S.A.puffExtra, 0.4 * env);
+      } else if (CF.kind === "kiss") {
+        blushT = 1;
+        if (CF.t < 1.3 && CF.acc >= 0.24) {
+          CF.acc = 0;
+          spawnKissP(BASE_X + (Math.random() - 0.5) * 34, HEAD_Y + 14);
+          if (Math.random() < 0.5) spawnHeart(BASE_X + (Math.random() - 0.5) * 40, HEAD_Y + 10, SPECIES[S.species]);
+        }
+        S.A.tilt += -0.07 * env;
+        S.A.puffExtra = Math.max(S.A.puffExtra, 0.25 * env);
+      } else if (CF.kind === "toy") {
+        var ty = CF.toy;
+        if (ty) {
+          ty.vy += 720 * dt; ty.x += ty.vx * dt; ty.y += ty.vy * dt;
+          if (ty.y > BASE_Y - 6) {
+            ty.y = BASE_Y - 6;
+            ty.vy = -Math.abs(ty.vy) * 0.78;
+            if (Math.abs(ty.vy) < 60) ty.vy = -190;
+            spawnSparkle(ty.x, ty.y + 6);
+          }
+          if (ty.x < 120) { ty.x = 120; ty.vx = Math.abs(ty.vx); }
+          if (ty.x > 292) { ty.x = 292; ty.vx = -Math.abs(ty.vx); }
+          S.A.tilt += clamp((ty.x - BASE_X) / 120, -1, 1) * 0.2;
+          S.A.tailFan = Math.max(S.A.tailFan, 0.4 * env);
+        }
+      } else if (CF.kind === "sleep") {
+        dimT = 0.55 * Math.min(1, CF.t / 0.55, (CF.dur - CF.t) / 0.7);
+        if (CF.t < 2.3 && CF.acc >= 0.5) { CF.acc = 0; spawnZzzP(BASE_X + 30 + Math.random() * 22, HEAD_Y - 26, CF.fired.z ? "z" : "Zzz"); CF.fired.z = 1; }
+        if (CF.t < 1.2 && CF.acc2 >= 0.3) { CF.acc2 = 0; spawnSparkle(BASE_X + (Math.random() - 0.5) * 130, 140 + Math.random() * 130); }
+        S.A.headDy += 6 * env;
+        S.A.puffExtra = Math.max(S.A.puffExtra, 0.3 * env);
+      } else if (CF.kind === "dance") {
+        // 🎉 통통 춤: 위아래 바운스 + 리듬 헤드밥 + 날개 퍼덕 + 관우 + 꼬리 흔들기
+        var beat = Math.sin(CF.t * 7.5);
+        hopT = 22 * Math.abs(beat) * (0.35 + 0.65 * env);
+        S.A.bob += Math.sin(CF.t * 15 + 0.6) * 7 * env;
+        S.A.tilt += Math.sin(CF.t * 15) * 0.11 * env;
+        S.A.wingLift = Math.max(S.A.wingLift, (0.5 + 0.5 * Math.abs(Math.sin(CF.t * 11))) * (0.4 + 0.6 * env));
+        S.A.wingStretch = Math.max(S.A.wingStretch, 0.55 * Math.abs(Math.sin(CF.t * 9)) * (0.4 + 0.6 * env));
+        S.A.crestExtra = Math.max(S.A.crestExtra, 0.95 * env);
+        S.A.tailFan = Math.max(S.A.tailFan, 0.8 * Math.abs(Math.sin(CF.t * 12)) * env);
+        S.A.puffExtra = Math.max(S.A.puffExtra, 0.35 * env);
+        if (CF.acc >= 0.11) {
+          CF.acc = 0;
+          var dfx = BASE_X + (Math.random() - 0.5) * 150;
+          var dr = Math.random();
+          if (dr < 0.3) spawnHeart(dfx, 190 + Math.random() * 90, SPECIES[S.species]);
+          else if (dr < 0.55) spawnNoteP(dfx, 200 + Math.random() * 80);
+          else if (dr < 0.8) spawnSparkle(dfx, 170 + Math.random() * 110);
+          else spawnConfettiP(dfx, 210 + Math.random() * 70);
+        }
+        if (CF.acc2 >= 0.05) { CF.acc2 = 0; spawnConfettiP(BASE_X + (Math.random() - 0.5) * 70, 230 + Math.random() * 50); }
+      }
+      if (CF.t >= CF.dur) CF = null;
+    }
+    if (dimT < 0) dimT = 0;
+    S.blush += (blushT - S.blush) * Math.min(1, dt * 7);
+    S.dim += (dimT - S.dim) * Math.min(1, dt * 7);
+    S.A.hop += (hopT - S.A.hop) * Math.min(1, dt * 16);
+    if (S.A.hop < 0.05) S.A.hop = 0;
+  }
+
+  /* ================= 🎮 돌봐주기 게임 · 배지 · 랭킹 (8 actions) ================= */
+  var CARE_ACTIONS = [
+    { key: "feed", emoji: "🌻", pitch: 1.08 },
+    { key: "water", emoji: "💧", pitch: 1.02 },
+    { key: "bath", emoji: "💦", pitch: 0.98 },
+    { key: "clean", emoji: "💩", pitch: 1.04 },
+    { key: "pet_head", emoji: "🤲", pitch: 1.0 },
+    { key: "kiss", emoji: "😘", pitch: 1.12 },
+    { key: "toy", emoji: "🧸", pitch: 1.06 },
+    { key: "sleep", emoji: "🌙", pitch: 0.82 }
+  ];
+  var CARE_KEYS = CARE_ACTIONS.map(function (a) { return a.key; });
+  var CARE_TIERS = [
+    { limit: 0, hint: false },   // 🥚 입문 0~2점 — 시간 제한 없음
+    { limit: 60, hint: false },  // 🐣 초급 3~6점 — 60초
+    { limit: 40, hint: true },   // 🪶 중급 7~29점 — 40초 + 랜덤 순서 힌트
+    { limit: 25, hint: true }    // 🌻 고수 30점+ — 25초 + 랜덤 순서 힌트
+  ];
+  var CARE_BADGE_EMOJI = { egg: "🥚", chick: "🐣", feather: "🪶", sunflower: "🌻", crown: "👑", rainbow: "🌈", founder: "🛂", collab_star: "🎬" };
+  var CARE_GUEST_KEY = "ep_care_guest_v1";
+  var CARE_FX_DUR = { feed: 2.5, water: 2.2, bath: 2.6, clean: 1.8, pet_head: 1.9, kiss: 1.8, toy: 2.4, sleep: 3.0, dance: 3.5 };
+
+  function careL(ko, en) {
+    try { return (typeof siteLang !== "undefined" && siteLang === "en") ? en : ko; } catch (e) { return ko; }
+  }
+  function careActionOf(key) {
+    for (var i = 0; i < CARE_ACTIONS.length; i++) if (CARE_ACTIONS[i].key === key) return CARE_ACTIONS[i];
+    return null;
+  }
+  function careKstDate() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  function careKstMonth() { return careKstDate().slice(0, 7); }
+  function careYesterday(d) {
+    var t = new Date(d + "T00:00:00Z");
+    t.setUTCDate(t.getUTCDate() - 1);
+    return t.toISOString().slice(0, 10);
+  }
+  function careTierIndex(points) {
+    if (points >= 30) return 3;
+    if (points >= 7) return 2;
+    if (points >= 3) return 1;
+    return 0;
+  }
+  function careShuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var C = {
+    ready: false, loading: false, loggedIn: false, uid: null,
+    points: 0, monthly: 0, streak: 0,
+    actions: [], doneToday: false, celebrated: false,
+    tier: 0, limit: 0, hint: false, order: [],
+    timer: 0, running: false, expired: false,
+    rpcQueue: [], rpcBusy: false,
+    petCount: 0, petPending: 0, petDoneToday: false, petCelebrated: false, petBusy: false,
+    lbScope: "monthly", lb: { monthly: null, all: null }, lbLoading: false, lbError: false, lbInit: false
+  };
+  var careLastStrokes = 0;
+  var careIdle = 0;
+  var careAuthKey = null;
+  var careBootDone = false;
+  var careBootTimer = 0;
+  var careFinishWait = false;
+  var careLastTenth = -1;
+
+  var careGame = document.getElementById("careGame");
+  var carePointsEl = document.getElementById("carePoints");
+  var careTierPill = document.getElementById("careTierPill");
+  var careBar = document.getElementById("careBar");
+  var careBarFill = document.getElementById("careBarFill");
+  var careCount = document.getElementById("careCount");
+  var careGrid = document.getElementById("careGrid");
+  var careBtns = careGrid ? Array.prototype.slice.call(careGrid.querySelectorAll(".care-btn")) : [];
+  var careTimerRow = document.getElementById("careTimerRow");
+  var careTimerEl = document.getElementById("careTimer");
+  var careOrderEl = document.getElementById("careOrder");
+  var careStatus = document.getElementById("careStatus");
+  var careRetryBtn = document.getElementById("careRetryBtn");
+  var careGuestBox = document.getElementById("careGuestBox");
+  var careLoginBtn = document.getElementById("careLoginBtn");
+  var petMissionBar = document.getElementById("petMissionBar");
+  var petDanceState = document.getElementById("petDanceState");
+  var petMissionFill = document.getElementById("petMissionFill");
+  var petMissionLabel = document.getElementById("petMissionLabel");
+  var careLbList = document.getElementById("careLbList");
+  var careLbEmpty = document.getElementById("careLbEmpty");
+  var careLbTabs = Array.prototype.slice.call(document.querySelectorAll(".care-lb-tab"));
+
+  /* ---------- 렌더 ---------- */
+  function careRenderProgress() {
+    var total = CARE_KEYS.length;
+    var n = Math.min(total, C.actions.length);
+    if (careBarFill) careBarFill.style.width = Math.round(n / total * 100) + "%";
+    if (careBar) { careBar.setAttribute("aria-valuenow", String(n)); careBar.setAttribute("aria-valuemax", String(total)); }
+    if (careCount) careCount.textContent = careL("오늘의 미션 " + n + " / " + total, "Today's mission " + n + " / " + total);
+    if (carePointsEl) {
+      var streakTxt = C.streak > 0 ? " · " + careL("🔥 " + C.streak + "일 연속", "🔥 " + C.streak + "-day streak") : "";
+      carePointsEl.textContent = "⭐ " + careL(C.points + "점", C.points + " pt" + (C.points === 1 ? "" : "s")) + streakTxt;
+    }
+    if (careTierPill) careTierPill.textContent = T("care_tier_" + C.tier);
+  }
+  function careNextKey() {
+    for (var i = 0; i < C.order.length; i++) {
+      if (C.actions.indexOf(C.order[i]) === -1) return C.order[i];
+    }
+    return null;
+  }
+  function careRenderButtons() {
+    var allDone = C.doneToday || C.actions.length >= CARE_KEYS.length;
+    var nextKey = (C.hint && !allDone && !C.expired) ? careNextKey() : null;
+    careBtns.forEach(function (b) {
+      var key = b.getAttribute("data-care");
+      var done = C.actions.indexOf(key) !== -1;
+      b.classList.toggle("is-done", done);
+      b.classList.toggle("is-next", !!nextKey && key === nextKey);
+      b.setAttribute("aria-pressed", done ? "true" : "false");
+      var ck = b.querySelector(".care-check");
+      if (ck) ck.textContent = done ? "✓" : "";
+    });
+  }
+  function careRenderTimer() {
+    if (!careTimerRow) return;
+    var show = C.limit > 0 && !C.doneToday && C.actions.length < CARE_KEYS.length;
+    careTimerRow.hidden = !show;
+    if (!show) return;
+    var secs = Math.max(0, C.timer);
+    if (careTimerEl) {
+      careTimerEl.textContent = (C.expired ? "⏰ " : "⏱ ") + secs.toFixed(1) + careL("초", "s");
+      careTimerEl.classList.toggle("low", C.running && secs <= 10);
+    }
+    if (careOrderEl) {
+      if (C.hint) {
+        var nk = careNextKey();
+        if (nk && !C.doneToday) {
+          var act = careActionOf(nk);
+          careOrderEl.textContent = careL("다음: ", "Next: ") + act.emoji + " " + T("care_a_" + nk);
+        } else {
+          careOrderEl.textContent = "";
+        }
+      } else {
+        careOrderEl.textContent = T("care_free_order");
+      }
+    }
+  }
+  function careRenderStatus() {
+    if (!careStatus) return;
+    var win = false, warn = false, txt = "";
+    if (C.doneToday) { win = true; txt = T("care_win"); }
+    else if (C.expired) { warn = true; txt = T("care_expired"); }
+    else if (C.actions.length >= CARE_KEYS.length) { txt = T("care_saving"); }
+    else if (C.actions.length === 0) { txt = T("care_start_hint"); }
+    else { txt = T("care_progress_hint", CARE_KEYS.length - C.actions.length); }
+    if (careStatus.getAttribute("data-txt") !== txt) {
+      careStatus.textContent = txt;
+      careStatus.setAttribute("data-txt", txt);
+    }
+    careStatus.classList.toggle("is-win", win);
+    careStatus.classList.toggle("is-warn", warn);
+  }
+  function careRenderAfter() {
+    if (careRetryBtn) careRetryBtn.hidden = !(C.expired && !C.doneToday);
+    if (careGuestBox) careGuestBox.hidden = C.loggedIn || !C.ready;
+  }
+  function careRenderLeaderboard() {
+    if (!careLbList) return;
+    careLbTabs.forEach(function (b) {
+      var on = b.getAttribute("data-scope") === C.lbScope;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var scope = C.lbScope;
+    var list = C.lb[scope];
+    var isEn = (typeof siteLang !== "undefined" && siteLang === "en");
+    careLbList.innerHTML = "";
+    if (careLbEmpty) careLbEmpty.hidden = true;
+    if (C.lbLoading && !list) {
+      if (careLbEmpty) { careLbEmpty.hidden = false; careLbEmpty.textContent = T("care_lb_loading"); }
+      return;
+    }
+    if (C.lbError && !list) {
+      if (careLbEmpty) { careLbEmpty.hidden = false; careLbEmpty.textContent = T("care_lb_error"); }
+      return;
+    }
+    if (!list || !list.length) {
+      if (careLbEmpty) { careLbEmpty.hidden = false; careLbEmpty.textContent = T("care_lb_empty"); }
+      return;
+    }
+    list.forEach(function (e) {
+      var li = document.createElement("li");
+      var rank = Number(e.rank) || 0;
+      li.className = "care-lb-row" + (rank >= 1 && rank <= 3 ? " top top-" + rank : "");
+      var nm = isEn ? (e.display_name_en || e.display_name) : e.display_name;
+      var noTxt = (e.no_seq != null) ? ("NO. " + String(Number(e.no_seq) + 1).padStart(3, "0") + " ") : "";
+      var badges = "";
+      if (e.top_badge && CARE_BADGE_EMOJI[e.top_badge]) badges += CARE_BADGE_EMOJI[e.top_badge];
+      if (e.is_founder) badges += "🛂";
+      if (e.is_collab_star) badges += "🎬";
+      var pts = scope === "monthly" ? e.monthly_points : e.points;
+      var streak = Number(e.streak) || 0;
+      li.innerHTML =
+        '<span class="care-lb-rank">' + rank + '</span>' +
+        '<span class="care-lb-name"><span class="care-lb-nm">' + escapeHtml(noTxt + (nm || "")) + '</span>' +
+          (badges ? '<span class="care-lb-badges" aria-hidden="true">' + badges + '</span>' : '') +
+        '</span>' +
+        '<span class="care-lb-pts">' + escapeHtml(String(pts == null ? 0 : pts)) + careL("점", " pt") + '</span>' +
+        '<span class="care-lb-streak">' + (streak > 0 ? escapeHtml("🔥 " + streak + careL("일", "d")) : "") + '</span>';
+      careLbList.appendChild(li);
+    });
+  }
+  function careRenderAll() {
+    careRenderPetMission();
+    careRenderProgress();
+    careRenderButtons();
+    careRenderTimer();
+    careRenderStatus();
+    careRenderAfter();
+    careRenderLeaderboard();
+    careRefreshNo001Pill();
+  }
+
+  /* ---------- 패스포트 카드 배지 pill (NO. 001~010 🛂 + 랭킹 top badge) ---------- */
+  function careLbEntry(noSeq) {
+    var scopes = ["monthly", "all"];
+    for (var s = 0; s < scopes.length; s++) {
+      var list = C.lb[scopes[s]];
+      if (!Array.isArray(list)) continue;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].no_seq != null && Number(list[i].no_seq) === noSeq) return list[i];
+      }
+    }
+    return null;
+  }
+  function carePillInfo(num) {
+    var noSeq = Number(num) - 1;
+    if (!(noSeq >= 0)) return null;
+    var emojis = "", titles = [];
+    if (noSeq <= 9) { emojis += "🛂"; titles.push(T("care_bname_founder")); }
+    var e = careLbEntry(noSeq);
+    if (e) {
+      if (e.top_badge && CARE_BADGE_EMOJI[e.top_badge]) {
+        emojis += CARE_BADGE_EMOJI[e.top_badge];
+        titles.push(T("care_bname_" + e.top_badge));
+      }
+      if (e.is_collab_star) { emojis += "🎬"; titles.push(T("care_bname_collab_star")); }
+    }
+    if (!emojis) return null;
+    return { emoji: emojis, title: titles.join(" · ") };
+  }
+  window.EP_CARE_PILL = function (num) {
+    var info = carePillInfo(num);
+    if (!info) return "";
+    var t = escapeHtml(info.title);
+    return '<span class="passport-care-pill" title="' + t + '" aria-label="' + t + '">' + info.emoji + '</span>';
+  };
+  function careRefreshNo001Pill() {
+    var el = document.getElementById("no001CarePill");
+    if (!el) return;
+    var info = carePillInfo(1);
+    if (!info) { el.hidden = true; el.textContent = ""; el.removeAttribute("title"); return; }
+    el.hidden = false;
+    el.textContent = info.emoji;
+    el.title = info.title;
+    el.setAttribute("aria-label", info.title);
+  }
+
+  /* ---------- ✋ 쓰다듬기 100회 미션 ---------- */
+  function careRenderPetMission() {
+    if (!petMissionLabel || !petMissionFill) return;
+    var total = 100;
+    var n = C.petDoneToday ? total : Math.min(total, C.petCount + (C.loggedIn ? C.petPending : 0));
+    petMissionFill.style.width = Math.round(n / total * 100) + "%";
+    petMissionFill.classList.toggle("is-win", !!C.petDoneToday);
+    if (petMissionBar) petMissionBar.setAttribute("aria-valuenow", String(n));
+    petMissionLabel.classList.toggle("is-win", !!C.petDoneToday);
+    if (petDanceState) petDanceState.hidden = !C.petDoneToday;
+    var txt = C.petDoneToday ? T("care_pet_win") : T("care_pet_progress", n);
+    if (petMissionLabel.getAttribute("data-txt") !== txt) {
+      petMissionLabel.textContent = txt;
+      petMissionLabel.setAttribute("data-txt", txt);
+    }
+  }
+  function careCheerSound(long) {
+    if (!S.sound) return;
+    var notes = long ? [0.98, 1.08, 1.2, 1.34, 1.5] : [1.0, 1.18, 1.38];
+    notes.forEach(function (p, i) {
+      setTimeout(function () { if (S.sound) playVoice(p, 0.78); }, i * 130);
+    });
+  }
+  function carePulsePetWin() {
+    startCareFx("dance", 3.5);
+    burstJoy(SPECIES[S.species]);
+    for (var i = 0; i < 8; i++) spawnSparkle(BASE_X + (Math.random() - 0.5) * 170, 130 + Math.random() * 150);
+    for (var j = 0; j < 3; j++) spawnHeart(BASE_X + (Math.random() - 0.5) * 110, 150 + Math.random() * 120, SPECIES[S.species]);
+    for (var nn = 0; nn < 3; nn++) spawnNoteP(BASE_X + (Math.random() - 0.5) * 80, 170 + Math.random() * 40);
+    careCheerSound(true);
+    if (petMissionLabel) {
+      petMissionLabel.classList.remove("pulse");
+      void petMissionLabel.offsetWidth;
+      petMissionLabel.classList.add("pulse");
+    }
+    showToast(T("care_pet_win"));
+  }
+  function careApplyPetRow(row, fromRpc) {
+    if (!row) return false;
+    var today = careKstDate();
+    C.petCount = (row.pet_count_date === today) ? Math.max(0, Number(row.pet_count_today) || 0) : 0;
+    var just = false;
+    if (row.last_pet_mission_date === today) {
+      C.petDoneToday = true;
+      if (fromRpc && row.pet_mission_just_completed && !C.petCelebrated) { C.petCelebrated = true; just = true; }
+      if (!C.petCelebrated) C.petCelebrated = true;
+      C.petPending = 0;
+    } else {
+      C.petDoneToday = false;
+    }
+    return just;
+  }
+  function careGuestAddStrokes(d) {
+    var g = careReadGuest();
+    var today = careKstDate(), month = careKstMonth(), yest = careYesterday(today);
+    var cnt = (g.petDate === today) ? Math.max(0, Number(g.petCount) || 0) : 0;
+    var prevPet = g.lastPetDate || "";
+    cnt = Math.min(5000, cnt + d);
+    g.petCount = cnt; g.petDate = today;
+    var just = false;
+    if (cnt >= 100 && prevPet !== today) {
+      g.lastPetDate = today;
+      g.points = Math.max(0, Number(g.points) || 0) + 1;
+      g.monthly = (g.month === month ? Math.max(0, Number(g.monthly) || 0) : 0) + 1;
+      g.month = month;
+      var careDone = g.lastDate === today;
+      if (!careDone) {
+        var prevActive = ((g.lastDate || "") > prevPet) ? (g.lastDate || "") : prevPet;
+        g.streak = (prevActive === yest) ? Math.max(0, Number(g.streak) || 0) + 1 : 1;
+      }
+      g.date = today;
+      if (!Array.isArray(g.actions) || g.date !== today) g.actions = Array.isArray(g.actions) ? g.actions : [];
+      just = true;
+    }
+    careSaveGuest(g);
+    C.petCount = cnt;
+    C.petDoneToday = g.lastPetDate === today;
+    C.points = Math.max(0, Number(g.points) || 0);
+    C.monthly = Math.max(0, Number(g.monthly) || 0);
+    C.streak = Math.max(0, Number(g.streak) || 0);
+    careApplyTier();
+    if (just && !C.petCelebrated) {
+      C.petCelebrated = true;
+      careRenderAll();
+      carePulsePetWin();
+    }
+  }
+  function careAddStrokes(d) {
+    if (!d || d < 0) return;
+    if (C.petDoneToday) return;
+    if (C.loggedIn) {
+      C.petPending += d;
+      var shown = C.petCount + C.petPending;
+      if (C.petPending >= 10 || shown >= 100) careFlushPetStrokes();
+      careRenderPetMission();
+    } else {
+      careGuestAddStrokes(d);
+      careRenderPetMission();
+    }
+  }
+  function careFlushPetStrokes() {
+    if (!C.loggedIn || C.petBusy || C.petPending <= 0) return;
+    var sb = window.EP_SUPABASE;
+    if (!sb || sb.available === false || !sb.client || !C.uid) return;
+    if (C.petDoneToday) { C.petPending = 0; return; }
+    C.petBusy = true;
+    (async function () {
+      try {
+        while (C.petPending > 0 && !C.petDoneToday) {
+          var d = Math.min(250, C.petPending);
+          var res = await sb.client.rpc("record_pet_strokes", { p_delta: d });
+          if (res && !res.error && res.data) {
+            C.petPending -= d;
+            var just = careApplyPetRow(res.data, true);
+            careAbsorbRow(res.data, true);
+            careRenderAll();
+            if (just) {
+              carePulsePetWin();
+              C.lb = { monthly: null, all: null };
+              setTimeout(function () { careLoadLeaderboard(C.lbScope, true); }, 500);
+            }
+          } else if (res && res.error) {
+            careHandleRpcError(res.error);
+            break;
+          } else break;
+        }
+      } catch (err) { careHandleRpcError(err); }
+      C.petBusy = false;
+      careRenderPetMission();
+    })();
+  }
+  function careTrackStrokes(dt) {
+    if (careIdle < 5) careIdle += dt;
+    if (C.ready) {
+      var d = S.strokes - careLastStrokes;
+      if (d > 0) {
+        careLastStrokes = S.strokes;
+        careIdle = 0;
+        careAddStrokes(d);
+      }
+    } else {
+      careLastStrokes = S.strokes;
+    }
+    if (C.loggedIn && C.ready && C.petPending > 0 && !C.petBusy && careIdle > 0.9) careFlushPetStrokes();
+  }
+
+  /* ---------- 게스트(비로그인) 로컬 기록 ---------- */
+  function careReadGuest() {
+    var g = null;
+    try { g = JSON.parse(localStorage.getItem(CARE_GUEST_KEY) || "null"); } catch (e) {}
+    if (!g || typeof g !== "object") g = {};
+    return g;
+  }
+  function careSaveGuest(g) {
+    try { localStorage.setItem(CARE_GUEST_KEY, JSON.stringify(g)); } catch (e) {}
+  }
+  function careLoadGuest() {
+    var g = careReadGuest();
+    var today = careKstDate(), month = careKstMonth(), yest = careYesterday(today);
+    var acts = Array.isArray(g.actions) && g.date === today ? g.actions.filter(function (k) { return CARE_KEYS.indexOf(k) !== -1; }) : [];
+    C.points = Math.max(0, Number(g.points) || 0);
+    C.monthly = g.month === month ? Math.max(0, Number(g.monthly) || 0) : 0;
+    C.streak = Math.max(0, Number(g.streak) || 0);
+    if (g.lastDate && g.lastDate !== today && g.lastDate < yest) C.streak = 0;
+    C.actions = acts;
+    C.doneToday = g.lastDate === today;
+    C.celebrated = C.doneToday;
+    C.petCount = (g.petDate === today) ? Math.max(0, Number(g.petCount) || 0) : 0;
+    C.petDoneToday = g.lastPetDate === today;
+    C.petCelebrated = C.petDoneToday;
+    C.petPending = 0;
+  }
+  function careGuestPersist() {
+    var g = careReadGuest();
+    var today = careKstDate(), month = careKstMonth();
+    if (g.month !== month) { g.month = month; g.monthly = C.monthly; }
+    g.points = C.points; g.monthly = C.monthly; g.streak = C.streak;
+    g.date = today; g.actions = C.actions.slice();
+    if (!g.lastDate) g.lastDate = "";
+    careSaveGuest(g);
+  }
+  function careGuestComplete() {
+    var g = careReadGuest();
+    var today = careKstDate(), month = careKstMonth(), yest = careYesterday(today);
+    if (g.lastDate === today) { C.doneToday = true; return; }
+    var prevCare = g.lastDate || "";
+    var prevPet = g.lastPetDate || "";
+    g.points = Math.max(0, Number(g.points) || 0) + 1;
+    g.monthly = (g.month === month ? Math.max(0, Number(g.monthly) || 0) : 0) + 1;
+    g.month = month;
+    if (prevPet !== today) {
+      var prevActive = (prevCare > prevPet) ? prevCare : prevPet;
+      g.streak = (prevActive === yest) ? Math.max(0, Number(g.streak) || 0) + 1 : 1;
+    }
+    g.lastDate = today; g.date = today; g.actions = C.actions.slice();
+    careSaveGuest(g);
+    C.points = g.points; C.monthly = g.monthly; C.streak = g.streak; C.doneToday = true;
+  }
+
+  /* ---------- 서버 상태 반영 ---------- */
+  function careApplyTier() {
+    C.tier = careTierIndex(C.points);
+    C.limit = CARE_TIERS[C.tier].limit;
+    C.hint = CARE_TIERS[C.tier].hint;
+  }
+  function careStartRound() {
+    careApplyTier();
+    C.order = careShuffle(CARE_KEYS);
+    C.timer = C.limit;
+    C.running = false;
+    C.expired = false;
+    careLastTenth = -1;
+    if (C.doneToday) C.celebrated = true;
+  }
+  function careAbsorbRow(row, fromRpc) {
+    if (!row) return;
+    var today = careKstDate(), month = careKstMonth();
+    C.points = Math.max(0, Number(row.points) || 0);
+    C.monthly = row.points_month === month ? Math.max(0, Number(row.monthly_points) || 0) : 0;
+    C.streak = Math.max(0, Number(row.streak) || 0);
+    if (row.last_mission_date && row.last_mission_date !== today && row.last_mission_date < careYesterday(today)) C.streak = 0;
+    var acts = (row.today_date === today && Array.isArray(row.today_actions))
+      ? row.today_actions.filter(function (k) { return CARE_KEYS.indexOf(k) !== -1; })
+      : [];
+    if (fromRpc) {
+      acts.forEach(function (k) { if (C.actions.indexOf(k) === -1) C.actions.push(k); });
+    } else {
+      C.actions = acts.slice();
+    }
+    if (row.last_mission_date === today) {
+      C.doneToday = true;
+      C.running = false;
+      if (fromRpc && row.mission_just_completed && !C.celebrated) {
+        C.celebrated = true;
+        careApplyTier();
+        careRenderAll();
+        carePulseWin();
+        C.lb = { monthly: null, all: null };
+        setTimeout(function () { careLoadLeaderboard(C.lbScope, true); }, 500);
+      }
+      if (!C.celebrated) C.celebrated = true;
+    }
+    careApplyTier();
+  }
+  var careZeroRow = function () {
+    return { points: 0, monthly_points: 0, points_month: "", streak: 0, last_mission_date: null, today_date: null, today_actions: [], mission_just_completed: false };
+  };
+
+  async function careLoadServerProgress(user) {
+    var sb = window.EP_SUPABASE;
+    var row = null;
+    try {
+      var res = await sb.client.from("care_progress").select("*").eq("user_id", user.id).maybeSingle();
+      if (res && !res.error) row = res.data || null;
+      else if (res && res.error) console.warn("[EveryParrot] care_progress load failed:", res.error.message || res.error);
+    } catch (e) { console.warn("[EveryParrot] care_progress load error", e); }
+    if (C.uid !== user.id) return;
+    var r0 = row || careZeroRow();
+    careAbsorbRow(r0, false);
+    careApplyPetRow(r0, false);
+    careStartRound();
+    C.loading = false;
+    C.ready = true;
+    careRenderAll();
+    careLoadLeaderboard(C.lbScope, true);
+  }
+
+  /* ---------- 무기한 호출(record_care_action) 직렬 큐 ---------- */
+  function careHandleRpcError(err) {
+    var msg = (err && (err.message || err.code)) ? String(err.message || err.code) : String(err || "");
+    console.warn("[EveryParrot] record_care_action failed:", msg);
+    var code = err && (err.code || err.status || err.statusCode);
+    if (code === 28000 || String(code) === "PGRST301" || /JWT|authentication required|로그인이 필요/i.test(msg)) {
+      showToast(careL("로그인이 만료됐어요. 다시 로그인해 주세요.", "Your session expired. Please sign in again."));
+    } else {
+      showToast(careL("점수를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.", "Couldn't save your point. Please try again in a moment."));
+    }
+  }
+  function careEnqueueRpc(key) {
+    C.rpcQueue.push(key);
+    careDrainRpc();
+  }
+  function careDrainRpc() {
+    if (C.rpcBusy) return careDrainPromise;
+    var sb = window.EP_SUPABASE;
+    if (!sb || sb.available === false || !sb.client) { C.rpcQueue = []; return Promise.resolve(); }
+    C.rpcBusy = true;
+    careDrainPromise = (async function () {
+      try {
+        while (C.rpcQueue.length) {
+          var act = C.rpcQueue.shift();
+          try {
+            var res = await sb.client.rpc("record_care_action", { p_action: act });
+            if (res && !res.error && res.data) careAbsorbRow(res.data, true);
+            else if (res && res.error) careHandleRpcError(res.error);
+          } catch (err) { careHandleRpcError(err); }
+          careRenderAll();
+        }
+      } finally {
+        C.rpcBusy = false;
+      }
+    })();
+    return careDrainPromise;
+  }
+  var careDrainPromise = Promise.resolve();
+  function careVerifyAllRecorded() {
+    var sb = window.EP_SUPABASE;
+    if (!sb || sb.available === false || !sb.client || !C.loggedIn || !C.uid) return;
+    (async function () {
+      try {
+        var today = careKstDate();
+        var res = await sb.client.from("care_progress").select("today_date,today_actions,last_mission_date").eq("user_id", C.uid).maybeSingle();
+        if (!res || res.error || !res.data) return;
+        if (res.data.today_date !== today || res.data.last_mission_date !== today) return;
+        var have = Array.isArray(res.data.today_actions) ? res.data.today_actions : [];
+        var missing = CARE_KEYS.filter(function (k) { return have.indexOf(k) === -1; });
+        if (missing.length) {
+          missing.forEach(function (k) { C.rpcQueue.push(k); });
+          careDrainRpc();
+        }
+      } catch (e) {}
+    })();
+  }
+
+  /* ---------- 액션 처리 ---------- */
+  function carePulseWin() {
+    startCareFx("dance", 2.4);
+    burstJoy(SPECIES[S.species]);
+    for (var i = 0; i < 6; i++) spawnSparkle(BASE_X + (Math.random() - 0.5) * 160, 140 + Math.random() * 160);
+    for (var nn = 0; nn < 2; nn++) spawnNoteP(BASE_X + (Math.random() - 0.5) * 70, 170 + Math.random() * 40);
+    careCheerSound(false);
+    if (careStatus) {
+      careStatus.classList.remove("pulse");
+      void careStatus.offsetWidth;
+      careStatus.classList.add("pulse");
+    }
+  }
+  function careMaybeFinish() {
+    if (C.doneToday || C.actions.length < CARE_KEYS.length) return;
+    C.running = false;
+    if (!C.loggedIn) {
+      careGuestComplete();
+      careApplyTier();
+      C.celebrated = true;
+      careRenderAll();
+      carePulseWin();
+      return;
+    }
+    careFinishWait = true;
+    careDrainRpc().then(function () {
+      if (!careFinishWait) return;
+      careFinishWait = false;
+      careVerifyAllRecorded();
+      C.lb = { monthly: null, all: null };
+      careLoadLeaderboard(C.lbScope, true);
+    });
+  }
+  function careOnAction(key) {
+    if (!careGame || !careActionOf(key)) return;
+    var act = careActionOf(key);
+    if (!C.ready) {
+      startCareFx(key);
+      if (S.sound) playVoice(act.pitch, 0.7);
+      return;
+    }
+    if (C.doneToday) {
+      startCareFx(key);
+      if (S.sound) playVoice(act.pitch, 0.7);
+      showToast(T("care_already_done_today"));
+      return;
+    }
+    if (C.actions.indexOf(key) !== -1) {
+      startCareFx(key);
+      if (S.sound) playVoice(act.pitch, 0.7);
+      return;
+    }
+    if (C.expired) {
+      showToast(T("care_time_up_toast"));
+      return;
+    }
+    if (C.limit > 0 && !C.running) {
+      C.running = true;
+      if (C.timer <= 0 || C.timer > C.limit) C.timer = C.limit;
+      careLastTenth = -1;
+    }
+    C.actions.push(key);
+    startCareFx(key);
+    if (S.sound) playVoice(act.pitch, 0.72);
+    if (C.loggedIn) careEnqueueRpc(key);
+    else careGuestPersist();
+    if (C.actions.length >= CARE_KEYS.length) careMaybeFinish();
+    careRenderAll();
+  }
+  function careRetry() {
+    if (!C.expired || C.doneToday) return;
+    C.expired = false;
+    C.order = careShuffle(CARE_KEYS);
+    C.timer = C.limit;
+    C.running = true;
+    careLastTenth = -1;
+    careRenderAll();
+    showToast(T("care_retry_toast"));
+  }
+  function careTick(dt) {
+    careTrackStrokes(dt);
+    if (!C.running || C.doneToday || C.expired) return;
+    C.timer -= dt;
+    if (C.timer <= 0) {
+      C.timer = 0; C.running = false; C.expired = true;
+      careRenderAll();
+      if (S.sound) playVoice(0.7, 0.45);
+      return;
+    }
+    var tenth = Math.ceil(C.timer * 10);
+    if (tenth !== careLastTenth) { careLastTenth = tenth; careRenderTimer(); }
+  }
+
+  /* ---------- 랭킹 ---------- */
+  async function careLoadLeaderboard(scope, force) {
+    scope = scope === "all" ? "all" : "monthly";
+    var sb = window.EP_SUPABASE;
+    if (!sb) { C.lbLoading = true; careRenderLeaderboard(); return; }
+    if (sb.available === false || !sb.client) {
+      if (!C.lb[scope]) { C.lbError = true; C.lbLoading = false; careRenderLeaderboard(); }
+      return;
+    }
+    if (!force && C.lb[scope]) { careRenderLeaderboard(); return; }
+    C.lbLoading = true;
+    C.lbError = false;
+    careRenderLeaderboard();
+    try {
+      var res = await sb.client.rpc("get_care_leaderboard", { p_scope: scope, p_limit: 10 });
+      if (res && res.error) {
+        console.warn("[EveryParrot] get_care_leaderboard failed:", res.error.message || res.error);
+        C.lbError = true;
+      } else {
+        C.lb[scope] = Array.isArray(res && res.data) ? res.data : [];
+        C.lbError = false;
+        C.lbInit = true;
+      }
+    } catch (e) { console.warn("[EveryParrot] get_care_leaderboard error", e); C.lbError = true; }
+    C.lbLoading = false;
+    if (C.lbScope === scope) {
+      careRenderLeaderboard();
+      careRefreshNo001Pill();
+      try { if (typeof window.renderPassports === "function") window.renderPassports(); } catch (err) {}
+    }
+  }
+
+  /* ---------- 초기화 · 인증 연동 ---------- */
+  function careReloadAll() {
+    var sb = window.EP_SUPABASE;
+    var st = (typeof EP_STATE !== "undefined") ? EP_STATE : null;
+    var user = (sb && sb.available !== false && sb.client && st && st.live && st.user) ? st.user : null;
+    C.loggedIn = !!user;
+    C.uid = user ? user.id : null;
+    C.ready = false;
+    if (user) {
+      C.lbLoading = true;
+      careRenderAll();
+      careLoadServerProgress(user);
+    } else {
+      careLoadGuest();
+      careStartRound();
+      C.loading = false;
+      C.ready = true;
+      careRenderAll();
+      if (sb && sb.available !== false && sb.client) careLoadLeaderboard(C.lbScope, true);
+      else if (sb) { C.lbError = true; careRenderLeaderboard(); }
+    }
+  }
+  function careOnAuthChange(snap) {
+    var uid = (snap && snap.user && snap.user.id) ? snap.user.id : null;
+    var live = !!(snap && snap.live);
+    var key = (live ? "L" : "O") + "|" + (uid || "");
+    if (key === careAuthKey && C.ready) return;
+    careAuthKey = key;
+    careBootDone = true;
+    if (careBootTimer) { clearTimeout(careBootTimer); careBootTimer = 0; }
+    C.lb = { monthly: null, all: null };
+    C.lbError = false;
+    C.lbInit = false;
+    careReloadAll();
+  }
+  function careBootFromState() {
+    var st = (typeof EP_STATE !== "undefined") ? EP_STATE : null;
+    careOnAuthChange({ live: !!(st && st.live), user: st && st.user });
+  }
+  function careOnShow() {
+    if (!careBootDone) return;
+    // 로그인/로그아웃이 앱 상태에만 반영돼 있고 이벤트를 놓쳤을 때를 대비한 안전 점검
+    var st = (typeof EP_STATE !== "undefined") ? EP_STATE : null;
+    if (!st) return;
+    var uid = st.user && st.user.id ? st.user.id : null;
+    var key = (st.live ? "L" : "O") + "|" + (uid || "");
+    if (C.ready && key !== careAuthKey && window.EP_SUPABASE) careOnAuthChange({ live: !!st.live, user: st.user });
+  }
+  function careApplyLang() {
+    careRenderAll();
+  }
+
+  function careInit() {
+    careLastStrokes = S.strokes;
+    careIdle = 0;
+    document.addEventListener("visibilitychange", function () { if (document.hidden) careFlushPetStrokes(); });
+    window.addEventListener("pagehide", function () { careFlushPetStrokes(); });
+    Array.prototype.slice.call(document.querySelectorAll(".tab")).forEach(function (tb) {
+      tb.addEventListener("click", function () { careFlushPetStrokes(); });
+    });
+    careBtns.forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        careOnAction(b.getAttribute("data-care"));
+      });
+    });
+    careLbTabs.forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var sc = b.getAttribute("data-scope") === "all" ? "all" : "monthly";
+        C.lbScope = sc;
+        careRenderLeaderboard();
+        careLoadLeaderboard(sc, true);
+      });
+    });
+    if (careRetryBtn) careRetryBtn.addEventListener("click", function (e) { e.stopPropagation(); careRetry(); });
+    if (careLoginBtn) careLoginBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (typeof openLoginModal === "function") openLoginModal(T("care_login_prompt"));
+    });
+    // client.js(EP_APP.onServerState) 훅
+    if (window.EP_APP && typeof window.EP_APP.onServerState === "function" && !window.EP_APP._careWrapped) {
+      var origOnServerState = window.EP_APP.onServerState;
+      window.EP_APP.onServerState = function (snap) {
+        origOnServerState.call(this, snap);
+        try { careOnAuthChange(snap); } catch (e) { console.warn("[EveryParrot] care auth hook failed", e); }
+      };
+      window.EP_APP._careWrapped = true;
+    }
+    // 초기 게스트 화면 + client.js 준비 전 폴백
+    careReloadAll();
+    careBootTimer = setTimeout(function () {
+      if (careBootDone) return;
+      careBootDone = true;
+      if (!careAuthKey) {
+        var st = (typeof EP_STATE !== "undefined") ? EP_STATE : null;
+        careAuthKey = (st && st.live ? "L" : "O") + "|" + ((st && st.user && st.user.id) || "");
+        C.lb = { monthly: null, all: null };
+        careReloadAll();
+      }
+      if (!window.EP_SUPABASE && !C.lb[C.lbScope] && !C.lbLoading) { C.lbError = true; careRenderLeaderboard(); }
+    }, 3500);
+  }
+
+  careInit();
+
   function petApplyLang() {
     hudLevel = 0; hudCount = -1; moveKey = "";
     updateHud();
     updateMoveLabel();
     updateSoundUI();
     updateBgUI();
+    careApplyLang();
     if (bgBtn) {
       bgBtn.setAttribute("aria-label", T("pet_bg_label"));
       bgBtn.setAttribute("title", T("pet_bg_label"));
@@ -8907,6 +10312,57 @@ applyLanguage();
     });
   })();
 
+  /* 🔊 소리 기본 OFF — 사용자가 직접 켠 경우(ep_pet_sound = "1")만 ON 유지 */
+  (function initSoundPref() {
+    try {
+      var svSnd = localStorage.getItem("ep_pet_sound");
+      if (svSnd === "0") S.sound = false;
+      else if (svSnd === "1") S.sound = true;
+    } catch (err) {}
+  })();
+
+  /* iOS Safari: AudioContext 는 사용자 제스처 안에서만 열린다 — 첫 터치/클릭/키에 바로 잠금 해제 */
+  (function bindAudioUnlock() {
+    function unlock() {
+      if (!S.sound) return;
+      var a = ensureAudio();
+      if (a && a.state === "suspended") { try { a.resume(); } catch (err) {} }
+    }
+    var chipsWrap = document.querySelector(".pet-chips");
+    [stage, careGrid, chipsWrap].forEach(function (el) {
+      if (!el) return;
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(function (evt) {
+        try { el.addEventListener(evt, unlock, { capture: true, passive: true }); }
+        catch (err) { el.addEventListener(evt, unlock, true); }
+      });
+    });
+  })();
+
+  /* 🔗 ?tab=pet / ?pet= 딥링크 → 앵무새 무대가 바로 보이게 자동 스크롤 */
+  (function autoScrollToStage() {
+    var wantPet = false;
+    try {
+      var q = new URLSearchParams(location.search);
+      wantPet = q.get("tab") === "pet" || !!q.get("pet");
+    } catch (err) {}
+    if (!wantPet) return;
+    function scrollNow() {
+      if (!panel || !panel.classList.contains("active")) return;
+      var target = document.getElementById("petSpeciesRow") || stage;
+      if (!target) return;
+      var rect = target.getBoundingClientRect();
+      var top = Math.max(0, rect.top + (window.pageYOffset || window.scrollY || 0) - 8);
+      try { window.scrollTo({ top: top, behavior: "auto" }); } catch (err) { window.scrollTo(0, top); }
+    }
+    requestAnimationFrame(function () {
+      scrollNow();
+      setTimeout(scrollNow, 120);
+      setTimeout(scrollNow, 450);
+    });
+    setTimeout(scrollNow, 900);
+    window.addEventListener("load", function () { setTimeout(scrollNow, 60); });
+  })();
+
   // hook the site-wide language switch
   if (typeof applyLanguage === "function") {
     var origApplyLanguage = applyLanguage;
@@ -8927,6 +10383,7 @@ applyLanguage();
     if (dt < 0) dt = 0;
     if (!panel || !panel.classList.contains("active")) return;
     if (document.hidden) return;
+    careOnShow();
     if (cw < 10 || ch < 10) { resize(); if (cw < 10) return; }
     step(dt);
     render();
