@@ -11148,7 +11148,7 @@ applyLanguage();
           mgDrop(MG.pourX + (Math.random() - 0.5) * 8, 46, (Math.random() - 0.5) * 26, 190 + Math.random() * 80, { grav: 560, life: 1.1, size: 2.4 + Math.random() * 1.8 });
         }
         if (Math.abs(MG.pourX - bowlX) < 40) {
-          MG.level = Math.min(1, MG.level + dt / 1.15);
+          MG.level = Math.min(1, MG.level + dt / 0.95);
           MG.prog = MG.level;
           mgRefreshProg();
           MG.pourSnd -= dt;
@@ -11197,9 +11197,9 @@ applyLanguage();
         b.wingOutT = 0; b.flapSpeed = 0; b.eyeT = 0; b.blushT = 0.25; b.tailWagT = 0.4; b.tiltT = 0;
         if (!spraying) b.wetT = 0.55;
       }
-      MG.prog = mgClamp(MG.bathAcc / 30, 0, 1);
+      MG.prog = mgClamp(MG.bathAcc / 65, 0, 1);
       mgRefreshProg();
-      if (MG.bathAcc >= 30) mgFinish();
+      if (MG.bathAcc >= 65) mgFinish();
     } else if (MG.kind === "clean") {
       var times = [0.3, 0.8, 1.3];
       if (MG.dropped < 3 && MG.pt >= times[MG.dropped]) {
@@ -11914,8 +11914,8 @@ applyLanguage();
     if (MG.dim < 0.004) return;
     var d = MG.dim, W = mgW, H = MG_H;
     var dg = c.createLinearGradient(0, 0, 0, H);
-    dg.addColorStop(0, "rgba(13,17,54," + (0.87 * d).toFixed(3) + ")");
-    dg.addColorStop(1, "rgba(24,25,68," + (0.74 * d).toFixed(3) + ")");
+    dg.addColorStop(0, "rgba(10,14,52," + (0.90 * d).toFixed(3) + ")");
+    dg.addColorStop(1, "rgba(17,20,62," + (0.82 * d).toFixed(3) + ")");
     c.fillStyle = dg; c.fillRect(0, 0, W, H);
     c.save();
     c.globalAlpha = d;
@@ -11927,7 +11927,7 @@ applyLanguage();
     }
     c.fillStyle = "#FFF2B8";
     c.beginPath(); c.arc(W - 60, 46, 13, 0, 6.283); c.fill();
-    c.fillStyle = "rgb(22,24,64)";
+    c.fillStyle = "rgb(26,28,68)";
     c.beginPath(); c.arc(W - 54, 42, 11, 0, 6.283); c.fill();
     c.restore();
   }
