@@ -1753,6 +1753,85 @@ html, body {
   cursor: pointer;
   white-space: nowrap;
 }
+/* 💛 카카오·구글 로그인 (auth-bar compact pill + login modal provider buttons) */
+.auth-kakao-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 1px solid rgba(25, 25, 25, 0.14);
+  border-radius: 999px;
+  background: #FEE500;
+  color: #191919;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.auth-kakao-btn:active { transform: scale(0.98); }
+.auth-kakao-ico { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; flex: 0 0 auto; }
+.auth-kakao-ico svg { display: block; width: 13px; height: 13px; }
+.auth-kakao-btn span:last-child { white-space: nowrap; }
+.auth-bar .google-ico { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex: 0 0 auto; }
+.auth-bar .google-ico svg { display: block; width: 14px; height: 14px; }
+.auth-bar.is-guest .google-btn { padding: 4px 9px; font-size: 11.5px; gap: 4px; }
+.login-options { display: flex; flex-direction: column; gap: 9px; }
+.login-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+.login-btn:active { transform: scale(0.98); }
+.login-btn:disabled { opacity: 0.65; }
+.login-btn-google { background: #FFFFFF; color: #1F2937; border: 1.5px solid #D1D5DB; }
+.login-btn-kakao { background: #FEE500; color: #191919; border: 1.5px solid #F0D800; }
+.login-ico { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: 0 0 auto; }
+.login-ico svg { display: block; width: 19px; height: 19px; }
+.login-security-note {
+  margin: -1px 0 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+.login-security-note strong { font-weight: 800; color: var(--ink); }
+.login-hint { margin-top: -2px; }
+/* KO: 카카오가 위(주 버튼), 구글은 아래 보조 버튼 + 안내 문구 */
+html[lang="ko"] #loginRealKakaoBtn { order: 1; min-height: 52px; font-size: 16px; font-weight: 800; box-shadow: 0 4px 12px rgba(254, 229, 0, 0.4); }
+html[lang="ko"] #loginRealGoogleBtn { order: 2; }
+html[lang="ko"] #loginSecurityNote { order: 3; }
+/* EN: Google이 위(주 버튼) + 안내 문구, 카카오는 아래 보조 버튼 */
+html[lang="en"] #loginRealGoogleBtn { order: 1; min-height: 52px; font-size: 15.5px; font-weight: 800; border-color: #9CA3AF; box-shadow: 0 2px 10px rgba(35, 58, 94, 0.12); }
+html[lang="en"] #loginSecurityNote { order: 2; }
+html[lang="en"] #loginRealKakaoBtn { order: 3; }
+@media (max-width: 440px) {
+  .auth-bar.is-guest #authEmailText { display: none; }
+  .auth-bar.is-guest { gap: 4px; }
+  .auth-bar.is-guest .auth-actions { gap: 4px; }
+  .auth-bar.is-guest .auth-kakao-btn { padding: 4px 8px; }
+  .auth-bar.is-guest .google-btn { padding: 4px 8px; }
+}
 .admin-badge {
   display: inline-flex;
   align-items: center;
@@ -2998,14 +3077,15 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <span class="ad-banner-tag" aria-hidden="true" data-i18n="ad_banner_tag">AD · NOTICE</span>
   </a>
 
-  <div class="auth-bar" id="authBar" aria-label="로그인 상태" data-i18n-aria-label="auth_bar_label">
+  <div class="auth-bar is-guest" id="authBar" aria-label="로그인 상태" data-i18n-aria-label="auth_bar_label">
     <div class="auth-status" id="authStatusText">
       <span class="role-pill" id="authRolePill">비회원</span>
       <span id="authEmailText">둘러보는 중</span>
     </div>
     <div class="auth-bar-right">
       <div class="auth-actions" id="authActions">
-        <button class="google-btn" type="button" id="openLoginBtn">로그인</button>
+        <button class="auth-kakao-btn" type="button" id="openKakaoLoginBtn"><span class="auth-kakao-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.78 1.84 5.23 4.62 6.65-.14.54-.95 3.33-.99 3.54 0 0-.02.17.09.24.11.06.24.01.24.01.32-.04 3.66-2.42 4.24-2.83.56.08 1.14.11 1.74.11 5.52 0 10-3.58 10-7.99C22 6.58 17.52 3 12 3z"/></svg></span><span>카카오로 1초 시작하기</span></button>
+        <button class="google-btn" type="button" id="openGoogleLoginBtn"><span class="google-ico" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>Google 로그인</span></button>
       </div>
     </div>
   </div>
@@ -3830,15 +3910,20 @@ html[lang="en"] .tab { letter-spacing: 0; }
       </div>
       <button class="upload-close" id="loginClose" type="button" aria-label="닫기" data-i18n-aria-label="close">×</button>
     </div>
-    <div class="upload-form">
+    <div class="upload-form login-form">
       <p id="loginPromptNote" hidden style="margin:0; font-size:13.5px; font-weight:700; color:var(--accent); text-align:center; line-height:1.45;"></p>
-      <button class="btn-full" type="button" id="loginRealGoogleBtn" style="background:#FFFFFF; color:#1F2937; border:1px solid #D1D5DB; display:flex; align-items:center; justify-content:center; gap:8px;" data-i18n="btn_google_real">
-        <span style="color:#4285F4; font-weight:800; font-size:17px;">G</span>실제 Google 계정으로 로그인
-      </button>
-      <button class="btn-full" type="button" id="loginRealKakaoBtn" style="background:#FEE500; color:#191919; border:none; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800;" data-i18n="btn_kakao_real">
-        <span style="background:#191919; color:#FEE500; font-weight:900; font-size:11px; padding:2px 6px; border-radius:6px;">TALK</span>카카오 로그인
-      </button>
-      <p class="upload-hint" style="margin-top:-6px;" data-i18n="login_hint">→ 구글·카카오 모두 무료로 바로 로그인돼요. 카카오는 이메일 없이도 가입할 수 있어요.</p>
+      <div class="login-options">
+        <button class="login-btn login-btn-google" type="button" id="loginRealGoogleBtn">
+          <span class="login-ico" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
+          <span data-i18n="btn_google_real">Google 로그인</span>
+        </button>
+        <button class="login-btn login-btn-kakao" type="button" id="loginRealKakaoBtn">
+          <span class="login-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.78 1.84 5.23 4.62 6.65-.14.54-.95 3.33-.99 3.54 0 0-.02.17.09.24.11.06.24.01.24.01.32-.04 3.66-2.42 4.24-2.83.56.08 1.14.11 1.74.11 5.52 0 10-3.58 10-7.99C22 6.58 17.52 3 12 3z"/></svg></span>
+          <span data-i18n="btn_kakao_real">카카오로 1초 시작하기</span>
+        </button>
+        <p class="login-security-note" id="loginSecurityNote" data-i18n="login_google_note">구글 로그인 시 보안 주소(<strong>supabase.co</strong>)가 보여도 정상 EveryParrot 연결이에요.</p>
+      </div>
+      <p class="upload-hint login-hint" data-i18n="login_hint">→ 구글·카카오 모두 무료로 바로 로그인돼요. 카카오는 이메일 없이도 가입할 수 있어요.</p>
       <button class="btn-ghost" type="button" id="loginCancelBtn" data-i18n="close">닫기</button>
     </div>
   </div>
@@ -3882,6 +3967,8 @@ const EP_I18N = {
   email_user_preview: { ko: "user@gmail.com", en: "user@gmail.com" },
   login_google_short: { ko: "구글 로그인", en: "Sign in with Google" },
   login_short: { ko: "로그인", en: "Sign in" },
+  auth_kakao: { ko: "카카오로 1초 시작하기", en: "Kakao" },
+  auth_google: { ko: "Google 로그인", en: "Sign in with Google" },
   logout: { ko: "로그아웃", en: "Sign out" },
   switch_role: { ko: "전환", en: "Switch" },
   lang_group_label: { ko: "사이트 언어 선택", en: "Choose site language" },
@@ -4129,9 +4216,10 @@ const EP_I18N = {
   extra_preview_alt: { ko: "선택한 사진", en: "Selected Photo" },
   post_to_gallery: { ko: "사진첩에 올리기", en: "Post to Gallery" },
   login_title: { ko: "로그인", en: "Sign In" },
-  login_sub: { ko: "Google 또는 <strong>카카오</strong> 계정으로 로그인해 패스포트·사진·댓글을 남겨 보세요.", en: "Sign in with Google or <strong>Kakao</strong> to create a passport and leave photos and comments." },
-  btn_google_real: { ko: "<span style=\"color:#4285F4; font-weight:800; font-size:17px;\">G</span>실제 Google 계정으로 로그인", en: "<span style=\"color:#4285F4; font-weight:800; font-size:17px;\">G</span>Continue with Google" },
-  btn_kakao_real: { ko: "<span style=\"background:#191919; color:#FEE500; font-weight:900; font-size:11px; padding:2px 6px; border-radius:6px;\">TALK</span>카카오 로그인", en: "<span style=\"background:#191919; color:#FEE500; font-weight:900; font-size:11px; padding:2px 6px; border-radius:6px;\">TALK</span>Sign in with Kakao" },
+  login_sub: { ko: "<strong>카카오</strong> 또는 Google 계정으로 로그인해 패스포트·사진·댓글을 남겨 보세요.", en: "Sign in with Google or <strong>Kakao</strong> to create a passport and leave photos and comments." },
+  btn_google_real: { ko: "Google 로그인", en: "Sign in with Google" },
+  btn_kakao_real: { ko: "카카오로 1초 시작하기", en: "Sign in with Kakao" },
+  login_google_note: { ko: "구글 로그인 시 보안 주소(<strong>supabase.co</strong>)가 보여도 정상 EveryParrot 연결이에요.", en: "You may briefly see <strong>supabase.co</strong> on Google sign-in — that's our secure EveryParrot server." },
   login_hint: { ko: "→ 구글·카카오 모두 무료로 바로 로그인돼요. 카카오는 이메일 없이도 가입할 수 있어요.", en: "→ Both Google and Kakao sign-in are free and instant. Kakao lets you join without an email." },
   bw_title: { ko: "자유 게시판 글쓰기", en: "Write a Board Post" },
   bw_sub: { ko: "집사님들과 나누고 싶은 이야기를 편하게 적어 주세요.", en: "Share whatever you'd like with fellow parrot parents." },
@@ -7246,6 +7334,40 @@ function applyProviderUI() {
   if (k) k.style.display = EP_STATE.kakaoEnabled ? "flex" : "none";
   const g = document.getElementById("loginRealGoogleBtn");
   if (g) g.style.display = EP_STATE.googleEnabled ? "flex" : "none";
+  const note = document.getElementById("loginSecurityNote");
+  if (note) note.style.display = EP_STATE.googleEnabled ? "" : "none";
+}
+
+/* 💛 게스트 auth-bar: KO는 카카오가 주 버튼(먼저), EN은 Google이 주 버튼 */
+const AUTH_KAKAO_ICO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.78 1.84 5.23 4.62 6.65-.14.54-.95 3.33-.99 3.54 0 0-.02.17.09.24.11.06.24.01.24.01.32-.04 3.66-2.42 4.24-2.83.56.08 1.14.11 1.74.11 5.52 0 10-3.58 10-7.99C22 6.58 17.52 3 12 3z"/></svg>';
+const AUTH_GOOGLE_ICO_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+function guestAuthActionsHtml() {
+  const kakaoBtn = '<button class="auth-kakao-btn" type="button" id="openKakaoLoginBtn"><span class="auth-kakao-ico" aria-hidden="true">' + AUTH_KAKAO_ICO_SVG + '</span><span>' + escapeHtml(T("auth_kakao")) + '</span></button>';
+  const googleBtn = '<button class="google-btn" type="button" id="openGoogleLoginBtn"><span class="google-ico" aria-hidden="true">' + AUTH_GOOGLE_ICO_SVG + '</span><span>' + escapeHtml(T("auth_google")) + '</span></button>';
+  return siteLang === "en" ? (googleBtn + kakaoBtn) : (kakaoBtn + googleBtn);
+}
+
+/* auth-bar의 카카오 주 버튼: 실서버면 바로 카카오 로그인으로 이동, 오프라인이면 로그인 모달 */
+async function startKakaoLoginFromBar() {
+  if (!(EP_STATE.live && window.EP_SUPABASE && typeof window.EP_SUPABASE.signInWithKakao === "function")) {
+    openLoginModal();
+    return;
+  }
+  try {
+    const res = await window.EP_SUPABASE.signInWithKakao();
+    if (res && res.error) alert(L("카카오 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Kakao: ") + res.error.message);
+  } catch (e) {
+    alert(L("카카오 로그인 중 문제가 생겼어요: ", "There was a problem signing in with Kakao: ") + ((e && e.message) || e));
+  }
+}
+
+/* auth-bar의 Google 버튼: supabase.co 안내 문구가 있는 로그인 모달을 열어요 */
+function bindGuestAuthActions() {
+  const kb = document.getElementById("openKakaoLoginBtn");
+  if (kb) kb.addEventListener("click", startKakaoLoginFromBar);
+  const gb = document.getElementById("openGoogleLoginBtn");
+  if (gb) gb.addEventListener("click", () => openLoginModal());
 }
 
 function renderAuthUI() {
@@ -7254,6 +7376,7 @@ function renderAuthUI() {
   const actions = document.getElementById("authActions");
   const adminTab = document.getElementById("tab-admin");
   const mainTabs = document.getElementById("mainTabs");
+  const authBar = document.getElementById("authBar");
   if (!pill || !emailText || !actions || !adminTab || !mainTabs) return;
   applyProviderUI();
 
@@ -7267,16 +7390,16 @@ function renderAuthUI() {
       emailText.textContent = T("email_browsing");
       adminTab.hidden = true;
       mainTabs.classList.remove("has-admin");
-      actions.innerHTML =
-        '<button class="google-btn" type="button" id="openLoginBtn">' + T("login_short") + '</button>';
-      const openBtn = document.getElementById("openLoginBtn");
-      if (openBtn) openBtn.addEventListener("click", () => openLoginModal());
+      actions.innerHTML = guestAuthActionsHtml();
+      bindGuestAuthActions();
+      if (authBar) authBar.classList.add("is-guest");
     } else {
       pill.className = "role-pill " + (isAdmin ? "admin" : "user");
       pill.textContent = isAdmin ? T("role_admin") : T("role_member");
       emailText.textContent = user.email || realUserLabel(user);
       adminTab.hidden = !isAdmin;
       mainTabs.classList.toggle("has-admin", isAdmin);
+      if (authBar) authBar.classList.remove("is-guest");
       actions.innerHTML =
         '<button class="auth-mini-btn auth-mypage-btn" type="button" id="realMypageBtn">' + T("mypage_btn") + '</button>' +
         '<button class="auth-mini-btn" type="button" id="realLogoutBtn">' + T("logout") + '</button>';
@@ -7303,6 +7426,7 @@ function renderAuthUI() {
     emailText.textContent = "leenamil@gmail.com";
     adminTab.hidden = false;
     mainTabs.classList.add("has-admin");
+    if (authBar) authBar.classList.remove("is-guest");
     actions.innerHTML =
       '<button class="auth-mini-btn auth-mypage-btn" type="button" id="realMypageBtn">' + T("mypage_btn") + '</button>' +
       '<button class="auth-mini-btn" type="button" id="switchRoleBtn">' + T("switch_role") + '</button>' +
@@ -7316,6 +7440,7 @@ function renderAuthUI() {
     emailText.textContent = T("email_user_preview");
     adminTab.hidden = true;
     mainTabs.classList.remove("has-admin");
+    if (authBar) authBar.classList.remove("is-guest");
     actions.innerHTML =
       '<button class="auth-mini-btn auth-mypage-btn" type="button" id="realMypageBtn">' + T("mypage_btn") + '</button>' +
       '<button class="auth-mini-btn" type="button" id="switchRoleBtn">' + T("switch_role") + '</button>' +
@@ -7329,10 +7454,9 @@ function renderAuthUI() {
     emailText.textContent = T("email_browsing");
     adminTab.hidden = true;
     mainTabs.classList.remove("has-admin");
-    actions.innerHTML =
-      '<button class="google-btn" type="button" id="openLoginBtn">' + T("login_short") + '</button>';
-    const openBtn = document.getElementById("openLoginBtn");
-    if (openBtn) openBtn.addEventListener("click", () => openLoginModal());
+    actions.innerHTML = guestAuthActionsHtml();
+    bindGuestAuthActions();
+    if (authBar) authBar.classList.add("is-guest");
   }
   updateMypagePill();
 }
