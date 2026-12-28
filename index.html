@@ -8131,12 +8131,13 @@ applyLanguage();
     ctx.beginPath(); ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
 
     if (sp.species === "caique") {
+      // black cap sitting above the eyes with a soft feathered edge
       ctx.fillStyle = sp.cap;
-      ctx.beginPath(); ctx.ellipse(0, hy - 46, rx + 6, 46, 0, 0, Math.PI * 2); ctx.fill();
-      var eg = G(0, hy - 10, 0, hy + 8);
+      ctx.beginPath(); ctx.ellipse(0, hy - 54, rx + 8, 42, 0, 0, Math.PI * 2); ctx.fill();
+      var eg = G(0, hy - 22, 0, hy + 2);
       eg.addColorStop(0, "rgba(39,39,45,0.95)");
       eg.addColorStop(1, "rgba(39,39,45,0)");
-      ctx.fillStyle = eg; ctx.fillRect(-rx, hy - 10, rx * 2, 20);
+      ctx.fillStyle = eg; ctx.fillRect(-rx, hy - 22, rx * 2, 26);
     }
     if (sp.species === "cockatiel") {
       var ng = G(0, hy + 18, 0, hy + ry);
