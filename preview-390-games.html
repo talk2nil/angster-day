@@ -1,8 +1,13 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>390px games preview harness (temp)</title>
-<style>html,body{margin:0;background:#e5e7eb}iframe{width:390px;height:812px;border:0;display:block;background:#fff}</style></head>
+<style>html,body{margin:0;background:#e5e7eb}iframe{width:390px;height:812px;border:0;display:block;background:#fff}
+#ctl{position:fixed;left:410px;top:8px;font:12px sans-serif}</style></head>
 <body>
 <iframe id="fr" title="390px preview"></iframe>
+<div id="ctl">
+  <button id="holdBtn" type="button">hold-stage 1500ms</button>
+  <pre id="ctlOut"></pre>
+</div>
 <script>
 (function () {
   var fr = document.getElementById('fr');
@@ -21,6 +26,21 @@
       w.addEventListener('unhandledrejection', function (e) { w.__errs.push('rej:' + String(e.reason)); });
     } catch (e) { document.title = 'HARNESS-ERR ' + e.message; }
     setTimeout(function () { document.title = 'READY-390'; }, 500);
+  });
+  document.getElementById('holdBtn').addEventListener('click', function () {
+    var w = fr.contentWindow, d = w.document;
+    var st = d.getElementById('careStage');
+    var r = st.getBoundingClientRect();
+    var x = r.left + r.width * 0.25, y = r.top + r.height * 0.55;
+    var out = document.getElementById('ctlOut');
+    try {
+      st.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y }));
+    } catch (e) { out.textContent = 'ERR ' + e.message; return; }
+    out.textContent = 'holding at ' + Math.round(x) + ',' + Math.round(y) + ' top=' + Math.round(r.top);
+    setTimeout(function () {
+      w.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: x, clientY: y }));
+      out.textContent += ' released';
+    }, 1500);
   });
 })();
 </script>
