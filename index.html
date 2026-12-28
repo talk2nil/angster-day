@@ -597,6 +597,29 @@ html, body {
   box-shadow: 0 0 0 4px rgba(217, 78, 0, 0.35), var(--shadow);
   transition: box-shadow 0.3s ease;
 }
+/* 카드 바깥 아래쪽 슬림 스트립(관리자·본인 삭제 버튼) — 패스포트 면·도장과 분리 */
+.passport-cell { display: flex; flex-direction: column; min-width: 0; }
+.passport-cell > .passport-card { flex: 1 1 auto; }
+.passport-outside { display: flex; justify-content: flex-end; align-items: center; padding: 6px 10px 0; }
+.passport-del-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 32px;
+  padding: 4px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.passport-del-btn:hover { color: var(--danger); border-color: rgba(201, 28, 28, 0.35); }
+.passport-del-btn:active { transform: scale(0.96); }
+@media (prefers-color-scheme: dark) { .passport-del-btn:hover { border-color: rgba(255, 138, 138, 0.45); } }
 .btn-passport {
   display: flex;
   align-items: center;
@@ -2181,15 +2204,6 @@ html[lang="en"] .tab { letter-spacing: 0; }
 /* ===== Passport card: decorative stamp stays clear of the action buttons ===== */
 .passport-stamp { z-index: 1; }
 .passport-share-row { z-index: 3; flex-wrap: wrap; padding-right: 78px; }
-.passport-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-  position: relative;
-  z-index: 3;
-  padding-right: 78px;
-}
 @media (max-width: 679px) {
   html[lang="en"] .tab { font-size: 12px; padding: 8px 2px; }
   html[lang="en"] .tabs.has-admin .tab { font-size: 12px; }
@@ -3831,6 +3845,7 @@ const EP_I18N = {
   queue_note: { ko: "<strong>2026-12-29 ~ 2027-01-29</strong> 사진·영상 32개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.", en: "<strong>2026-12-29 ~ 2027-01-29</strong> 32 photos & videos are queued in order. New photos go live every day at 10 AM KST." },
   collab_title: { ko: "AI 영상 친구", en: "AI Video Friends" },
   collab_request_line: { ko: "{0} 가 {1} 에게 신청했어요!", en: "{0} requested {1}!" },
+  collab_passport_link_aria: { ko: "{0} 패스포트 보기", en: "View {0}'s passport" },
   collab_lead: { ko: "우리 앵무새들끼리 실제로 만나긴 어렵지만, AI가 둘이 진짜로 만나 수다 떠는 장면을 만들어 드려요! 세상에 하나뿐인 AI 영상 친구, 재밌게 즐겨 주세요.", en: "Our parrots may never meet in real life, but AI can make them meet and chat! Enjoy one-of-a-kind AI Video Friends clips made just for them." },
   collab_apply_btn: { ko: "AI 영상 친구 신청하기", en: "Request an AI Video Friend" },
   guide_title: { ko: "앵무새 종류 보기", en: "Parrot Types" },
@@ -4175,6 +4190,7 @@ const EP_I18N = {
   passport_field_guardian: { ko: "집사 / 지역", en: "Guardian" },
   btn_add_photo: { ko: "+ 사진 올리기", en: "+ Add Photo" },
   btn_delete: { ko: "삭제", en: "Delete" },
+  aria_del_passport: { ko: "{0} {1} 패스포트 삭제", en: "Delete {0} {1} passport" },
   btn_channel_sns: { ko: "채널 · SNS", en: "Channel / SNS" },
   confirm_del_passport: { ko: "{0} {1} 패스포트를 삭제할까요?\n사진첩에 올라간 이 패스포트의 사진도 함께 삭제돼요.", en: "Delete {0} {1}'s passport?\nAll photos of this passport in the gallery will be deleted too." },
   err_passport_del: { ko: "패스포트를 삭제하지 못했어요.", en: "Couldn't delete the passport." },
@@ -4616,7 +4632,7 @@ function collabRequestLineHtml(post) {
   if (!post) return "";
   const fromNo = collabPartyNo(post.fromNo), toNo = collabPartyNo(post.toNo);
   if (!fromNo || !toNo) return "";
-  const link = (no, name) => '<a class="passport-link" href="#passport-' + formatPassportId(no) + '" data-passport-no="' + no + '">' + escapeHtml(name) + '</a>';
+  const link = (no, name) => '<a class="passport-link" href="#passport-' + formatPassportId(no) + '" data-passport-no="' + no + '" aria-label="' + escapeHtml(T("collab_passport_link_aria", name)) + '">' + escapeHtml(name) + '</a>';
   return T("collab_request_line", link(fromNo, collabPartyName(post, "from")), link(toNo, collabPartyName(post, "to")));
 }
 function collabRequestPlainText(post) {
@@ -6732,7 +6748,7 @@ function renderPassports() {
   const emptyCard = document.getElementById("emptyPassportCard");
   if (!passportGrid || !emptyCard) return;
 
-  passportGrid.querySelectorAll(".passport-card.preview-custom").forEach((el) => el.remove());
+  passportGrid.querySelectorAll(".passport-cell.preview-custom").forEach((el) => el.remove());
 
   const passports = getAllPassports();
   renderCountryStats(passports);
@@ -6745,8 +6761,10 @@ function renderPassports() {
     if (p.isStaticNo001) continue;
     const isPending = p.statusState === "pending";
     const isRejected = p.statusState === "rejected";
+    const cell = document.createElement("div");
+    cell.className = "passport-cell preview-custom";
     const card = document.createElement("article");
-    card.className = "passport-card preview-custom" + (isPending || isRejected ? " pending-card" : "");
+    card.className = "passport-card" + (isPending || isRejected ? " pending-card" : "");
     card.id = "passport-" + p.id;
     const myPhotoCount = EP_STATE.live
       ? livePhotos.filter((x) => x.passport_id === p.id && (isAdmin || x.status === "approved" || (meId && x.user_id === meId))).length
@@ -6789,12 +6807,6 @@ function renderPassports() {
         ? '    <a class="btn-passport-link" href="' + escapeHtml(p.socialUrl) + '" target="_blank" rel="noopener noreferrer">' + T("btn_channel_sns") + '</a>'
         : '') +
       '  </div>' +
-      '  <div class="passport-actions">' +
-      '    <button class="btn-outline" type="button" data-add-photo="' + escapeHtml(p.id) + '" style="flex:1; min-height:38px; font-size:12.5px;">' + T("btn_add_photo") + '</button>' +
-      (canDelete
-        ? '    <button class="btn-ghost" type="button" data-del-passport="' + escapeHtml(p.id) + '" style="width:auto; min-height:38px; padding:0 12px; font-size:12px;">' + T("btn_delete") + '</button>'
-        : '') +
-      '  </div>' +
       '  <div class="passport-stamp" aria-hidden="true"><strong>' + (isRejected ? "REJECTED" : isPending ? "PENDING" : cInfo.code) + '</strong><span>' + escapeHtml(dateText) + '</span></div>' +
       '</div>';
     card.querySelector("[data-share-passport]").addEventListener("click", (ev) => {
@@ -6814,9 +6826,13 @@ function renderPassports() {
         stampBottom: dateText
       }, ev.currentTarget);
     });
-    card.querySelector("[data-add-photo]").addEventListener("click", () => openPhotoUploadModal(p.id));
-    const delBtn = card.querySelector("[data-del-passport]");
-    if (delBtn) {
+    cell.appendChild(card);
+    /* 🗑 삭제(관리자·본인)는 패스포트 카드 바깥 아래쪽 슬림 스트립에 — 카드 면·도장과 분리 */
+    if (canDelete) {
+      const outside = document.createElement("div");
+      outside.className = "passport-outside";
+      outside.innerHTML = '<button type="button" class="passport-del-btn" data-del-passport="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(T("aria_del_passport", p.noLabel, p.name)) + '">🗑 ' + escapeHtml(T("btn_delete")) + '</button>';
+      const delBtn = outside.querySelector("[data-del-passport]");
       delBtn.addEventListener("click", async () => {
         if (EP_STATE.live) {
           if (!confirm(T("confirm_del_passport", p.noLabel, p.name))) return;
@@ -6833,8 +6849,9 @@ function renderPassports() {
         renderGallery();
         renderAdminPanel();
       });
+      cell.appendChild(outside);
     }
-    passportGrid.insertBefore(card, emptyCard);
+    passportGrid.insertBefore(cell, emptyCard);
   }
 
   // 다음 번호 = 표시 번호 최대값 + 1 (NO. 001 정적 카드를 항상 포함해서 계산)
