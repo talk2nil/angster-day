@@ -1916,14 +1916,11 @@ html[lang="en"] .tab { letter-spacing: 0; }
 .pet-wrap { display: grid; gap: 10px; min-width: 0; }
 .pet-species-row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  overflow-x: auto;
   padding: 2px 2px 4px;
-  margin: 0 -2px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
 }
-.pet-species-row::-webkit-scrollbar { display: none; }
 .pet-sp {
   flex: 0 0 auto;
   display: inline-flex;
