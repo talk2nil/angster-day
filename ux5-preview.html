@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>UX5 preview harness</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{display:block;width:100vw;height:100vh;border:0}</style>
+</head>
+<body>
+<iframe id="pvFrame" title="preview"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var mode = q.get("mode") === "win" ? "win" : "msg";
+  var frame = document.getElementById("pvFrame");
+  var logEl = document.createElement("div");
+  logEl.id = "pvLog";
+  logEl.style.cssText = "position:fixed;left:0;bottom:0;z-index:9;font:12px monospace;background:#000;color:#0f0;padding:2px 6px;opacity:.85";
+  document.body.appendChild(logEl);
+  function log(s) { logEl.textContent = s; document.title = s; }
+
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  if (mode === "win") {
+    // guest state: 7 of 8 care missions done today, "kiss" left for the 8th → triggers the 8/8 celebration bubble
+    try {
+      localStorage.setItem("ep_care_guest_v1", JSON.stringify({
+        points: 2, monthly: 2, month: today.slice(0, 7), streak: 1,
+        lastDate: "", date: today,
+        actions: ["feed", "water", "bath", "clean", "pet_head", "toy", "sleep"],
+        petCount: 0, petDate: "", lastPetDate: ""
+      }));
+    } catch (e) {}
+  }
+
+  frame.src = "/?tab=games&game=care&lang=ko&pv=" + mode + "&v=" + Date.now();
+
+  function pe(w, target, type, x, y) {
+    var ev = new w.PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 11, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerdown" ? 1 : 0 });
+    target.dispatchEvent(ev);
+  }
+  function tap(w, st, x, y) {
+    pe(w, st, "pointerdown", x, y);
+    pe(w, st, "pointerup", x, y);
+  }
+  function freeze(w) {
+    try { w.requestAnimationFrame = function () { return 0; }; } catch (e) {}
+    try { w.setTimeout = function () { return 0; }; } catch (e) {}
+    try { for (var i = 1; i < 500000; i++) w.clearTimeout(i); } catch (e) {}
+  }
+  function poll(maxMs, cond, ok, fail) {
+    var t0 = Date.now();
+    var iv = setInterval(function () {
+      var v = null;
+      try { v = cond(); } catch (e) {}
+      if (v) { clearInterval(iv); ok(); }
+      else if (Date.now() - t0 > maxMs) { clearInterval(iv); fail(); }
+    }, 30);
+  }
+
+  frame.addEventListener("load", function () {
+    var w = frame.contentWindow, d = frame.contentDocument;
+    var tries = 0;
+    var wait = setInterval(function () {
+      tries++;
+      if (d.readyState !== "complete") return;
+      var btn = d.querySelector('.care-btn[data-care="' + (mode === "win" ? "kiss" : "feed") + '"]');
+      var st = d.getElementById("careStage");
+      if (!btn || !st) return;
+      if (tries < 14) return;   // give the page ~1.4s to finish booting
+      clearInterval(wait);
+
+      log("start " + mode);
+      btn.click();
+      var rect = st.getBoundingClientRect();
+      var mgK = rect.height / 290;
+      var mgBs = Math.max(1, Math.min((rect.width / mgK) / 420, 1.28));
+
+      if (mode === "msg") {
+        // 3 sunflower seeds: left, right, center — near the floor so they land quickly
+        var pts = [[rect.left + rect.width * 0.33, rect.top + rect.height * 0.80],
+                   [rect.left + rect.width * 0.66, rect.top + rect.height * 0.80],
+                   [rect.left + rect.width * 0.40, rect.top + rect.height * 0.82]];
+        pts.forEach(function (p, i) { setTimeout(function () { tap(w, st, p[0], p[1]); }, 250 + i * 450); });
+        poll(5000, function () { return d.querySelector("#careDonePop.show"); }, function () {
+          var t = d.getElementById("careDonePop").textContent;
+          log("donePop " + t);
+          setTimeout(function () { freeze(w); log("FROZEN " + t); }, 420);
+        }, function () { log("TIMEOUT waiting donePop; prog=" + d.getElementById("careProg").textContent); });
+      } else {
+        // kiss: 3 taps on the heart at the bird's head (bird stands at stage center, facing right)
+        var cx = rect.left + rect.width / 2 + 20 * mgBs * mgK;
+        var cy = rect.top + (246 - 52 * mgBs) * mgK;
+        [250, 600, 950].forEach(function (t) { setTimeout(function () { tap(w, st, cx, cy); }, t); });
+        poll(6000, function () { return d.querySelector("#careWinBubble.show"); }, function () {
+          var b = d.getElementById("careWinBubble");
+          log("winBubble " + b.textContent);
+          setTimeout(function () { freeze(w); log("FROZEN win " + b.textContent + " / " + d.getElementById("careStatus").textContent); }, 450);
+        }, function () { log("TIMEOUT winBubble; status=" + (d.getElementById("careStatus") || {}).textContent); });
+      }
+    }, 100);
+  });
+})();
+</script>
+</body>
+</html>
