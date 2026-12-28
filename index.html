@@ -10,11 +10,11 @@
 <meta property="og:title" content="전 세계 앵무새 친구들의 놀이터">
 <meta property="og:description" content="우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 패스포트와 AI 합동 영상을 함께 즐겨 보세요!">
 <meta property="og:url" content="https://everyparrot.com/">
-<meta property="og:image" content="https://everyparrot.com/images/hero.jpg">
+<meta property="og:image" content="https://everyparrot.com/images/hero-angster-santa.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="전 세계 앵무새 친구들의 놀이터">
 <meta name="twitter:description" content="우리 집 앵무새, 패스포트 있나요? 사진첩·패스포트·AI 합동 영상">
-<meta name="twitter:image" content="https://everyparrot.com/images/hero.jpg">
+<meta name="twitter:image" content="https://everyparrot.com/images/hero-angster-santa.jpg">
 <style>
 /*
   Three things this page could be:
@@ -95,23 +95,27 @@ html, body {
   .hero {
     margin: 16px 0 18px;
     border-radius: 26px;
-    min-height: 290px;
+    min-height: 340px;
     padding: 28px 28px 24px;
   }
 }
+/* 🎅 산타 앵스터: 눈·부리·산타 모자 폼폼·금색 나비 리본이 제목 위로 포근하게 보이도록 세로 위치 조정 */
 .hero img.hero-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 58%;
+  object-position: center 26%;
+}
+@media (max-width: 679px) {
+  .hero img.hero-bg { object-position: center 24%; }
 }
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(28, 21, 15, 0.08) 0%, rgba(28, 21, 15, 0.4) 55%, rgba(28, 21, 15, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(46, 24, 8, 0) 0%, rgba(46, 24, 8, 0.05) 42%, rgba(52, 26, 8, 0.4) 70%, rgba(46, 20, 4, 0.8) 100%);
 }
 .hero-body {
   position: relative;
@@ -124,12 +128,13 @@ html, body {
   font-size: clamp(20px, 5.4vw, 40px);
   letter-spacing: -0.01em;
   line-height: 1.08;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.35);
+  text-shadow: 0 2px 12px rgba(70, 24, 0, 0.6), 0 1px 3px rgba(50, 16, 0, 0.55);
 }
 .hero-sub {
   margin: 0;
   font-size: 14px;
-  color: rgba(255, 250, 240, 0.94);
+  color: rgba(255, 250, 240, 0.96);
+  text-shadow: 0 1px 6px rgba(50, 18, 0, 0.6);
 }
 
 /* Compact external channel boxes (smaller than main menu) */
@@ -2373,7 +2378,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
 <body>
 <div class="wrap">
   <header class="hero">
-    <img class="hero-bg" src="images/hero.jpg" alt="산타 모자와 전구 장식 앞의 앵스터" data-i18n-alt="hero_alt">
+    <img class="hero-bg" src="images/hero-angster-santa.jpg" alt="산타 모자 쓰고 방긋 웃는 앵스터" data-i18n-alt="hero_alt">
     <div class="hero-body">
       <h1 class="hero-title" data-i18n="hero_title">전 세계 앵무새 친구들의 놀이터</h1>
       <p class="hero-sub" data-i18n="hero_sub">우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 함께 시작해요!</p>
@@ -3249,7 +3254,7 @@ const EP_I18N = {
   meta_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·앵무새 패스포트·AI 합동 영상·종류 보기·자유 게시판을 함께 즐겨 보세요.", en: "Does your parrot have a passport? Enjoy the photo gallery, Parrot Passports, AI collab videos, species guide, and community board together." },
   meta_og_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 패스포트와 AI 합동 영상을 함께 즐겨 보세요!", en: "Does your parrot have a passport? Create a passport and an AI collab video with just one photo!" },
   meta_tw_desc: { ko: "우리 집 앵무새, 패스포트 있나요? 사진첩·패스포트·AI 합동 영상", en: "Does your parrot have a passport? Gallery, Passports, and AI collab videos" },
-  hero_alt: { ko: "산타 모자와 전구 장식 앞의 앵스터", en: "Angster in front of a Santa hat and fairy lights" },
+  hero_alt: { ko: "산타 모자 쓰고 방긋 웃는 앵스터", en: "Angster smiling in a Santa hat" },
   hero_title: { ko: "전 세계 앵무새 친구들의 놀이터", en: "A Playground for Parrots Worldwide" },
   hero_sub: { ko: "우리 집 앵무새, 패스포트 있나요? 사진 한 장으로 함께 시작해요!", en: "Does your parrot have a passport? Start with just one photo!" },
   auth_bar_label: { ko: "로그인 상태", en: "Sign-in status" },
