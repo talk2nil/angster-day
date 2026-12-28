@@ -12,8 +12,15 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var mode = q.get("mode") === "win" ? "win" : "msg";
+  var mode = q.get("mode") === "win" ? "win" : (q.get("mode") === "view" ? "view" : "msg");
+  var lg = q.get("lg") === "en" ? "en" : "ko";
   var frame = document.getElementById("pvFrame");
+  if (q.get("w")) {
+    frame.style.width = Math.round(Number(q.get("w")) || 390) + "px";
+    frame.style.height = Math.round(Number(q.get("h")) || 844) + "px";
+    document.documentElement.style.background = "#888";
+    document.body.style.background = "#888";
+  }
   var logEl = document.createElement("div");
   logEl.id = "pvLog";
   logEl.style.cssText = "position:fixed;left:0;bottom:0;z-index:9;font:12px monospace;background:#000;color:#0f0;padding:2px 6px;opacity:.85";
@@ -33,7 +40,7 @@
     } catch (e) {}
   }
 
-  frame.src = "/?tab=games&game=care&lang=ko&pv=" + mode + "&v=" + Date.now();
+  frame.src = "/?tab=games&game=care&lang=" + lg + "&pv=" + mode + "&v=" + Date.now();
 
   function pe(w, target, type, x, y) {
     var ev = new w.PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 11, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerdown" ? 1 : 0 });
@@ -59,6 +66,7 @@
   }
 
   frame.addEventListener("load", function () {
+    if (mode === "view") { log("view ready " + frame.contentWindow.innerWidth + "x" + frame.contentWindow.innerHeight); return; }
     var w = frame.contentWindow, d = frame.contentDocument;
     var tries = 0;
     var wait = setInterval(function () {
