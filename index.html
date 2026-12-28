@@ -2060,6 +2060,10 @@ html[lang="en"] .tab { letter-spacing: 0; }
   /* "AI Video Friends" is the longest tab label — slightly tighter on 390px phones so it never crowds the button edge */
   html[lang="en"] .tabs #tab-collab { font-size: 12px; letter-spacing: -0.01em; }
 }
+@media (min-width: 680px) {
+  /* same for the 6-up desktop tab bar: give the English label comfortable breathing room */
+  html[lang="en"] .tabs #tab-collab { font-size: 15px; letter-spacing: -0.01em; }
+}
 
 .pet-wrap { display: grid; gap: 10px; min-width: 0; }
 .pet-species-row {
