@@ -6925,7 +6925,8 @@ function openPhotoUploadModal(defaultPassportId) {
     if (!EP_STATE.session || !EP_STATE.user) { promptLogin(T("msg_login_photo")); return; }
     const meId = EP_STATE.user.id;
     const all = EP_STATE.db.passports.map(realPassportToItem).filter((p) => p.statusState !== "rejected");
-    const mine = EP_STATE.isAdmin ? all : all.filter((p) => p.userId === meId);
+    /* 🔒 연결 패스포트 목록은 항상 내(로그인한 사용자) 앵무새 것만 — 관리자여도 남의 패스포트는 보이지 않아요 */
+    const mine = all.filter((p) => p.userId === meId);
     const noView = document.getElementById("photoNoPassportView");
     const formEl = document.getElementById("photoUploadForm");
     const subEl = document.getElementById("photoUploadSub");
