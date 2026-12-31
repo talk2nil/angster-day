@@ -866,7 +866,7 @@
                   </div>
                   <span class="story-reporter">${esc(s.reporter[lang])}</span>
                 </div>
-                <iframe class="video-embed-frame" src="https://www.youtube.com/embed/${encodeURIComponent(s.embedId)}?rel=0&playsinline=1" title="${esc(s.alt[lang])}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <iframe class="video-embed-frame" id="kpnVideoFrame" src="https://www.youtube.com/embed/${encodeURIComponent(s.embedId)}?enablejsapi=1&amp;rel=0&amp;playsinline=1&amp;loop=0" title="${esc(s.alt[lang])}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
               </article>
               <p class="slide-hint">${esc(t.hintCard)}</p>
             </section>
@@ -963,6 +963,60 @@
           }
         });
       }
+
+      bindVideoPlayer();
+    }
+
+    let kpnYtPlayer = null;
+    let ytApiRequested = false;
+
+    function bindVideoPlayer() {
+      const frame = document.getElementById("kpnVideoFrame");
+      if (!frame) {
+        kpnYtPlayer = null;
+        return;
+      }
+      if (window.YT && window.YT.Player) {
+        try {
+          kpnYtPlayer = new window.YT.Player(frame, {
+            events: {
+              onStateChange: e => {
+                if (e.data === 0) {
+                  try { e.target.stopVideo(); } catch {}
+                }
+              }
+            }
+          });
+        } catch {
+          kpnYtPlayer = null;
+        }
+      } else if (!ytApiRequested) {
+        ytApiRequested = true;
+        const prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (typeof prevReady === "function") try { prevReady(); } catch {}
+          bindVideoPlayer();
+        };
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+      }
+    }
+
+    function pauseVideoIfPlaying() {
+      if (kpnYtPlayer && typeof kpnYtPlayer.pauseVideo === "function") {
+        try { kpnYtPlayer.pauseVideo(); } catch {}
+      }
+      const frame = document.getElementById("kpnVideoFrame");
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage(JSON.stringify({
+            event: "command",
+            func: "pauseVideo",
+            args: []
+          }), "*");
+        } catch {}
+      }
     }
 
     function goTo(idx) {
@@ -1000,7 +1054,15 @@
 
       prevBtn.hidden = idx === 0;
       nextBtn.hidden = idx === SLIDES.length - 1;
+
+      if (slide.type !== "video") {
+        pauseVideoIfPlaying();
+      }
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseVideoIfPlaying();
+    });
 
     let scrollTimer;
     deck.addEventListener("scroll", () => {
