@@ -319,6 +319,62 @@
       white-space: nowrap;
     }
 
+    .video-card-link {
+      position: relative;
+      display: block;
+      width: 100%;
+      background: #1c2228;
+      text-decoration: none;
+      overflow: hidden;
+    }
+    .video-card-link img {
+      display: block;
+      width: 100%;
+      max-height: 54vh;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    .video-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(16, 22, 28, 0.28);
+    }
+    .video-play-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #ff0033;
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 28px;
+      padding-left: 4px;
+    }
+    .video-cta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 12px 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      background: var(--bubble);
+      color: var(--ink);
+      font-family: "Jua", sans-serif;
+      font-size: 16px;
+      text-decoration: none;
+      box-shadow: 0 3px 0 var(--line);
+    }
+
     .story-poster {
       display: flex;
       align-items: center;
@@ -668,6 +724,22 @@
           url: { ko: "https://www.youtube.com/watch?v=Tq9fzp-Xf0o", en: "https://www.youtube.com/watch?v=jotnnMcKTBU" }
         }
       },
+      {
+        type: "video",
+        id: "video",
+        cat: { ko: "📺 영상 뉴스", en: "📺 Video News" },
+        reporter: { ko: "30초 수다 요약", en: "30s Chat Recap" },
+        url: "https://www.youtube.com/shorts/XyZd1OGy_O4",
+        thumb: "images/video-news-thumb.jpg?v=1",
+        alt: {
+          ko: "앵무새 친구 둘이 30초 수다로 정리한 2026년 12월 31일 오늘의 한국 뉴스",
+          en: "30-second parrot chat recap of Dec 31, 2026 Korean news"
+        },
+        cta: {
+          ko: "▶ 유튜브에서 30초 수다 영상 보기",
+          en: "▶ Watch 30s Chat Video on YouTube"
+        }
+      },
       { type: "end", id: "end" }
     ];
 
@@ -681,6 +753,7 @@
       { id: "tech",     label: { ko: "🤖 테크", en: "🤖 Tech" },     targetIndex: 9 },
       { id: "health",   label: { ko: "🧣 건강", en: "🧣 Health" },   targetIndex: 10 },
       { id: "kdrama",   label: { ko: "🎬 K-드라마", en: "🎬 K-Drama" }, targetIndex: 11 },
+      { id: "video",    label: { ko: "📺 영상뉴스", en: "📺 Video" },   targetIndex: 12 },
     ];
 
     const deck = document.getElementById("deck");
@@ -752,6 +825,28 @@
                 <p class="cover-ai-note">${esc(t.aiNote)}</p>
               </div>
               <p class="slide-hint">${esc(t.hintCover)}</p>
+            </section>
+          `;
+        }
+        if (s.type === "video") {
+          return `
+            <section class="slide" data-idx="${idx}">
+              <article class="story-card">
+                <div class="story-head">
+                  <div class="story-left">
+                    <span class="story-tag">${esc(s.cat[lang])}</span>
+                  </div>
+                  <span class="story-reporter">${esc(s.reporter[lang])}</span>
+                </div>
+                <a class="video-card-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.alt[lang])}">
+                  <img src="${esc(s.thumb)}" alt="${esc(s.alt[lang])}" />
+                  <div class="video-play-overlay">
+                    <span class="video-play-circle" aria-hidden="true">▶</span>
+                  </div>
+                </a>
+                <a class="video-cta-bar" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.cta[lang])}</a>
+              </article>
+              <p class="slide-hint">${esc(t.hintCard)}</p>
             </section>
           `;
         }
