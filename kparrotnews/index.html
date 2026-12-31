@@ -323,6 +323,9 @@
       position: relative;
       display: block;
       width: 100%;
+      padding: 0;
+      border: 0;
+      cursor: pointer;
       background: #1c2228;
       text-decoration: none;
       overflow: hidden;
@@ -333,6 +336,14 @@
       max-height: 54vh;
       object-fit: cover;
       object-position: center 22%;
+    }
+    .video-embed-frame {
+      display: block;
+      width: 100%;
+      height: 54vh;
+      min-height: 360px;
+      border: 0;
+      background: #000;
     }
     .video-play-overlay {
       position: absolute;
@@ -360,10 +371,11 @@
     }
     .video-cta-bar {
       display: flex;
+      width: calc(100% - 24px);
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin: 10px 12px 12px;
+      margin: 10px 12px 6px;
       padding: 11px 14px;
       border-radius: 14px;
       border: 2px solid var(--line);
@@ -372,7 +384,17 @@
       font-family: "Jua", sans-serif;
       font-size: 16px;
       text-decoration: none;
+      cursor: pointer;
       box-shadow: 0 3px 0 var(--line);
+    }
+    .video-ext-link {
+      display: block;
+      text-align: center;
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .story-poster {
@@ -730,14 +752,19 @@
         cat: { ko: "📺 영상 뉴스", en: "📺 Video News" },
         reporter: { ko: "30초 수다 요약", en: "30s Chat Recap" },
         url: "https://www.youtube.com/shorts/XyZd1OGy_O4",
+        embedId: "XyZd1OGy_O4",
         thumb: "images/video-news-thumb.jpg?v=1",
         alt: {
           ko: "앵무새 친구 둘이 30초 수다로 정리한 2026년 12월 31일 오늘의 한국 뉴스",
           en: "30-second parrot chat recap of Dec 31, 2026 Korean news"
         },
         cta: {
-          ko: "▶ 유튜브에서 30초 수다 영상 보기",
-          en: "▶ Watch 30s Chat Video on YouTube"
+          ko: "▶ 여기서 바로 30초 영상 보기",
+          en: "▶ Play 30s Chat Video Here"
+        },
+        ext: {
+          ko: "유튜브 앱에서 보기",
+          en: "Open in YouTube"
         }
       },
       { type: "end", id: "end" }
@@ -838,13 +865,16 @@
                   </div>
                   <span class="story-reporter">${esc(s.reporter[lang])}</span>
                 </div>
-                <a class="video-card-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.alt[lang])}">
-                  <img src="${esc(s.thumb)}" alt="${esc(s.alt[lang])}" />
-                  <div class="video-play-overlay">
-                    <span class="video-play-circle" aria-hidden="true">▶</span>
-                  </div>
-                </a>
-                <a class="video-cta-bar" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.cta[lang])}</a>
+                <div id="videoCardSlot">
+                  <button class="video-card-link" type="button" data-embed="${esc(s.embedId)}" aria-label="${esc(s.alt[lang])}">
+                    <img src="${esc(s.thumb)}" alt="${esc(s.alt[lang])}" />
+                    <div class="video-play-overlay">
+                      <span class="video-play-circle" aria-hidden="true">▶</span>
+                    </div>
+                  </button>
+                </div>
+                <button class="video-cta-bar" type="button" data-embed="${esc(s.embedId)}">${esc(s.cta[lang])}</button>
+                <a class="video-ext-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.ext[lang])}</a>
               </article>
               <p class="slide-hint">${esc(t.hintCard)}</p>
             </section>
@@ -914,6 +944,16 @@
           lightboxImg.src = btn.dataset.full;
           lightboxImg.alt = btn.dataset.alt;
           lightbox.classList.add("open");
+        });
+      });
+
+      document.querySelectorAll("[data-embed]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const slot = document.getElementById("videoCardSlot");
+          const id = btn.dataset.embed;
+          if (!slot || !id) return;
+          slot.innerHTML = `<iframe class="video-embed-frame" src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" title="K-ParrotNews Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+          document.querySelectorAll(".video-cta-bar").forEach(b => b.style.display = "none");
         });
       });
 
