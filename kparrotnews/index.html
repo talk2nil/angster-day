@@ -464,10 +464,6 @@
       flex: 1 1 auto;
       overflow: hidden;
     }
-    a.story-img-btn {
-      cursor: pointer;
-      text-decoration: none;
-    }
     .story-img-btn img {
       display: block;
       width: 100%;
@@ -908,10 +904,10 @@
                 </div>
                 <span class="story-reporter">${esc(s.reporter[lang])}</span>
               </div>
+              <button class="story-img-btn" type="button" data-full="${esc(s.img[lang])}" data-alt="${esc(s.alt[lang])}" aria-label="${esc(s.alt[lang])}">
+                <img src="${esc(s.img[lang])}" alt="${esc(s.alt[lang])}" />
+              </button>
               ${posterUrl ? `
-                <a class="story-img-btn" href="${esc(posterUrl)}" aria-label="${esc(s.poster.title[lang])}">
-                  <img src="${esc(s.img[lang])}" alt="${esc(s.alt[lang])}" />
-                </a>
                 <a class="story-poster" href="${esc(posterUrl)}">
                   <img src="${esc(s.poster.img[lang])}" alt="${esc(s.poster.title[lang])}" />
                   <div class="story-poster-meta">
@@ -920,11 +916,7 @@
                   </div>
                   <span class="story-poster-play" aria-hidden="true">▶</span>
                 </a>
-              ` : `
-                <button class="story-img-btn" type="button" data-full="${esc(s.img[lang])}" data-alt="${esc(s.alt[lang])}" aria-label="${esc(s.alt[lang])}">
-                  <img src="${esc(s.img[lang])}" alt="${esc(s.alt[lang])}" />
-                </button>
-              `}
+              ` : ""}
             </article>
             <p class="slide-hint">${esc(t.hintCard)}</p>
           </section>
