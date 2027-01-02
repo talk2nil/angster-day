@@ -3250,7 +3250,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
     <div class="grid" id="galleryGrid"></div>
 
     <div class="queue-note">
-      <span data-i18n="queue_note"><strong>2027-01-02 ~ 2027-02-05</strong> 사진·영상 35개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.</span>
+      <span data-i18n="queue_note"><strong>2027-01-03 ~ 2027-02-07</strong> 사진·영상 36개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.</span>
     </div>
   </section>
 
@@ -3806,7 +3806,7 @@ html[lang="en"] .tab { letter-spacing: 0; }
   <div class="channel-strip" aria-label="연결된 채널" data-i18n-aria-label="channels_label">
     <a class="channel-box" href="https://www.youtube.com/channel/UCIfCKMCnpwGbUsl3wrIdN_w" target="_blank" rel="noopener noreferrer">
       <strong data-i18n="ch_youtube">유튜브 쇼츠 채널</strong>
-      <span data-i18n="ch_youtube_sub">17편 공개 · 매일 10시</span>
+      <span data-i18n="ch_youtube_sub">18편 공개 · 매일 10시</span>
     </a>
     <a class="channel-box" href="https://essay70066.tistory.com" target="_blank" rel="noopener noreferrer">
       <strong data-i18n="ch_tistory">티스토리 블로그</strong>
@@ -3838,6 +3838,9 @@ html[lang="en"] .tab { letter-spacing: 0; }
       <a class="btn-full photo-link-btn" id="modalPhotoLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
       <button class="btn-outline" id="modalPhotoDeleteBtn" type="button" style="display:none; margin:0 0 10px; border-color:var(--danger); color:var(--danger);" data-i18n="delete_photo">이 사진 삭제하기</button>
       <div class="modal-links" id="modalLinks">
+        <div class="post-link-group" data-post-links="2027-01-02" hidden>
+          <a class="btn-full" href="https://www.youtube.com/shorts/CUo2w5VdIbo" target="_blank" rel="noopener noreferrer" data-i18n="link_shorts">유튜브 쇼츠 보러 가기</a>
+        </div>
         <div class="post-link-group" data-post-links="2027-01-01" hidden>
           <a class="btn-full" href="https://www.youtube.com/shorts/nS4W7xMrG7I" target="_blank" rel="noopener noreferrer" data-i18n="link_shorts">유튜브 쇼츠 보러 가기</a>
           <a class="btn-full secondary" href="https://essay70066.tistory.com/16" target="_blank" rel="noopener noreferrer" data-i18n="link_blog">티스토리 글 읽기</a>
@@ -4137,13 +4140,13 @@ const EP_I18N = {
   tab_admin: { ko: "관리자", en: "Admin" },
   channels_label: { ko: "연결된 채널", en: "Connected channels" },
   ch_youtube: { ko: "유튜브 쇼츠 채널", en: "YouTube Shorts Channel" },
-  ch_youtube_sub: { ko: "17편 공개 · 매일 10시", en: "17 videos live · Daily 10 AM" },
+  ch_youtube_sub: { ko: "18편 공개 · 매일 10시", en: "18 videos live · Daily 10 AM" },
   ch_tistory: { ko: "티스토리 블로그", en: "Tistory Blog (Korean)" },
   teaser_alt: { ko: "회색 티셔츠 가슴팍에 꼭 붙어 올려다보는 앵스터", en: "Angster snuggled up on a grey T-shirt, looking up" },
   teaser_title: { ko: "내일(1/2) 토요일 예고", en: "Tomorrow's Sneak Peek (1/2, Sat)" },
   teaser_desc: { ko: "회색 티셔츠 가슴팍에 꼭 붙어 올려다보는 앵스터가 내일 오전 10시에 쇼츠와 홈페이지로 올라갈 예정이에요.", en: "Angster snuggled up on a grey T-shirt and looking up goes live tomorrow at 10 AM KST on Shorts and right here." },
   gallery_add_photo: { ko: "+ 사진 올리기", en: "+ Add Photo" },
-  queue_note: { ko: "<strong>2027-01-02 ~ 2027-02-05</strong> 사진·영상 35개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.", en: "<strong>2027-01-02 ~ 2027-02-05</strong> 35 photos & videos are queued in order. New photos go live every day at 10 AM KST." },
+  queue_note: { ko: "<strong>2027-01-03 ~ 2027-02-07</strong> 사진·영상 36개가 순서대로 예약돼 있어요. 새 사진은 매일 오전 10시에 올라와요.", en: "<strong>2027-01-03 ~ 2027-02-07</strong> 36 photos & videos are queued in order. New photos go live every day at 10 AM KST." },
   collab_title: { ko: "AI 영상 친구", en: "AI Video Friends" },
   collab_request_line: { ko: "{0} 가 {1} 에게 신청했어요!", en: "{0} requested {1}!" },
   collab_passport_link_aria: { ko: "{0} 패스포트 보기", en: "View {0}'s passport" },
@@ -5086,6 +5089,19 @@ const DAILY_COLLAB_LIMIT = 3; // 합동 영상 신청 하루 한도 (KST 자정 
 const COLLAB_DUP_WINDOW_MS = 10 * 60 * 1000; // 같은 내용을 최근 10분 안에 다시 신청해도 중복으로 막음
 
 const POSTS = [
+  {
+    id: "2027-01-02",
+    date: "2027-01-02",
+    title: "티셔츠에 꼭 붙은 앵스터! 토요일 아침 애교",
+    desc: "회색 티셔츠 가슴팍에 꼭 붙어서 고개 갸웃, 눈 깜빡이는 우리 집 썬코뉴어 앵스터의 토요일 아침이에요.",
+    titleEn: "Angster Clings Cozy to a Grey T-Shirt on Saturday Morning",
+    descEn: "On a chilly Saturday morning, Angster clings happily to a grey t-shirt, tilting his head and blinking with warm eyes.",
+    img: "images/2027-01-02.jpg",
+    shorts: "https://www.youtube.com/shorts/CUo2w5VdIbo",
+    blog: "",
+    status: "쇼츠 공개",
+    pending: false
+  },
   {
     id: "2027-01-01",
     date: "2027-01-01",
