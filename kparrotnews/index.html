@@ -402,9 +402,9 @@
     .story-poster {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin: 0 12px 12px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       border-radius: 16px;
       border: 2px solid var(--line);
       background: #f8f5fe;
@@ -414,10 +414,11 @@
       box-shadow: 0 3px 0 rgba(35, 42, 49, 0.12);
     }
     .story-poster img {
-      width: 52px;
-      height: 64px;
+      width: 68px;
+      height: 46px;
       object-fit: cover;
-      border-radius: 9px;
+      object-position: center;
+      border-radius: 8px;
       border: 1.5px solid var(--line);
       flex: 0 0 auto;
     }
@@ -432,11 +433,17 @@
       font-family: "Jua", sans-serif;
       font-size: 14px;
       color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .story-poster-credit {
       font-size: 12px;
       color: var(--muted);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .story-poster-play {
       width: 34px;
@@ -454,25 +461,29 @@
     }
 
     .story-img-btn {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
-      padding: 10px 12px 12px;
+      padding: 8px 12px 10px;
       border: 0;
       background: transparent;
       cursor: zoom-in;
       min-height: 0;
       flex: 1 1 auto;
-      overflow: hidden;
+      box-sizing: border-box;
     }
     .story-img-btn img {
       display: block;
-      width: 100%;
+      width: auto;
       height: auto;
+      max-width: 100%;
       max-height: 100%;
       object-fit: contain;
       border-radius: 18px;
       border: 2px solid var(--line);
       background: #e8f4fb;
+      box-sizing: border-box;
     }
 
     /* Finale Card */
@@ -767,7 +778,7 @@
         poster: {
           img: { ko: "images/kdrama-poster.jpg?v=5", en: "images/kdrama-poster-en.jpg?v=5" },
           title: { ko: "현혹 (1월 6일 공개)", en: "Portraits of Delusion (Jan 6)" },
-          credit: { ko: "▶ 유튜브 공식 예고편 보기 · 디즈니+", en: "▶ Watch Official Trailer on YouTube · Disney+" },
+          credit: { ko: "공식 예고편 · 디즈니+", en: "Official Trailer · Disney+" },
           url: { ko: "https://www.youtube.com/watch?v=8OKj5R-9u_c", en: "https://www.youtube.com/watch?v=VzxMhU5Cx0k" }
         }
       },
