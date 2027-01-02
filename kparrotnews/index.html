@@ -402,37 +402,55 @@
     .story-poster {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin: 0 12px 12px;
-      padding: 8px 10px;
-      border-radius: 14px;
-      border: 1.5px solid #d5cee6;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 2px solid var(--line);
       background: #f8f5fe;
       text-decoration: none;
       color: var(--ink);
+      flex: 0 0 auto;
+      box-shadow: 0 3px 0 rgba(35, 42, 49, 0.12);
     }
     .story-poster img {
-      width: 46px;
-      height: 58px;
+      width: 52px;
+      height: 64px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1.5px solid var(--line);
       flex: 0 0 auto;
     }
     .story-poster-meta {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
+      flex: 1 1 auto;
     }
     .story-poster-title {
       font-family: "Jua", sans-serif;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--ink);
     }
     .story-poster-credit {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
+      font-weight: 600;
+    }
+    .story-poster-play {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ff0033;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      padding-left: 2px;
+      flex: 0 0 auto;
+      border: 1.5px solid var(--line);
     }
 
     .story-img-btn {
@@ -442,11 +460,20 @@
       border: 0;
       background: transparent;
       cursor: zoom-in;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    a.story-img-btn {
+      cursor: pointer;
+      text-decoration: none;
     }
     .story-img-btn img {
       display: block;
       width: 100%;
       height: auto;
+      max-height: 100%;
+      object-fit: contain;
       border-radius: 18px;
       border: 2px solid var(--line);
       background: #e8f4fb;
@@ -870,6 +897,7 @@
             </section>
           `;
         }
+        const posterUrl = s.poster ? (typeof s.poster.url === "string" ? s.poster.url : s.poster.url[lang]) : "";
         return `
           <section class="slide" data-idx="${idx}">
             <article class="story-card ${s.tone !== "plain" ? esc(s.tone) : ""}">
@@ -880,18 +908,23 @@
                 </div>
                 <span class="story-reporter">${esc(s.reporter[lang])}</span>
               </div>
-              <button class="story-img-btn" type="button" data-full="${esc(s.img[lang])}" data-alt="${esc(s.alt[lang])}" aria-label="${esc(s.alt[lang])}">
-                <img src="${esc(s.img[lang])}" alt="${esc(s.alt[lang])}" />
-              </button>
-              ${s.poster ? `
-                <a class="story-poster" href="${esc(typeof s.poster.url === 'string' ? s.poster.url : s.poster.url[lang])}" target="_blank" rel="noopener noreferrer">
+              ${posterUrl ? `
+                <a class="story-img-btn" href="${esc(posterUrl)}" aria-label="${esc(s.poster.title[lang])}">
+                  <img src="${esc(s.img[lang])}" alt="${esc(s.alt[lang])}" />
+                </a>
+                <a class="story-poster" href="${esc(posterUrl)}">
                   <img src="${esc(s.poster.img[lang])}" alt="${esc(s.poster.title[lang])}" />
                   <div class="story-poster-meta">
                     <span class="story-poster-title">${esc(s.poster.title[lang])}</span>
                     <span class="story-poster-credit">${esc(s.poster.credit[lang])}</span>
                   </div>
+                  <span class="story-poster-play" aria-hidden="true">▶</span>
                 </a>
-              ` : ""}
+              ` : `
+                <button class="story-img-btn" type="button" data-full="${esc(s.img[lang])}" data-alt="${esc(s.alt[lang])}" aria-label="${esc(s.alt[lang])}">
+                  <img src="${esc(s.img[lang])}" alt="${esc(s.alt[lang])}" />
+                </button>
+              `}
             </article>
             <p class="slide-hint">${esc(t.hintCard)}</p>
           </section>
